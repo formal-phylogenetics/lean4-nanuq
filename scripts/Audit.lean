@@ -94,6 +94,7 @@ import all Nanuq.Algorithm.NoILSLimit
 import all Nanuq.Algorithm.Step4
 import all Nanuq.Algorithm.Theorem36
 import all Nanuq.Algorithm.Theorem36Full
+import all Nanuq.Basic.Analysis.Convex.Topology
 import all Nanuq.Basic.Data.List.Basic
 import all Nanuq.Basic.Planar.Arc
 import all Nanuq.Basic.Planar.Arc.Chain
@@ -104,7 +105,6 @@ import all Nanuq.Basic.Planar.Blocks.Arcs
 import all Nanuq.Basic.Planar.Blocks.Enclose
 import all Nanuq.Basic.Planar.Blocks.Faces
 import all Nanuq.Basic.Planar.Blocks.Graph
-import all Nanuq.Basic.Planar.Blocks.Points
 import all Nanuq.Basic.Planar.Bridge
 import all Nanuq.Basic.Planar.Bridge.Fan
 import all Nanuq.Basic.Planar.Bridge.Rotation
@@ -119,18 +119,16 @@ import all Nanuq.Basic.Planar.PlaneGraph
 import all Nanuq.Basic.Planar.PlaneGraph.Local
 import all Nanuq.Basic.Planar.Realization
 import all Nanuq.Basic.Planar.Realization.Corner
-import all Nanuq.Basic.Planar.Realization.Gap
 import all Nanuq.Basic.Planar.Realization.Geometry
 import all Nanuq.Basic.Planar.Realization.Insert
 import all Nanuq.Basic.Planar.Realization.Local
 import all Nanuq.Basic.Planar.Realization.Steps
 import all Nanuq.Basic.Planar.Realization.Target
 import all Nanuq.Basic.Planar.RotationSystem
+import all Nanuq.Basic.Planar.Subgraph
 import all Nanuq.Basic.Planar.Theta
-import all Nanuq.Basic.Planar.Theta.Grid
 import all Nanuq.Basic.Planar.Theta.Local
 import all Nanuq.Basic.Planar.Theta.Parity
-import all Nanuq.Basic.Planar.Theta.Walk
 import all Nanuq.Bridge.Model
 import all Nanuq.Bridge.Statements
 import all Nanuq.ConcordanceFactors.Placement
@@ -186,7 +184,6 @@ import all Nanuq.QuartetDistance.Theorem23
 import all Nanuq.Solution
 import all Nanuq.SplitsGraphs.Contraction
 import all Nanuq.SplitsGraphs.Contraction.Digon
-import all Nanuq.SplitsGraphs.Contraction.Isometric
 import all Nanuq.SplitsGraphs.Contraction.Lift
 import all Nanuq.SplitsGraphs.Contraction.MapFacts
 import all Nanuq.SplitsGraphs.Contraction.Refines
