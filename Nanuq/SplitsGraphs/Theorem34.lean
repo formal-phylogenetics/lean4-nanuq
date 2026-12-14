@@ -4,6 +4,13 @@ public import Nanuq.SplitsGraphs.DartGraph
 public import Nanuq.SplitsGraphs.Corollary31
 public import Nanuq.SplitsGraphs.Theorem34.Bridges
 public import Nanuq.SplitsGraphs.Theorem34.Classes
+public import Nanuq.SplitsGraphs.Theorem34.Frontier
+public import Nanuq.SplitsGraphs.Theorem34.Corners
+public import Nanuq.SplitsGraphs.Theorem34.ContractedSides
+public import Nanuq.SplitsGraphs.Theorem34.AssemblyProfile
+public import Nanuq.SplitsGraphs.Theorem34.AssemblyDart
+public import Nanuq.SplitsGraphs.Theorem34.AssemblyMap
+public import Nanuq.SplitsGraphs.Theorem34.AssemblyIso
 
 /-!
 # Reading `N⁻` off the frontier: Theorem 34
@@ -12,8 +19,12 @@ public import Nanuq.SplitsGraphs.Theorem34.Classes
   cycles of `N⁻` of size at least 4 (lines 1583-1597).
 * `theorem34`: **Theorem 34** (`thm:splitsgraphinterp`), on the graph `dartGraph` of `Nanuq/SplitsGraphs/DartGraph.lean`.
 
-The steps of the proof of `theorem34_blobs` are in `Nanuq/SplitsGraphs/Theorem34/`: `Bridges.lean` on the colour classes
-and the bridges of a splits graph, `Classes.lean` on the cut splits, the cycle splits and the blocks of a cycle.
+The steps of the proofs are in `Nanuq/SplitsGraphs/Theorem34/`: `Bridges.lean` on the colour classes and the bridges
+of a splits graph, `Classes.lean` on the cut splits, the cycle splits and the blocks of a cycle, `Frontier.lean` on the
+frontier of the blob of a cycle, `Corners.lean` on its corners, `ContractedSides.lean` on the sides of the edges of
+`N_c^u`, `AssemblyProfile.lean` on the vertices of a splits graph at its bridges, `AssemblyDart.lean` on the darts of
+`dartGraph`, `AssemblyMap.lean` on the data of the cycles and the stars of cut splits, and `AssemblyIso.lean` on the
+map from `dartGraph` to the frontier and the isomorphism.
 
 ## Representations
 
@@ -48,11 +59,6 @@ variable {V E : Type*} [Fintype V] [Fintype E]
 section Blobs
 
 variable {W : Type*} {G : SimpleGraph W}
-
-/-- An edge in a blob with another edge is in a blob. -/
-private theorem T34.inBlob_of_inSameBlob {e f : Sym2 W} (hef : InSameBlob G e f) : InBlob G e := by
-  obtain ⟨g, ⟨u, c, hc, he, -⟩, -⟩ := Relation.TransGen.head'_iff.1 hef
-  exact ⟨u, c, hc, he, he⟩
 
 /-- Being in one blob is symmetric. -/
 private theorem T34.inSameBlob_symm {e f : Sym2 W} (hef : InSameBlob G e f) : InSameBlob G f e := by
@@ -180,16 +186,44 @@ frontier-minimal splits graph for `𝒮(N⁻)` is the graph obtained from `N⁻`
 corners of the dart in the same circular ordering as in the cycle" (lines 1566-1574): the boundary of the outer face is
 isomorphic to `dartGraph`, by an isomorphism sending the vertex labelled by each taxon to its leaf.
 
-The paper's proof (lines 1577-1613): by Lemma 25, `𝒮(N⁻) = 𝒮(N_c⁻)`; the tree of blobs of `G` is that of `N⁻`
-(Corollary 31), its bridges the cut edges; its blobs with frontier edges match the cycles of size at least `4`
-(`theorem34_blobs`); "contracting all edges of `G` not labeled by splits associated to `C` preserves the frontier of the
-blob of `G` corresponding to `C`" (`exists_contract`), a frontier-minimal splits graph for `𝒮(C)`, whose frontier is
-that of an `m`-dart with the corners `X_0, …, X_{m-1}` in the order of the cycle, the point at the hybrid node
-(`lemma33_isDartFrontier`). -/
+The paper's proof (lines 1577-1613): by Lemma 25, `𝒮(N⁻) = 𝒮(N_c⁻)`; "the tree of blobs of `N⁻` and the tree of blobs
+of `G` are isomorphic, so we identify them" (Corollary 31): the bridges of `G` are those of the cut splits, the far
+sides of the bridges of `N_c^u` (`Nanuq.T34.exists_isCutSplit_farSide`); the blobs of `G` with frontier edges match
+the cycles of size at least `4` (`theorem34_blobs`), and "contracting all edges of `G` not labeled by splits associated
+to `C` preserves the frontier of the blob of `G` corresponding to `C`", a frontier-minimal splits graph for `𝒮(C)`,
+whose frontier is that of an `m`-dart with the corners `X_0, …, X_{m-1}` in the order of the cycle, the point at the
+hybrid node (Lemma 33, `Nanuq.T34.exists_isDartFrontier`). "Thus both `C` in `N⁻` and the blob of `G` associated to
+`C` must map to the same multifurcation in the tree of blobs, and the frontier of `G` must have the form described."
+
+The isomorphism read off this identification is the formalization's. A vertex of `N_c^u` off the cycles goes to the
+common end of the bridges of the cut splits of its edges (`Nanuq.T34.exists_common_end`), and the dart of a cycle goes
+to the frontier of its blob, position by position (`Nanuq.T34.exists_dartMap`). The map keeps the sides of the bridges
+of `N_c^u` (`Nanuq.T34.DartMap.reachable_of_reachable`), so it is injective (`Nanuq.T34.DartMap.injective`); it sends
+the edges of `dartGraph` to frontier edges (`Nanuq.T34.DartMap.mem_frontierEdges`), and every frontier edge at an
+image, a bridge or an edge of the frontier of a blob (`Nanuq.T34.mem_frontierEdges_cases`), is the image of an edge
+(`Nanuq.T34.DartMap.exists_adj`). The boundary of the outer face is connected, so the map is onto its vertices
+(`Nanuq.T34.exists_iso_of_map`). -/
 theorem theorem34 (hX : 2 ≤ Fintype.card X) {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X}
     {lab : X → W} {D : G.PlaneDrawing} (hmin : IsFrontierMinimal (minusSplits N : Set (Split X)) G σ lab D) :
     ∃ φ : (D.boundary D.outerFace).coe ≃g dartGraph hN hX,
       ∀ x (hx : lab x ∈ (D.boundary D.outerFace).verts), φ ⟨lab x, hx⟩ = dartLeaf hN hX x := by
-  sorry
+  -- the data of the cycles of size at least `4`: their attachments in order, and the frontiers of their blobs
+  have hcd : ∀ h, h ∈ bigCycles N → ∃ cd : T34.CycleDart N G, cd.Spec σ lab D h :=
+    fun h hh => T34.exists_cycleDart hN hBin hLevel hmin hh
+  choose cd hcd using hcd
+  -- the map from `dartGraph` to `G`
+  obtain ⟨ψ, hψ₁, hψ₂⟩ := T34.exists_dartMap hN hBin hLevel hX hmin cd hcd
+  obtain ⟨x₀⟩ : Nonempty X := Fintype.card_pos_iff.1 (by omega)
+  have : Nonempty (DartVertex hN hX) := ⟨dartLeaf hN hX x₀⟩
+  obtain ⟨φ, hφ⟩ := T34.exists_iso_of_map hmin.1.splitNetwork.connected ψ
+    (T34.DartMap.injective hN hBin hLevel hX hmin cd hcd ψ hψ₁ hψ₂)
+    (T34.DartMap.mem_frontierVerts hN hBin hLevel hX hmin cd hcd ψ hψ₁ hψ₂)
+    (fun x y h => T34.DartMap.mem_frontierEdges hN hBin hLevel hX hmin cd hcd ψ hψ₁ hψ₂ h)
+    (fun x z h => T34.DartMap.exists_adj hN hBin hLevel hX hmin cd hcd ψ hψ₁ hψ₂ h)
+  refine ⟨φ, fun x hx => ?_⟩
+  have hleaf : ψ (dartLeaf hN hX x) = lab x := T34.DartMap.leaf hN hBin hLevel hX hmin cd hcd ψ hψ₂ x
+  have := hφ (dartLeaf hN hX x) (hleaf ▸ hx)
+  convert this using 2
+  exact Subtype.ext hleaf.symm
 
 end Nanuq
