@@ -153,8 +153,8 @@ theorem C35.isCircular_of_isCircularWeighted {ω : Split X → ℝ} (hω : IsCir
     rw [heq]
     exact hpqS
 
-/-- **A circular distance determines its circular weighted split system** (lines 939-940): Bandelt and Dress's
-uniqueness (`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`) on the splits of the paper. -/
+/-- **A circular distance determines its circular weighted split system** (`cl:circular-unique`, lines 939-940): Bandelt
+and Dress's uniqueness (`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`) on the splits of the paper. -/
 theorem C35.eq_of_splitDist_eq {ω₁ ω₂ : Split X → ℝ} (h₁ : IsWeightedSplitSystem ω₁) (h₂ : IsWeightedSplitSystem ω₂)
     (hc₁ : IsCircularWeighted ω₁) (hc₂ : IsCircularWeighted ω₂) (h : splitDist ω₁ = splitDist ω₂) : ω₁ = ω₂ := by
   have := External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular (w₁ := ω₁ ∘ C35.toBD.symm)

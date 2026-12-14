@@ -162,7 +162,7 @@ section Network
 
 variable {V E : Type*} [Fintype V] [Fintype E] {N : RootedNetwork V E X} {θ : MetricData E}
 
-/-- **Theorem 36 with gene trees on subsets of the taxa** (`nanuq:theorem36`), with what it uses of Proposition 9: under the hypotheses of
+/-- **Theorem 36 with gene trees on subsets of the taxa** (`thm:statcons`), with what it uses of Proposition 9: under the hypotheses of
 `theorem36_of_proposition9`, for gene trees with the taxa `on` kept, each set of four taxa being on more and more of them, there are levels
 `α_m → 0` such that Steps 2 and 3 of NANUQ on the counts of Step 1 give the network's classes and its theoretical distance, with probability tending
 to one. -/
@@ -192,7 +192,7 @@ theorem theorem36_missing_of_proposition9 [Nonempty X] (hN : N.IsPhylogenetic) (
     (hω ⟨q, hq⟩).trans (cfClass_eq_networkClass hN hLevel hθ hρ hP9 h32 hcen hq)
   exact ⟨hall, nanuqDistance_congr hall⟩
 
-/-- **Theorem 36 with gene trees on subsets of the taxa** (`nanuq:theorem36`). Parallel to `theorem36`, with Proposition 9 proved. -/
+/-- **Theorem 36 with gene trees on subsets of the taxa** (`thm:statcons`). Parallel to `theorem36`, with Proposition 9 proved. -/
 theorem theorem36_missing [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hθ : N.IsMetric θ)
     (h32 : ThreeTwoTreelike N (nmscCF N θ 0)) (hcen : Tinnik.NoCentroidCF (nmscCF N θ 0))
     {on : (m : ℕ) → Fin m → Finset X} (hon : Tinnik.Covers on) :
@@ -206,7 +206,7 @@ theorem theorem36_missing [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinar
           atTop (𝓝 1) :=
   theorem36_missing_of_proposition9 hN hLevel hθ (proposition9 hN hBin hLevel hθ ⟨le_rfl, zero_le_one⟩) h32 hcen hon
 
-/-- **Theorem 36 for generic parameters, with gene trees on subsets of the taxa** (`nanuq:theorem36`), with the hypothesis as printed. Parallel to
+/-- **Theorem 36 for generic parameters, with gene trees on subsets of the taxa** (`thm:statcons`), with the hypothesis as printed. Parallel to
 `theorem36_generic`. -/
 theorem theorem36_generic_missing [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) :
     ∃ A : Set (MetricData E), IsGenericNull N A ∧

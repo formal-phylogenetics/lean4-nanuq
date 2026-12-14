@@ -1407,10 +1407,10 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
   rw [← L33.eq_sum_of_le _ q' hsum hq' hq'0 hq'L
     (L33.cycleSepCount_le hN hBin hLevel hC hm h4 hO hO' c₂ q' hq' hq'0 hq'L hv') i, hv' i x hx]
 
-/-- **Lemma 33 as an `m`-dart**: the frontier of a frontier-minimal splits graph for `𝒮(C)` is the frontier of an
-`m`-dart whose corners are labelled by `X_0, …, X_{m-1}`, the point by the taxa below the hybrid node. For `m = 4` it is
-a 4-cycle ("if `m = 4`, this lemma indicates that a frontier-minimal splits graph for the splits associated to `C` is
-also a 4-cycle, that is, the undirected version of the cycle", lines 1545-1547). From `lemma33` and
+/-- **Lemma 33 as an `m`-dart** (`lem:4cyclemdart`): the frontier of a frontier-minimal splits graph for `𝒮(C)` is the
+frontier of an `m`-dart whose corners are labelled by `X_0, …, X_{m-1}`, the point by the taxa below the hybrid node.
+For `m = 4` it is a 4-cycle ("if `m = 4`, this lemma indicates that a frontier-minimal splits graph for the splits
+associated to `C` is also a 4-cycle, that is, the undirected version of the cycle", lines 1545-1547). From `lemma33` and
 `cycleSepCount_eq_dartGap`. -/
 theorem lemma33_isDartFrontier {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
     {D : G.PlaneDrawing} (hmin : IsFrontierMinimal {s | IsCycleSplitAt N h s} G σ lab D) :

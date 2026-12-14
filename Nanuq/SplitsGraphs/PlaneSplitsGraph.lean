@@ -77,11 +77,11 @@ theorem compatible_splitToHRS {s t : Split X} : (splitToHRS s).Compatible (split
 
 /-! ### Outer-labelled planar splits graphs -/
 
-/-- **An outer-labelled planar splits graph on `S`**: a splits graph for `S`, "each edge [...] colored by exactly one of
-the splits, with each split possibly coloring multiple edges. Deleting all edges with a common color leaves two
-connected components, with taxon labels on the components giving the split sets" (lines 1319-1322), the split network
-`(G, σ, lab)` of Huson, Rupp, Scornavacca 2010 representing `S`, its splits read as theirs (`splitToHRS`); drawn in the
-plane by `D`; and outer-labelled: "the labelled vertices are in the frontier" (lines 1335-1336). -/
+/-- **An outer-labelled planar splits graph on `S`** (`def:outer-labelled`): a splits graph for `S`, "each edge [...]
+colored by exactly one of the splits, with each split possibly coloring multiple edges. Deleting all edges with a common
+color leaves two connected components, with taxon labels on the components giving the split sets" (lines 1319-1322), the
+split network `(G, σ, lab)` of Huson, Rupp, Scornavacca 2010 representing `S`, its splits read as theirs (`splitToHRS`);
+drawn in the plane by `D`; and outer-labelled: "the labelled vertices are in the frontier" (lines 1335-1336). -/
 structure IsOuterLabelledPlanarSplitsGraph [Finite W] (S : Set (Split X)) (G : SimpleGraph W) (σ : Sym2 W → Split X)
     (lab : X → W) (D : G.PlaneDrawing) : Prop where
   splitNetwork : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)
@@ -99,17 +99,17 @@ def incompatibleSplits (S : Set (Split X)) : Set (Split X) := {s | s ∈ S ∧ �
 def OnCommonCycle (G : SimpleGraph W) (e f : Sym2 W) : Prop :=
   ∃ u, ∃ c : G.Walk u u, c.IsCycle ∧ e ∈ c.edges ∧ f ∈ c.edges
 
-/-- **The blobs of a graph**: "a blob on a network is a maximal set of edges in undirected edge-intersecting cycles"
-(lines 1336-1338). Two edges are in the same blob when a chain of cycles, each sharing an edge with the next, joins
-them. -/
+/-- **The blobs of a graph** (`def:blob`): "a blob on a network is a maximal set of edges in undirected
+edge-intersecting cycles" (lines 1336-1338). Two edges are in the same blob when a chain of cycles, each sharing an edge
+with the next, joins them. -/
 def InSameBlob (G : SimpleGraph W) : Sym2 W → Sym2 W → Prop := Relation.TransGen (OnCommonCycle G)
 
 /-- The edge `e` is in a blob: it lies on a cycle. -/
 def InBlob (G : SimpleGraph W) (e : Sym2 W) : Prop := OnCommonCycle G e e
 
-/-- **The tree of blobs of a graph** (lines 1445-1446): "the graph obtained by contracting edges and vertices in each
-blob to a single vertex", given by the sides of its splits. Its edges are the bridges of `G`; the side of the bridge
-`uv` at `u` holds the taxa whose labelled vertices `u` reaches without the bridge. -/
+/-- **The tree of blobs of a graph** (`def:tree-of-blobs-graph`, lines 1445-1446): "the graph obtained by contracting
+edges and vertices in each blob to a single vertex", given by the sides of its splits. Its edges are the bridges of `G`;
+the side of the bridge `uv` at `u` holds the taxa whose labelled vertices `u` reaches without the bridge. -/
 def graphTreeOfBlobs (G : SimpleGraph W) (lab : X → W) : Finset (Finset X) :=
   univ.filter fun A => A.Nonempty ∧ Aᶜ.Nonempty ∧ ∃ u v, G.Adj u v ∧ G.IsBridge s(u, v) ∧
     ∀ x, x ∈ A ↔ (G.deleteEdges {s(u, v)}).Reachable u (lab x)
@@ -130,7 +130,7 @@ structure HasFrontierProperties (S : Set (Split X)) (G : SimpleGraph W) (σ : Sy
   pair : ∀ s ∈ incompatibleSplits S, ∀ s' ∈ incompatibleSplits S, ¬ s.Compatible s' →
     ∀ e ∈ D.frontierEdges, σ e = s → ∀ f ∈ D.frontierEdges, σ f = s' → InSameBlob G e f
 
-/-- **Definition 29** (frontier-minimal): "If `S` is a circular split system on `X`, then an outer-labelled planar
+/-- **Definition 29** (`def:frontier-minimal`): "If `S` is a circular split system on `X`, then an outer-labelled planar
 splits graph `N_S` on `S` is frontier-minimal, if `N_S` contains the minimal number of frontier edges among all
 outer-labelled planar splits graphs on `S`" (lines 1380-1383). The definition does not need `S` circular; the paper's
 results on it assume it. -/

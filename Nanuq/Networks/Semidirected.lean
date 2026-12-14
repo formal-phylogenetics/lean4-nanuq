@@ -56,7 +56,8 @@ structure IsSSimpleTrek (a b v : V') (l₁ l₂ : List (E' × V')) : Prop where
   right : IsSPath S v l₂ b
   disjoint : ∀ z ∈ l₁.map Prod.snd, z ∉ l₂.map Prod.snd
 
-/-- **Definition 5, step 1** (`nanuq:definition5`), on a semidirected network: the edges in simple treks between pairs of elements of `q`. -/
+/-- **Definition 5, step 1** (`def:quartet-network`), on a semidirected network: the edges in simple treks between pairs
+of elements of `q`. -/
 def sTrekEdges (q : Finset X) : Set E' :=
   {e | ∃ x ∈ q, ∃ y ∈ q, x ≠ y ∧ ∃ v l₁ l₂, IsSSimpleTrek S (S.leaf x) (S.leaf y) v l₁ l₂ ∧
     (e ∈ l₁.map Prod.fst ∨ e ∈ l₂.map Prod.fst)}

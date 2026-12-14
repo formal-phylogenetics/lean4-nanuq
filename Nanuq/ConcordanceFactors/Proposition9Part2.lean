@@ -710,7 +710,7 @@ theorem one_sixth_le_nmscCF (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel 
 
 /-! ### Part 2 -/
 
-/-- **Proposition 9, part 2** (`nanuq:proposition9-2`), on a binary level-1 network, for the network multispecies
+/-- **Proposition 9, part 2** (`prop:CF`), on a binary level-1 network, for the network multispecies
 coalescent with any `0 ≤ ρ ≤ 1` and any valid parameters. If the set of four taxa `q` has a `3₂`-cycle, there is a quartet
 tree `s` on `q`, the `N_c⁻` of the source, with the taxa below the reticulation as a cherry and `networkClass N q = .tree s`,
 such that `CF_s ≥ 1/6`, the two alternatives of `s` have equal concordance factors, and any tree-like concordance factor

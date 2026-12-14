@@ -35,7 +35,7 @@ theorem event_iff (N : Network V E X) (mlT mlC : (QuartetTree X → ℝ) → Fin
   rw [nanuqDistance_eq, hcl, N.networkDistance_eq]
   simp only [hq]
 
-/-- **Theorem 36**, on the Challenge's definitions, with the correction `NoCentroidCF`. -/
+/-- **Theorem 36** (`thm:statcons`), on the Challenge's definitions, with the correction `NoCentroidCF`. -/
 theorem theorem36 [Nonempty X] {N : Network V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) {θ : Params E} (hθ : N.IsMetric θ)
     (h32 : N.ThreeTwoTreelike (N.nmscCF θ)) (hcen : NoCentroidCF (N.nmscCF θ)) :
@@ -60,7 +60,7 @@ theorem theorem36 [Nonempty X] {N : Network V E X} (hN : N.IsPhylogenetic) (hBin
   rw [hdist, iidProb_eq]
   exact congrArg _ (funext fun ω => propext (event_iff N mlT mlC _ β _).symm)
 
-/-- **Theorem 36 for generic parameters**, on the Challenge's definitions, with the hypothesis as
+/-- **Theorem 36 for generic parameters** (`thm:statcons`), on the Challenge's definitions, with the hypothesis as
 printed. -/
 theorem theorem36_generic [Nonempty X] {N : Network V E X} (hN : N.IsPhylogenetic)
     (hBin : N.IsBinary) (hLevel : N.IsLevelOne) :

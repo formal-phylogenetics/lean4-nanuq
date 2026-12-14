@@ -551,9 +551,9 @@ private lemma contract_isometric (hconn : G.Connected) (hbip : G.IsBipartite) (h
 end Contraction
 
 set_option linter.unusedVariables false in
-/-- **The contraction of a split in a split network** (Section 5.10): "It follows from the definition of a split network
-that `N'` is a split network representing `𝒮 - {S}`". NANUQ cites it as Lemma 5.10.1 of the book (line 1397); the book
-states it in the text before that lemma.
+/-- **The contraction of a split in a split network** (`ext:hrs_contraction`, Section 5.10): "It follows from the
+definition of a split network that `N'` is a split network representing `𝒮 - {S}`". NANUQ cites it as Lemma 5.10.1 of
+the book (line 1397); the book states it in the text before that lemma.
 
 The book gives no argument beyond that sentence. The proof here: two edges of colour `s` have no common end, since
 they would form a shortest walk that is not properly coloured, so a class of the contraction is a vertex or the two

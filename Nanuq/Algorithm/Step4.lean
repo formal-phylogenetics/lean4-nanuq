@@ -290,7 +290,7 @@ theorem step4_output {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N
 
 variable {N : RootedNetwork V E X} {θ : MetricData E}
 
-/-- **Theorem 36 through Step 4** (`nanuq:theorem36`): under the hypotheses of `theorem36`, for the levels `α_m` it
+/-- **Theorem 36 through Step 4** (`thm:statcons`): under the hypotheses of `theorem36`, for the levels `α_m` it
 gives, any `0 < β < 1`, the maximum likelihood selections, and Neighbor-Net with any reduction coefficients and least
 squares weights positive off the diagonal, with probability tending to one Step 4 on `m` gene trees returns
 `2^{-k} ω_{N⁻}`, and only it. On any number of taxa but two, it is the weighted circular split system for `N⁻` with

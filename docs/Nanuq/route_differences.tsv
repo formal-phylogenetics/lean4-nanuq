@@ -1,3 +1,62 @@
 # Differences between the routes of the formal proofs and the paper's proofs, each with its reason.
 # Format: label<TAB>±other<TAB>reason. See Section 7 of the report, docs/Nanuq/REPORT.md. The routes of the paper are in docs/Nanuq/paper_routes.tsv.
 # A row with the label `*` records a result used without citation throughout.
+# ==== The definitions, on which the statements are written and which the proofs use without citing them ====
+*	+def:unrooted	Definition 4, the network N⁻, on which the results from Section "Network split systems and distances" on are stated.
+*	+def:quartet-network	Definition 5, the induced quartet networks, through which N⁻, the grove and Q̃ are read.
+*	+def:circular split	Definition 11, the circular split systems.
+*	+def:weighted-split-system	The weighted split systems, their distance d_ω and their support (lines 922-930).
+*	+def:circular function	Definition 12, the circular weighted split systems and distances.
+*	+def:grove	Definition 13, the grove 𝒢(N⁻).
+*	+def:split arrangement	Definition 14, the split system 𝒮(N⁻) and the weighted split systems for N⁻.
+*	+def:tree-quartet-weight	The quartet weight function w_T of a binary tree (lines 1017-1031).
+*	+def:netsplitwts	Definition 18, ω_{N⁻}.
+*	+def:rhonet	Definition 20, Q̃ and ρ_xy.
+*	+def:quartet distance	Definition 22, d_{Q,N⁻}.
+*	+def:cycle-cut-split	The cycle splits and the cut splits (lines 1231-1233).
+*	+def:outer-labelled	The outer-labelled planar splits graphs (lines 1319-1336).
+*	+def:blob	The blobs of a graph (lines 1336-1338).
+*	+def:frontier-minimal	Definition 29, frontier-minimal splits graphs.
+*	+def:tree-of-blobs-graph	The tree of blobs of a graph (lines 1445-1446).
+*	+def:m-dart	The m-darts (lines 1552-1560).
+# ==== The 3₂-cycles ====
+cl:32-region	-cl:32-formula	The statement is on the printed formula of Figure 5 (figure5CFab, figure5CFac), from which the paper's argument starts; that the NMSC gives this formula is cl:32-formula itself (ThreeTwo.nmscCF_N₃_abcd).
+cl:32-M	-cl:32-formula	The statement is on the printed formula of Figure 5 (figure5CFab, figure5CFac), from which the paper's argument starts; that the NMSC gives this formula is cl:32-formula itself (ThreeTwo.nmscCF_N₃_abcd).
+prop:nobad32	-cl:32-region	Departure from the paper: "the concordance factor is the marginal of the gene tree on the whole network, so the argument after (eq:CFdiff) runs on N⁺ itself", by three_two_treelike_of_length (cl:32-general), "the argument after (eq:CFdiff), in a form with no formula".
+prop:nobad32	+prop:CF	The statement covers every induced quartet network and the paper's proof treats the 3₂-cycles: "With no 4₁-cycle and no 3₂-cycle, Proposition 9, part 1 (nmscCF_lt_of_no_three_two) gives a tree-like concordance factor, and with a 4₁-cycle Proposition 9, part 3 gives one that is not tree-like".
+# ==== Split systems and the quartet distance ====
+cor:splitcirc	-cl:minus-sub-u	Departure from the paper: "N^u is not one of them [the networks of Theorem 15] when N⁻ has a 2- or 3-cycle"; "the proof applies Theorem 15 to N_c^u, the network N⁻ with its 2- and 3-cycles contracted", on which 𝒮(N⁻) is consistent (minusSplits_subset_contractedUnderlying), in place of 𝒮(N⁻) ⊆ 𝒮(N^u).
+cor:splitcirc	+lem:23cycle	Departure from the paper: "the proof applies Theorem 15 to N_c^u, the network N⁻ with its 2- and 3-cycles contracted", whose grove is that of N⁻ by the proof of Lemma 25 (groveOf_contractedMinus).
+cl:supp-omega	+cl:wT-tree-metric	"supp(w_T) = 𝒮(T) for each T", which the claim uses: "w_T is 0 off the splits of T, and positive on them (quartetWeight_pos)", the positive edge weights of the tree metric d_{w_T}.
+prop:splitquartet	+cl:d-omega	On the diagonal both sides are 0, d_ω(x, x) = 0 (line 927); the paper's proof treats x ≠ y.
+# ==== The splits of N⁻ ====
+lem:treesplit	+cl:tree-edge-kinds	The proof's "suppose on some tree T ∈ 𝒢 there is a cycle edge ē with s = s_ē" uses the kinds of edges of the trees of the grove, described before the lemma (lines 1211-1221).
+lem:treesplit	+cl:cut-on-all	The proof's "Then no tree T' ∈ 𝒢 which is formed by deleting e₂ will display s" is the claim that a cycle split is not on every tree of the grove (lines 1224-1225, exists_not_mem_of_isCycleSplit).
+lem:cyclesplit	+cl:23-only-cut	Lemma 27, corrected, is on cycles of size m ≥ 4, whose blocks the proof uses: the cycle edges of the trees of the grove come from such cycles, since "the edges of 2- and 3-cycles induce only cut edges" (lines 1226-1227).
+# ==== Splits graphs ====
+lem:treeofblobs	+cl:split-classes	The proof's "The tree of blobs of N⁻ displays precisely those splits associated to cut edges of N⁻": the cut splits are the splits of the cut edges of N⁻ (lines 1233-1234).
+lem:treeofblobs	+cor:splitcirc	Proposition 30 is on a circular split system: "𝒮(N⁻) is circular (Corollary 16, corollary16)".
+thm:splitsgraphinterp	-lem:treeofblobs	The step "the tree of blobs of N⁻ and the tree of blobs of G are isomorphic, so we identify them" (Corollary 31) is done on the bridges, from the ingredients of Corollary 31 (Lemma 26, Proposition 30): "the bridges of G are those of the cut splits, the far sides of the bridges of N_c^u (Nanuq.T34.exists_isCutSplit_farSide)".
+thm:splitsgraphinterp	+cl:23-only-cut	The proof's "by Lemma 26 the cut splits are S_c and the cycle splits S_i" (theorem34_blobs): S_i is "the set of the cycle splits of the cycles of size at least 4", "since the cycle edges of smaller cycles give no splits of cycle edges (not_inducesCycleEdge_of_small)" (Nanuq.T34.mem_incompatibleSplits_iff).
+thm:splitsgraphinterp	+cl:split-classes	The proof's "by Lemma 26 the cut splits are S_c and the cycle splits S_i" (theorem34_blobs): "cut splits are no cycle splits" (Nanuq.T34.mem_compatibleSplits_iff), the partition of 𝒮(N⁻) into cut splits and cycle splits (lines 1233-1235).
+thm:splitsgraphinterp	+cor:splitcirc	Proposition 30 and Lemma 33 are on circular split systems: 𝒮(N⁻) is circular by Corollary 16.
+thm:splitsgraphinterp	+lem:cyclesplit	The proof's "by Lemma 26 the cut splits are S_c and the cycle splits S_i" (theorem34_blobs): "an incompatible pair consists of cycle splits (Lemma 27)" (Nanuq.T34.mem_compatibleSplits_iff, Nanuq.T34.mem_incompatibleSplits_iff).
+thm:splitsgraphinterp	+cl:cycle-incompatible	The proof's "by Lemma 26 the cut splits are S_c and the cycle splits S_i" (theorem34_blobs): "a cycle split is incompatible with another (exists_incompatible_of_isCycleSplit)" (Nanuq.T34.mem_incompatibleSplits_iff).
+cor:netid	+cor:DQcirc	"In conjunction with previous sections of this paper": the classes of the sets of four taxa "determine 𝒮(N⁻) (minusSplits_eq_of_networkClass_eq)", through d_{Q,N⁻}, which comes from the circular ω_{N⁻} (Corollary 24).
+cor:netid	+cl:circular-unique	"In conjunction with previous sections of this paper": the classes of the sets of four taxa "determine 𝒮(N⁻) (minusSplits_eq_of_networkClass_eq)", since a circular distance determines its circular weighted split system (lines 939-940).
+cor:netid	+cor:splitcirc	"In conjunction with previous sections of this paper": "a frontier-minimal splits graph for it exists (exists_isFrontierMinimal, Corollary 16)".
+cor:netid	+cl:reverse-interp	"In conjunction with previous sections of this paper": "Theorem 34 in reverse (reverse_interp) gives the isomorphism".
+cor:netid	+item:dist	"In conjunction with previous sections of this paper": the classes of the sets of four taxa determine 𝒮(N⁻) through d_{Q,N⁻}, which the formalization computes by Step 3 on the classes (networkDistance N, nanuqDistance (networkClass N)).
+# ==== Theorem 36 ====
+thm:statcons	-ext:t3_approx	The second test on a tree-like concordance factor does not reject at levels α_m → 0 by lean4-phylo-network's QuartetTests.t3Test_null (tendsto_maxCount_t3), from the tightness of the statistic rather than from its χ²₁ limit; off the null, "Departure from the paper: α'_m and α_m of the source are changed as tendsto_t3PValue_lt_level and exists_levels say".
+thm:statcons	+prop:CF	"Proposition 9 is proved (proposition9), for binary level-1 networks": the tree-like and non-tree-like concordance factors of the proof are those of the quartet trees and the 4-cycles of the network.
+thm:statcons	+item:testing	The statement runs the algorithm: Step 2.
+thm:statcons	+item:dist	The statement runs the algorithm: Step 3.
+thm:statcons	+item:NN	The statement runs the algorithm: Step 4, in the whole conclusion (theorem36_full).
+thm:statcons	+item:CNA	The statement runs the algorithm: Step 5, in the whole conclusion (theorem36_full).
+thm:statcons	+prop:splitquartet	The paper's proof stops at the distance ("It is enough to show that [...] the quartet distance computed in the NANUQ algorithm exactly agrees with the theoretical quartet distance"); the whole conclusion (theorem36_full) runs Steps 4 and 5 on it: "Step 4 returns 2^{-k} ω_{N⁻} and only it (theorem36_step4)", by Theorem 23.
+thm:statcons	+cor:DQcirc	The paper's proof stops at the distance; the whole conclusion (theorem36_full) runs Steps 4 and 5 on it: "Step 4 returns 2^{-k} ω_{N⁻} and only it (theorem36_step4), a weighted split system for N⁻ (step4_output)", by Corollary 24.
+thm:statcons	+cl:supp-omega	The paper's proof stops at the distance; the whole conclusion (theorem36_full) runs Steps 4 and 5 on it: Neighbor-Net returns ω_{N⁻} on its distance since ω_{N⁻} is circular (isCircularWeighted_omegaMinus).
+thm:statcons	+cor:splitcirc	The paper's proof stops at the distance; the whole conclusion (theorem36_full) runs Steps 4 and 5 on it: Step 5 needs the circular 𝒮(N⁻) ("its support 𝒮(N⁻) is circular (Corollary 16)", exists_step5).
+thm:statcons	+prop:minsplitgraph	The paper's proof stops at the distance; the whole conclusion (theorem36_full) runs Steps 4 and 5 on it: Step 5 "returns graphs as stated (step5_output)", frontier-minimal by Proposition 30.
+thm:statcons	+thm:splitsgraphinterp	The statement: "infer the binary unrooted phylogenetic network associated to N⁺ by Theorem 34"; the whole conclusion (theorem36_full) reads it off the output of Step 5 by Theorem 34.

@@ -1486,7 +1486,7 @@ theorem isStrictMin_of_not_groveDisplays (hN : N.IsPhylogenetic) (hBin : N.IsBin
   · exact h₁
   · exact h₂
 
-/-- **Proposition 9 of NANUQ** (`nanuq:proposition9`), parts 1 and 3, on binary level-1 networks, for the network
+/-- **Proposition 9 of NANUQ** (`prop:CF`), parts 1 and 3, on binary level-1 networks, for the network
 multispecies coalescent with any `0 ≤ ρ ≤ 1` and any valid parameters. The source prints no proof: it takes the
 proposition from its references [1, 3] (line 462). The proof here is the placement calculus of `Nanuq/ConcordanceFactors/Placement.lean`.
 

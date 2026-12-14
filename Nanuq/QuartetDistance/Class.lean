@@ -33,7 +33,7 @@ variable {V E X : Type*}
 
 /-! ### The source's definitions -/
 
-/-- **Definition 20** (`nanuq:definition20`), `ρ_xy(Q_xyzw)`, read on `Q̃`: `0` if `Q̃` "has form `xy|zw`", `1/2` if `Q̃` "has a 4-cycle with `x, y` adjacent", and
+/-- **Definition 20** (`def:rhonet`), `ρ_xy(Q_xyzw)`, read on `Q̃`: `0` if `Q̃` "has form `xy|zw`", `1/2` if `Q̃` "has a 4-cycle with `x, y` adjacent", and
 `1` otherwise; so also on a star tree, by the extension at lines 1964-1968. -/
 def rhoTilde {W Y : Type*} (T : LabelledGraph W Y) (x y : Y) : ℝ :=
   if ∃ z w, T.HasQuartetTopology x y z w then 0 else if ∃ z w, HasFourCycleTopology T x y z w then 1 / 2 else 1
@@ -42,7 +42,8 @@ def rhoTilde {W Y : Type*} (T : LabelledGraph W Y) (x y : Y) : ℝ :=
 def rhoOn {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (q : Finset X) (x y : X) : ℝ :=
   if h : 2 ≤ #q ∧ x ∈ q ∧ y ∈ q then rhoTilde (qTilde hN h.1) ⟨x, h.2.1⟩ ⟨y, h.2.2⟩ else 1
 
-/-- **Definition 22** (`nanuq:definition22`), the quartet distance `d_{Q,N⁻}` (line 1125): for `x ≠ y`, `2 ∑_{z,w} ρ_xy(Q_xyzw) + 2n - 4`. -/
+/-- **Definition 22** (`def:quartet distance`), the quartet distance `d_{Q,N⁻}` (line 1125): for `x ≠ y`,
+`2 ∑_{z,w} ρ_xy(Q_xyzw) + 2n - 4`. -/
 def sourceDistance [Fintype X] [DecidableEq X] {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (x y : X) : ℝ :=
   if x = y then 0 else
     2 * ∑ q ∈ univ.filter (fun q : Finset X => q.card = 4 ∧ x ∈ q ∧ y ∈ q), rhoOn hN q x y + 2 * (Fintype.card X : ℝ) - 4
@@ -331,8 +332,8 @@ theorem networkClass_eq_cycle_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
       exact (not_hasFourCycleTopology_of_isTreelike hN hBin hLevel hq ht hf).elim
   · exact main ht
 
-/-- **"We obtain a network `Q̃_xyzw` that is either a tree or has a single 4-cycle"** (Definition 20, line 1026), on a binary level-1
-network. -/
+/-- **"We obtain a network `Q̃_xyzw` that is either a tree or has a single 4-cycle"** (Definition 20, `def:rhonet`, line
+1026), on a binary level-1 network. -/
 theorem qTilde_tree_or_cycle (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hq : #q = 4) :
     (∃ a b c d, (qTilde hN (by omega : 2 ≤ #q)).HasQuartetTopology a b c d) ∨
       ∃ a b c d, HasFourCycleTopology (qTilde hN (by omega : 2 ≤ #q)) a b c d := by
@@ -488,8 +489,9 @@ theorem hasCycleType_four_one_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
     rw [this, card_singleton]
 
 omit [DecidableEq X] in
-/-- **"In a level-1 quartet network, there are exactly 6 types of cycles that may appear: `2₁`, `2₂`, `2₃`, `3₁`, `3₂`, and `4₁`"** (line 401): `1 ≤ k`,
-`2 ≤ m`, `m + k ≤ 5`. The taxa below the hybrid node attach at it, and each other taxon attaches elsewhere. -/
+/-- **"In a level-1 quartet network, there are exactly 6 types of cycles that may appear: `2₁`, `2₂`, `2₃`, `3₁`,
+`3₂`, and `4₁`"** (`cl:cycle-types`, line 401): `1 ≤ k`, `2 ≤ m`, `m + k ≤ 5`. The taxa below the hybrid node attach at
+it, and each other taxon attaches elsewhere. -/
 theorem cycleType_bounds (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hq : #q = 4) {h : V} (hQ : IsQuartetCycle N q h) :
     1 ≤ cycleDescendants N q h ∧ 2 ≤ cycleSize N q h ∧ cycleSize N q h + cycleDescendants N q h ≤ 5 := by
   have hh₂ := hQ.1
@@ -524,7 +526,7 @@ theorem cycleType_bounds (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : I
   rw [← hFq, hsize]
   omega
 
-/-- **"`Q_abcd` might have a `4₁`-cycle or a `3₂`-cycle, but not both"** (line 406). -/
+/-- **"`Q_abcd` might have a `4₁`-cycle or a `3₂`-cycle, but not both"** (`cl:41-or-32`, line 406). -/
 theorem not_hasCycleType_four_one_and_three_two (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hq : #q = 4)
     (h₁ : HasCycleType N q 4 1) (h₂ : HasCycleType N q 3 2) : False :=
   (hasCycleType_four_one_iff hN hBin hLevel hq).1 h₁
@@ -548,7 +550,7 @@ theorem not_isT3Null_of_isStrictMin {p : QuartetTree X → ℝ} {s : QuartetTree
     · exact key r₂ hmem₂ fun he => hne (h'.trans he.symm)
     · exact key r₁ hmem₁ h'
 
-/-- **Proposition 9 of NANUQ** (`nanuq:proposition9-source`), in the source's own terms, on a set of four taxa of a binary level-1 network,
+/-- **Proposition 9 of NANUQ** (`prop:CF`), in the source's own terms, on a set of four taxa of a binary level-1 network,
 for the network multispecies coalescent at any `0 ≤ ρ ≤ 1`. `Q̃` is `qTilde`, and `m_k`-cycles are `HasCycleType`.
 
 1. "If `N⁻` has no cycle of type `4₁` or `3₂`, then its concordance factor `CF` is tree-like, and supports the quartet `N_c⁻`. That is, if

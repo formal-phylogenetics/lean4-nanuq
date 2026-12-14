@@ -86,12 +86,12 @@ count (Figure 4 (R), Proposition 9(3)). -/
 def IsMinCountSelection (ml : (QuartetTree X → ℝ) → Finset X → QuartetTree X) : Prop :=
   ∀ c q, q.card = 4 → ml c q ∈ treesOn q ∧ ∀ r ∈ treesOn q, c (ml c q) ≤ c r
 
-/-- **Step 2**, on the counts `c` of the quartet trees: the star test at level `β`, and the T3 test at level `α`, at
-the topology of largest count. "With level `β` chosen for the test, we reject the star tree hypothesis for p-values
-smaller than `β`" (line 1854); "we interpret a p-value greater than `α` as support for a tree [...]. A p-value less
-than `α` is interpreted as support for a 4-cycle network" (lines 1901-1906); when the first fails to reject and the
-second rejects, "We choose to prioritize the first test" (line 1916). A p-value equal to the level is not treated in
-the source. Here it does not reject, as in `Tinnik.testedBT3`. -/
+/-- **Step 2** (`item:testing`), on the counts `c` of the quartet trees: the star test at level `β`, and the T3 test at
+level `α`, at the topology of largest count. "With level `β` chosen for the test, we reject the star tree hypothesis for
+p-values smaller than `β`" (line 1854); "we interpret a p-value greater than `α` as support for a tree [...]. A p-value
+less than `α` is interpreted as support for a 4-cycle network" (lines 1901-1906); when the first fails to reject and the
+second rejects, "We choose to prioritize the first test" (line 1916). A p-value equal to the level is not treated in the
+source. Here it does not reject, as in `Tinnik.testedBT3`. -/
 def classify (mlT mlC : (QuartetTree X → ℝ) → Finset X → QuartetTree X) (α β : ℝ) (c : QuartetTree X → ℝ)
     (q : Finset X) : QuartetClass X :=
   if β ≤ starPValue .lrt c q then .star
@@ -107,9 +107,9 @@ def rho (C : QuartetClass X) (x y : X) : ℝ :=
   | .tree s => if Separated s x y then 1 else 0
   | .cycle s => if Separated s x y then 1 / 2 else 1
 
-/-- **Step 3, the network quartet distance** of Definition 22 (lines 1125-1132): for `x ≠ y`, `2 ∑_{z,w} ρ_xy(Q_xyzw)
-+ 2n - 4`, the sum over the unordered pairs `z, w`, as in Theorem 17, that is, over the sets of four taxa containing
-`x, y`. -/
+/-- **Step 3, the network quartet distance** (`item:dist`) of Definition 22 (lines 1125-1132): for `x ≠ y`,
+`2 ∑_{z,w} ρ_xy(Q_xyzw) + 2n - 4`, the sum over the unordered pairs `z, w`, as in Theorem 17, that is, over the sets of
+four taxa containing `x, y`. -/
 def nanuqDistance (cl : Finset X → QuartetClass X) (x y : X) : ℝ :=
   if x = y then 0 else
     2 * ∑ q ∈ univ.filter (fun q : Finset X => q.card = 4 ∧ x ∈ q ∧ y ∈ q), rho (cl q) x y +
@@ -1450,7 +1450,8 @@ theorem exists_isMinCountSelection {q₀ : Finset X} (hq₀ : q₀.card = 4) :
   choose ml hml using hex
   exact ⟨ml, fun c q hq => hml c q hq⟩
 
-/-- **Theorem 36 as printed**, with its conclusion at the distance, as in the first sentence of its proof. -/
+/-- **Theorem 36 as printed** (`thm:statcons`), with its conclusion at the distance, as in the first sentence of its
+proof. -/
 def Theorem36AsPrinted (N : RootedNetwork V E X) : Prop :=
   ∀ θ, N.IsMetric θ → ThreeTwoTreelike N (nmscCF N θ 0) →
     ∃ α : ℕ → ℝ, (∀ m, 0 < α m) ∧ (∀ m, 1 ≤ m → α m < 1) ∧ Tendsto α atTop (𝓝 0) ∧

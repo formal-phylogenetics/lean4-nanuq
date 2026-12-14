@@ -1,7 +1,8 @@
 # The routes of the proofs of NANUQ, and of the results of other works that they use: which results each proof uses.
 # Columns: label, environment, the paper proves it (1/0), results used.
 # The labels are those of the TeX source of arXiv v1 (nanuq_bmc.tex). A result with no label has one of its own: `def:…`
-# for a definition, `cl:…` for a claim of the running text. Rows extracted with route_check.py extract, completed by hand
+# for a definition, `cl:…` for a claim of the running text; the steps of the algorithm have the TeX labels of the items
+# of its enumeration, `item:…`. Rows extracted with route_check.py extract, completed by hand
 # (the extraction does not see the environments prop, coro, defi, nor references across lines), each hand row or
 # citation that the extraction missed being marked below.
 # ==== NANUQ (Allman, Baños, Rhodes 2019) ====
@@ -15,26 +16,37 @@ def:quartet-network	definition	0
 level1	definition	0
 # Definition 7 (no label): concordance factors.
 def:CF	definition	0
+# The cycles of a level-1 quartet network (lines 639-646): the types of cycles, and no 4₁-cycle with a 3₂-cycle.
+cl:cycle-types	claim	0
+cl:41-or-32	claim	0
 # Definition 8 (no label): tree-like concordance factors.
 def:treelike	definition	0
 # Proposition 9, from Baños 2018 and Solís-Lemus, Ané 2016, with no proof.
 prop:CF	proposition	0
-# The concordance factors of a 3₂-cycle (lines 779-787), from the references; the tree-like region (eq:CFdiff, lines
-# 804-818); the comparison with a rooted 3-taxon tree (819-820); the generalization (822-825); the region of M (856-872).
+# The subsection "3₂-cycles": the concordance factors of a 3₂-cycle (lines 779-787), from the references; the tree-like
+# parameters, a polynomial region (789-794); the sample of the region (796-801), whose estimate is empirical; the
+# tree-like region (eq:CFdiff, lines 804-818); the comparison with a rooted 3-taxon tree (819-820); the generalization
+# (822-825).
 cl:32-formula	claim	0
+cl:32-treelike-region	claim	0
+cl:32-sample	claim	0
 cl:32-region	claim	1	cl:32-formula
 cl:32-ils-compare	claim	0
 cl:32-general	claim	0
-cl:32-M	claim	1	cl:32-formula
 # Proposition 10 (hand row): "The argument following equation (eq:CFdiff) now applies", with its generalization.
 prop:nobad32	proposition	1	cl:32-region,cl:32-general
+# The remark after Proposition 10 (lines 847-852), and the region of M (856-872).
+cl:32-not-necessary	claim	0
+cl:32-M	claim	1	cl:32-formula
 def:circular split	definition	0
-# The claims of the subsection "Split systems" (lines 913-940).
+# The claims of the subsection "Split systems" (lines 913-940), and its weighted split systems, their distance and their
+# support (lines 922-930).
 cl:circular-variants	claim	0
 cl:tree-circular	claim	0
+def:weighted-split-system	definition	0
 cl:d-omega	claim	0
-cl:circular-unique	claim	0
 def:circular function	definition	0
+cl:circular-unique	claim	0
 def:grove	definition	0
 cl:grove-proper	claim	1
 cl:small-cycles	claim	0
@@ -100,11 +112,19 @@ cl:fig-nanuq	claim	0
 cl:reverse-interp	claim	0
 # Corollary 35: "In conjunction with previous sections of this paper, this recovers the main result of [Banos2018]".
 cor:netid	corollary	1	thm:splitsgraphinterp,prop:CF
-# The algorithm (lines 1672-1718), the star tree (1914-1924), Theorem 36, and the remarks after it (2051-2066).
+# The algorithm (lines 1672-1718) and its steps, the star tree (1914-1924), Theorem 36, and the remarks after it
+# (2051-2066).
 alg:nanuq	algorithm	0
+item:count	step	0
+item:testing	step	0
+item:dist	step	0
+item:NN	step	0
+item:CNA	step	0
 cl:runtime	claim	0
 cl:star-extension	claim	0
-thm:statcons	theorem	1	ext:t3_limit
+# Theorem 36 (hand row): "from results in that paper W_m has a limiting distribution as m → ∞, which is χ²₁", off the
+# singularity of model T3 (Mitchell, Allman, Rhodes 2019, after their Proposition 4.1).
+thm:statcons	theorem	1	ext:t3_approx
 cl:prop10-ensures	claim	1	prop:nobad32
 cl:no-ils	claim	0
 ex:sim	example	0

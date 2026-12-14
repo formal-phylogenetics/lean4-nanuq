@@ -29,7 +29,7 @@ theorem t3Detectable [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
     Tinnik.T3Detectable N (nmscCF N θ ρ) :=
   t3Detectable_of_proposition9 hN hLevel hθ hρ (proposition9 hN hBin hLevel hθ hρ) h32 hcen
 
-/-- **Theorem 36** (`nanuq:theorem36`), the part that is mathematics. "Under the NMSC model on a binary level-1 metric
+/-- **Theorem 36** (`thm:statcons`), the part that is mathematics. "Under the NMSC model on a binary level-1 metric
 phylogenetic network `N⁺`, for numerical parameters in which all induced quartet networks with `3₂`-cycles are
 tree-like, there exists a sequence `α₁, α₂, …`, with `0 < α_m < 1` and `α_m → 0` such that for any `0 < β < 1` the
 NANUQ algorithm with significance levels `α_m` and `β` on a data set of `m` gene trees will, with probability
@@ -61,11 +61,11 @@ theorem theorem36 [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLev
           atTop (𝓝 1) :=
   theorem36_of_proposition9 hN hLevel hθ (proposition9 hN hBin hLevel hθ ⟨le_rfl, zero_le_one⟩) h32 hcen
 
-/-- **The steps after the distance.** NeighborNet and the Circular Network algorithm (Steps 4, 5), with the reading of
-the splits graph by Theorem 34, are not formalized. Whatever they are, they compute a function `A` of the distance, so
-that if they give the wanted object `y` on the theoretical distance, as the source's Corollary 24 and Theorem 34 and
-the references [6, 7] say, they give it with probability tending to one on the sample. The hypothesis `hA` is that
-statement. -/
+/-- **The steps after the distance** (`thm:statcons`). NeighborNet and the Circular Network algorithm (Steps 4, 5), with
+the reading of the splits graph by Theorem 34, are not formalized. Whatever they are, they compute a function `A` of the
+distance, so that if they give the wanted object `y` on the theoretical distance, as the source's Corollary 24 and
+Theorem 34 and the references [6, 7] say, they give it with probability tending to one on the sample. The hypothesis
+`hA` is that statement. -/
 theorem theorem36_output [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N)
     (hθ : N.IsMetric θ) (h32 : ThreeTwoTreelike N (nmscCF N θ 0)) (hcen : Tinnik.NoCentroidCF (nmscCF N θ 0)) :
     ∃ α : ℕ → ℝ, (∀ m, 0 < α m) ∧ (∀ m, 1 ≤ m → α m < 1) ∧ Tendsto α atTop (𝓝 0) ∧
@@ -76,8 +76,8 @@ theorem theorem36_output [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary
           A (nanuqDistance (classify mlT mlC (α m) β (quartetCount unroot ω))) = y) atTop (𝓝 1) :=
   theorem36_output_of_proposition9 hN hLevel hθ (proposition9 hN hBin hLevel hθ ⟨le_rfl, zero_le_one⟩) h32 hcen
 
-/-- **Theorem 36 for generic parameters**, with the hypothesis as printed. The centroid is excluded on a null set of
-parameters of a binary network (`External.Tinnik.isGenericNull_centroid`). -/
+/-- **Theorem 36 for generic parameters** (`thm:statcons`), with the hypothesis as printed. The centroid is excluded on
+a null set of parameters of a binary network (`External.Tinnik.isGenericNull_centroid`). -/
 theorem theorem36_generic [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) :
     ∃ A : Set (MetricData E), IsGenericNull N A ∧
       ∀ θ, N.IsMetric θ → θ ∉ A → ThreeTwoTreelike N (nmscCF N θ 0) →

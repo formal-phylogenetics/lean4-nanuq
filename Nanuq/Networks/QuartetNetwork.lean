@@ -55,7 +55,7 @@ section Defs
 
 variable (N : RootedNetwork V E X)
 
-/-- **Definition 4** (`nanuq:definition4`), its arcs: `N⁻` is obtained by "deleting all edges and nodes above `LSA(X)`, undirecting all
+/-- **Definition 4** (`def:unrooted`), its arcs: `N⁻` is obtained by "deleting all edges and nodes above `LSA(X)`, undirecting all
 tree edges, and suppressing `LSA(X)`". The undirecting is `SemiStep`, and `LSA(X)` is not suppressed here: see the module's docstring. -/
 def IsMinusArc (e : E) : Prop :=
   ∀ l, N.IsLeastStableAncestor Set.univ l → N.graph.Reaches l (N.graph.source e)
@@ -82,7 +82,7 @@ structure IsSimpleTrek (a b v : V) (l₁ l₂ : List (E × V)) : Prop where
   right : IsSemiPath N v l₂ b
   disjoint : ∀ z ∈ l₁.map Prod.snd, z ∉ l₂.map Prod.snd
 
-/-- **Definition 5, step 1** (`nanuq:definition5`): the edges in simple treks between pairs of elements of `q`. -/
+/-- **Definition 5, step 1** (`def:quartet-network`): the edges in simple treks between pairs of elements of `q`. -/
 def trekArcs (q : Finset X) : Set E :=
   {e | ∃ x ∈ q, ∃ y ∈ q, x ≠ y ∧ ∃ v l₁ l₂, IsSimpleTrek N (N.leaf x) (N.leaf y) v l₁ l₂ ∧
     (e ∈ l₁.map Prod.fst ∨ e ∈ l₂.map Prod.fst)}

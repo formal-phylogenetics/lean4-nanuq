@@ -418,7 +418,7 @@ theorem nodeDegree_toV_leaf (hN : N.IsPhylogenetic) {x : X} (hl : IsKept N q (N.
       exact eq_of_indegree_le_one hN (e := e) (f := f.1) (by rw [het, hN.leaf_indegree]) (hft.trans het.symm)
   rw [nodeDegree, hin, hout]
 
-/-- **Definition 20** (`nanuq:definition20`), **`Q̃_xyzw`** (line 1026), for `q = {x, y, z, w}`: "contracting all 2- and 3-cycles, and suppressing degree 2 nodes",
+/-- **Definition 20** (`def:rhonet`), **`Q̃_xyzw`** (line 1026), for `q = {x, y, z, w}`: "contracting all 2- and 3-cycles, and suppressing degree 2 nodes",
 as the labelled graph of `suppressDegreeTwo`. -/
 def qTilde (hN : N.IsPhylogenetic) (hq : 2 ≤ #q) :
     LabelledGraph {w // nodeDegree (tildeGraph N q) w ≠ 2} {x // x ∈ q} where

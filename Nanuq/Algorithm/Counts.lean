@@ -23,7 +23,7 @@ namespace Nanuq
 def circularSplits (n : ℕ) : Finset (Finset (Fin n)) :=
   ((univ : Finset (Fin n)) ×ˢ (univ : Finset (Fin n))).image fun p => univ.filter fun x => p.1 ≤ x ∧ x < p.2
 
-/-- **"All `O(n²)` splits consistent with some circular ordering of the taxa"**: at most `n²` arcs. -/
+/-- **"All `O(n²)` splits consistent with some circular ordering of the taxa"** (`cl:runtime`): at most `n²` arcs. -/
 theorem card_circularSplits_le (n : ℕ) : (circularSplits n).card ≤ n * n := by
   refine card_image_le.trans ?_
   simp
@@ -31,7 +31,7 @@ theorem card_circularSplits_le (n : ℕ) : (circularSplits n).card ≤ n * n := 
 /-- The operations of NANUQ on `n` taxa and `m` gene trees, with costs `nn`, `cn` for Steps 4 and 5. Step 1: `3 C(n, 4) m` as in `Tinnik.card_tabulation`. Step 2: `4 C(n, 4)`, as in `Tinnik.sum_step2_statistics`. Step 3: `6 C(n, 4)`, as in `Tinnik.sum_distance_incidences`. -/
 def nanuqOperations (n m nn cn : ℕ) : ℕ := 3 * n.choose 4 * m + 4 * n.choose 4 + 6 * n.choose 4 + nn + cn
 
-/-- **"Thus the total time for NANUQ is `O(n⁴ m)`"** (`nanuq:runtime`), for `m ≥ 1`. -/
+/-- **"Thus the total time for NANUQ is `O(n⁴ m)`"** (`cl:runtime`), for `m ≥ 1`. -/
 theorem nanuqOperations_le {n m nn cn c₁ c₂ : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hnn : nn ≤ c₁ * n ^ 3) (hcn : cn ≤ c₂ * n ^ 4) :
     nanuqOperations n m nn cn ≤ (13 + c₁ + c₂) * (n ^ 4 * m) := by
   have hC : n.choose 4 ≤ n ^ 4 := Nat.choose_le_pow n 4

@@ -100,10 +100,10 @@ def InducesCycleEdge (c : N.ParentChoice) (e : E) (s : Split X) : Prop :=
   e ∉ N.deletedArcs c ∧ Quartet.IsMinusArc N e ∧ N.IsTreeArc e ∧ ¬ N.graph.underlying.IsBridge e ∧
     N.displayedCluster c (N.graph.target e) ∈ s.val ∧ ¬ IsCutEdgeOf N c s
 
-/-- A cut split: "`s = s_ē` for a cut edge `ē` on some `T ∈ 𝒢`" (line 1232). -/
+/-- A cut split (`def:cycle-cut-split`): "`s = s_ē` for a cut edge `ē` on some `T ∈ 𝒢`" (line 1232). -/
 def IsCutSplit (s : Split X) : Prop := ∃ c, IsCutEdgeOf N c s
 
-/-- A cycle split: "`s = s_ē` for a cycle edge `ē` on some `T ∈ 𝒢`" (line 1231). -/
+/-- A cycle split (`def:cycle-cut-split`): "`s = s_ē` for a cycle edge `ē` on some `T ∈ 𝒢`" (line 1231). -/
 def IsCycleSplit (s : Split X) : Prop := ∃ c e, InducesCycleEdge N c e s
 
 /-- The cycle splits that arise from the edges of the cycle of `h`. -/

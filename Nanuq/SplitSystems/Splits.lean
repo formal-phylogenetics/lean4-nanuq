@@ -77,16 +77,17 @@ def IsCircular (S : Set (Split X)) : Prop := ∃ σ : Fin (Fintype.card X) ≃ X
 
 /-! ### Weighted split systems and their distances -/
 
-/-- A weighted split system on `X`, "a map `ω : (X) → ℝ^{≥0}`" (line 923), as a real map with nonnegative values. -/
+/-- A weighted split system on `X` (`def:weighted-split-system`), "a map `ω : (X) → ℝ^{≥0}`" (line 923), as a real map
+with nonnegative values. -/
 def IsWeightedSplitSystem (ω : Split X → ℝ) : Prop := ∀ s, 0 ≤ ω s
 
-/-- The distance `d_ω(x, y) = ∑_{s ∈ S_xy} ω(s)`, "where `S_xy ⊆ (X)` is the set of splits separating `x` and `y`"
-(lines 925-927). -/
+/-- The distance `d_ω(x, y) = ∑_{s ∈ S_xy} ω(s)` (`def:weighted-split-system`), "where `S_xy ⊆ (X)` is the set of splits
+separating `x` and `y`" (lines 925-927). -/
 def splitDist (ω : Split X → ℝ) (x y : X) : ℝ :=
   ∑ s ∈ univ.filter (fun s : Split X => s.Separates x y), ω s
 
-/-- "The support of a weighted split system, denoted `supp(ω)`, is the set of splits on which `ω` is non-zero"
-(lines 929-930). -/
+/-- **The support** (`def:weighted-split-system`): "The support of a weighted split system, denoted `supp(ω)`, is the
+set of splits on which `ω` is non-zero" (lines 929-930). -/
 def splitSupport (ω : Split X → ℝ) : Finset (Split X) := univ.filter fun s => ω s ≠ 0
 
 /-- **Definition 12** (`def:circular function`): "A weighted split system `ω` on `X` is said to be circular if

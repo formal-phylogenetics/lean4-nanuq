@@ -687,9 +687,9 @@ theorem nmscCF_N₃ (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : 
     (top_eq_of_leaf hN 3 (fun f => by cases f <;> decide) rfl (fun e => by cases e <;> decide)
       (by decide) h)
 
-/-- **The source's formula for the first entry**, derived from the definition of the NMSC: `figure5CFab` of
-`Nanuq/Algorithm/Consistency.lean`, with `γ` the inheritance of the arc from `v`, `x₁` for the arc below the reticulation, `x₂`, `x₄` for
-the hybrid arcs and `x₃` for the edge `u v` of the unrooted network. -/
+/-- **The source's formula for the first entry** (`cl:32-formula`), derived from the definition of the NMSC:
+`figure5CFab` of `Nanuq/Algorithm/Consistency.lean`, with `γ` the inheritance of the arc from `v`, `x₁` for the arc
+below the reticulation, `x₂`, `x₄` for the hybrid arcs and `x₃` for the edge `u v` of the unrooted network. -/
 theorem nmscCF_N₃_abcd (hθ : N₃.IsMetric θ) :
     nmscCF N₃ θ 0 abcd = figure5CFab (θ.inheritance .vh) (Real.exp (-θ.length .hw)) (Real.exp (-θ.length .uh)) (x₃ θ)
       (Real.exp (-θ.length .vh)) := by
@@ -703,7 +703,7 @@ theorem nmscCF_N₃_abcd (hθ : N₃.IsMetric θ) :
   unfold figure5CFab
   ring
 
-/-- The source's formula for the second entry. -/
+/-- The source's formula for the second entry (`cl:32-formula`). -/
 theorem nmscCF_N₃_acbd (hθ : N₃.IsMetric θ) :
     nmscCF N₃ θ 0 acbd = figure5CFac (θ.inheritance .vh) (Real.exp (-θ.length .hw)) (Real.exp (-θ.length .uh)) (x₃ θ)
       (Real.exp (-θ.length .vh)) := by
@@ -717,7 +717,7 @@ theorem nmscCF_N₃_acbd (hθ : N₃.IsMetric θ) :
   unfold figure5CFac
   ring
 
-/-- The source's formula for the third entry. -/
+/-- The source's formula for the third entry (`cl:32-formula`). -/
 theorem nmscCF_N₃_adbc (hθ : N₃.IsMetric θ) :
     nmscCF N₃ θ 0 adbc = figure5CFac (θ.inheritance .vh) (Real.exp (-θ.length .hw)) (Real.exp (-θ.length .uh)) (x₃ θ)
       (Real.exp (-θ.length .vh)) := by

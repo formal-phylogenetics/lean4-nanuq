@@ -624,8 +624,8 @@ theorem lemma32_splits (s : Split X) :
       exact ⟨c, (key c).2 (Or.inr ⟨hc, h2⟩)⟩
 
 set_option linter.unusedSectionVars false in
-/-- **Lemma 32**, the blocks: the `X_i` are nonempty, pairwise disjoint, cover `X`, and `X_0` is the set of taxa below
-the hybrid node.
+/-- **Lemma 32** (`lem:cyclesplits`), the blocks: the `X_i` are nonempty, pairwise disjoint, cover `X`, and `X_0` is the
+set of taxa below the hybrid node.
 
 The paper gives no proof. `X_i` holds the taxa attached to the cycle at `b i`: every taxon has one attachment
 (`exists_isAttachment`, `Quartet.IsAttachment.eq_of_isAttachment`), which is one of the `b i`, and the taxa attached at
@@ -675,8 +675,9 @@ private theorem CS.upper_mem_splitsOf {c : N.ParentChoice} (hc : t (-1) ∉ N.de
   (mem_splitsOf_displayedSides_iff hN hBin hLevel c s).2 (Or.inr ⟨h, mem_filter.2 ⟨mem_univ _, hC, hm ▸ h4⟩,
     (exists_inducesCycleEdge_iff hN hBin hLevel hC hm h4 hO c s).2 (Or.inr ⟨hc, j, hj, hj', hs⟩)⟩)
 
-/-- **Lemma 32**, the weights, corrected: each cycle split of `C` is a split of exactly `2^{k-1}` trees of the grove. The
-paper says "all with `ω_{N⁻}(s) = 2^{k-1}`" (line 1494); that is the number of trees of the grove on which `s` is.
+/-- **Lemma 32** (`lem:cyclesplits`), the weights, corrected: each cycle split of `C` is a split of exactly `2^{k-1}`
+trees of the grove. The paper says "all with `ω_{N⁻}(s) = 2^{k-1}`" (line 1494); that is the number of trees of the
+grove on which `s` is.
 
 The paper gives no proof. A split (eq:s1) is on the trees of the parent choices that keep the hybrid edge other than
 `t (m - 1)` (`exists_inducesCycleEdge_iff`), and on no other tree: the tree of a parent choice keeping `t (m - 1)` has
@@ -766,11 +767,12 @@ theorem lemma32_weight_gt {s : Split X} (hs : IsCycleSplitAt N h s) :
         sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun T _ _ => CS.treeQuartetWeight_nonneg T s
     _ = omegaMinus N s := rfl
 
-/-- **Lemma 32**, compatibility: "Those splits of the form (eq:s1) (respectively (eq:s2)) are compatible with all others
-of that form. Splits of the form (eq:s1) are incompatible with those of the form (eq:s2). Splits of the form (eq:s1) or
-(eq:s2) are compatible with all other elements of `𝒮(N⁻)`" (lines 1494-1499). The second sentence is true only for
-`i < j`: the split `X_0 ∪ ⋯ ∪ X_i | ⋯` is incompatible with `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{j+1} | X_j ∪ ⋯ ∪ X_1` exactly when
-`i < j`, since for `j ≤ i` the side `X_1 ∪ ⋯ ∪ X_j` lies in `X_0 ∪ ⋯ ∪ X_i` (`lemma32_printed_false`).
+/-- **Lemma 32** (`lem:cyclesplits`), compatibility: "Those splits of the form (eq:s1) (respectively (eq:s2)) are
+compatible with all others of that form. Splits of the form (eq:s1) are incompatible with those of the form (eq:s2).
+Splits of the form (eq:s1) or (eq:s2) are compatible with all other elements of `𝒮(N⁻)`" (lines 1494-1499). The second
+sentence is true only for `i < j`: the split `X_0 ∪ ⋯ ∪ X_i | ⋯` is incompatible with
+`X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{j+1} | X_j ∪ ⋯ ∪ X_1` exactly when `i < j`, since for `j ≤ i` the side `X_1 ∪ ⋯ ∪ X_j` lies in
+`X_0 ∪ ⋯ ∪ X_i` (`lemma32_printed_false`).
 
 The paper gives no proof. The sides of the first three parts are unions of consecutive blocks: the sides
 `X_0 ∪ ⋯ ∪ X_i` are nested, and so are the sides `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{j+1}`. For two splits, one of each kind, the
@@ -909,9 +911,9 @@ private theorem CS.pair_eq_posSet {m : ℕ} [NeZero m] (τ : Fin m ≃ Fin m) (i
   simp only [CS.posSet, mem_insert, mem_singleton, mem_filter, mem_univ, true_and, Equiv.eq_symm_apply]
   exact hK (τ l)
 
-/-- **Lemma 32**, the circular ordering: "`(X_0, X_1, X_2, …, X_{m-1})` is the only circular ordering of the `X_i`
-consistent with these splits" (lines 1501-1502), the variants by cyclic permutation and inversion being treated as the
-same (lines 913-916).
+/-- **Lemma 32** (`lem:cyclesplits`), the circular ordering: "`(X_0, X_1, X_2, …, X_{m-1})` is the only circular
+ordering of the `X_i` consistent with these splits" (lines 1501-1502), the variants by cyclic permutation and inversion
+being treated as the same (lines 913-916).
 
 The paper gives no proof. The identity is a circular ordering: each side `X_0 ∪ ⋯ ∪ X_i` is at the positions
 `0, …, i`, and each side `X_1 ∪ ⋯ ∪ X_j` at the positions `1, …, j`. Conversely, for a circular ordering the positions
@@ -1014,8 +1016,8 @@ theorem lemma32_order :
       calc τ l + l = τ l + (τ.symm 0 - τ l) := by rw [← this]
         _ = τ.symm 0 := by abel
 
-/-- **Lemma 32**, the counts: "with `X_m = X_0` the number of cycle splits arising from `C` that separate `X_i` from
-`X_{i+1}` is `m - 3` if `i = 0, m - 1`, `1` if `i = 1, m - 2`, `2` otherwise" (lines 1502-1509).
+/-- **Lemma 32** (`lem:cyclesplits`), the counts: "with `X_m = X_0` the number of cycle splits arising from `C` that
+separate `X_i` from `X_{i+1}` is `m - 3` if `i = 0, m - 1`, `1` if `i = 1, m - 2`, `2` otherwise" (lines 1502-1509).
 
 The paper gives no proof. The split (eq:s1) with index `k` separates `X_i` from `X_{i+1}` exactly when `i = k` or
 `i = m - 1`, the split (eq:s2) with index `k` exactly when `i = k` or `i = 0`, and these splits are pairwise distinct;

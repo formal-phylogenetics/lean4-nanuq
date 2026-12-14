@@ -171,10 +171,10 @@ theorem exists_isReading : ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (R : G.Rotati
     · rw [h, hM.rev, hI.color_rev _ (hM.mem_darts d)]
   simp only [col, dite_eq_left hex, hch, hc, Option.getD_some]
 
-/-- **Theorem 3** (Algorithm 4 is correct): "Output: Outer-labeled plane splits graph `G` representing `Σ^I ∪ Σ^O`",
-the split network part. The source's proof is by induction on the splits added: "the algorithm replaces the path `P` by
-a 'ladder' of edges representing the new split `S_t`, pushing apart the two parts of the graph `G_{t-1}` that result
-from cutting `G_{t-1}` along `P`", and it proves that the colouring stays isometric. -/
+/-- **Theorem 3** (`ext:dresshuson_cna`, Algorithm 4 is correct): "Output: Outer-labeled plane splits graph `G`
+representing `Σ^I ∪ Σ^O`", the split network part. The source's proof is by induction on the splits added: "the
+algorithm replaces the path `P` by a 'ladder' of edges representing the new split `S_t`, pushing apart the two parts of
+the graph `G_{t-1}` that result from cutting `G_{t-1}` along `P`", and it proves that the colouring stays isometric. -/
 theorem theorem3 {n : ℕ} {G : SimpleGraph (Fin n)} {R : G.RotationSystem} {col : Sym2 (Fin n) → Split X}
     {lab : X → Fin n} {f : G.Dart → ℕ} (hR : IsReading (run σ L) G R col lab f) :
     IsSplitNetwork G col lab (outputSplits S) := by

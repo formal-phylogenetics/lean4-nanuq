@@ -198,8 +198,8 @@ theorem quartetWeight_pos {T : Finset (Finset X)} (hT : IsBinaryTree T) (hX : 3 
     have h' : (1 : ℝ) ≤ External.Rhodes2020.sidePairs T Aᶜ := by exact_mod_cast h
     positivity
 
-/-- **The support of `w_T`** (line 1062): "`supp(w_T) = 𝒮(T)` for each `T`", for a binary tree on at least three taxa:
-`w_T` is `0` off the splits of `T`, and positive on them (`quartetWeight_pos`). -/
+/-- **The support of `w_T`** (`cl:supp-omega`, line 1062): "`supp(w_T) = 𝒮(T)` for each `T`", for a binary tree on at
+least three taxa: `w_T` is `0` off the splits of `T`, and positive on them (`quartetWeight_pos`). -/
 theorem splitSupport_treeQuartetWeight {T : Finset (Finset X)} (hT : IsBinaryTree T) (hX : 3 ≤ Fintype.card X) :
     splitSupport (treeQuartetWeight T) = splitsOf T := by
   ext s

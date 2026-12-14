@@ -1201,9 +1201,9 @@ theorem lemma27 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelO
     · exact not_compatible_lower_upper hblk hsurj hi hij hj hL hU
     · exact fun hc => not_compatible_lower_upper hblk hsurj hi hij hj hL hU (compatible_symm hc)
 
-/-- **A cycle split is incompatible with a cycle split of another tree** (lines 1274-1276): "The equivalences in Lemma 26
-imply that a split from a cycle edge in some `T ∈ 𝒢` is incompatible with some split from a cycle edge on some other
-tree in `𝒢`". -/
+/-- **A cycle split is incompatible with a cycle split of another tree** (`cl:cycle-incompatible`, lines 1274-1276):
+"The equivalences in Lemma 26 imply that a split from a cycle edge in some `T ∈ 𝒢` is incompatible with some split from
+a cycle edge on some other tree in `𝒢`". -/
 theorem exists_incompatible_of_isCycleSplit (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
     {s : Split X} (hs : IsCycleSplit N s) : ∃ s', IsCycleSplit N s' ∧ ¬ s.Compatible s' := by
   have hsm := mem_minusSplits_of_isCycleSplit_or_isCutSplit (Or.inl hs)
