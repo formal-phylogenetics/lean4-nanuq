@@ -80,3 +80,34 @@ Figures, from the first event of the session, 2026-12-13 19:05:57 PST (UTC-8), t
 - model calls: `claude-opus-5-5` only, 487 in the main session and 6,394 in the sub-agents.
 
 The figures count the agents still running at the end up to that time, and leave out the spend, which was not tracked.
+
+## The running times of Steps 4 and 5 (2026-12-14)
+
+The maintainer asked for cost models of Neighbor-Net and the Circular Network Algorithm, whose running times the
+running time of NANUQ cites and the round before took as hypotheses.
+
+How it was made:
+
+- The main session read the sources' claims of running time (Bryant, Moulton 2004: `O(n³)` for the basic algorithm,
+  and no bound for the least squares weights, which became E24; Dress, Huson 2004, Lemmas 1 and 2), wrote the cost
+  model (FINDORDERING, Algorithms 1 to 4 and Step 5 as programs in a time monad, counted in a unit-cost model) and the
+  statements.
+- An independent agent checked the statements against the sources; its findings (operations charged too little, a
+  scan charged but not computed, quotations) were applied before the proofs.
+- Three proof agents, in parallel, proved the count of FINDORDERING, Lemmas 1 and 2 of Dress and Huson, and the running
+  time of NANUQ.
+- A second independent agent checked the proofs against the sources, and the documents; its findings were applied:
+  the charges raised where operations were left out, the programs written in CSLib's time monad, which lean4-apples
+  uses, and the documents corrected.
+
+Figures, from the maintainer's request, 2026-12-14 07:00:21 PST (UTC-8), to 08:18 PST, before the commit of the round,
+from the session transcript (`scripts/session_stats.py` of the skill):
+
+- elapsed time: 1 h 19 min;
+- sub-agents: 5, all launched by the main session; at most 3 running at once; none resumed; 1.0 h of working time;
+- tool calls: 250 by the sub-agents, 204 by the main session;
+- tokens, sub-agents: 0.42M output, 1.08M input, 37M cache reads;
+- tokens, main session: 0.26M output, 0.54M input, 74M cache reads;
+- model calls: `claude-opus-5-5` only, 204 in the main session and 238 in the sub-agents.
+
+The spend was not tracked.

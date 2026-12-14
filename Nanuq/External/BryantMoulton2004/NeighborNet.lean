@@ -45,6 +45,8 @@ minimizer.
 * `FindOrdering`: the ordering that Neighbor-Net computes.
 * `lsResidual`, `IsLeastSquaresFit`, `IsNeighborNetRun`, `IsNeighborNetOutput`: the split weights, "optimal least
   squares estimates with a non-negativity constraint", a run of the method and its output.
+* `isClusterSet_singletons`, `clusterSet_singletons`, `card_singletons`: the singletons, a collection of clusters with
+  one cluster for each taxon.
 * `FindOrdering.isOrdering`, `FindOrdering.exists`, `isCircular_of_isNeighborNetOutput`: the procedure returns an
   ordering of the taxa, and "The end-product of the Neighbor-Net process is a circular collection of splits".
 
@@ -234,13 +236,13 @@ section Steps
 
 omit [DecidableEq X] in
 /-- Neighbours in a run of a list are neighbours in the list. -/
-private theorem adjacent_of_infix {l₁ l₂ : List X} (h : l₁ <:+: l₂) {a b : X} (hab : Adjacent l₁ a b) :
+theorem adjacent_of_infix {l₁ l₂ : List X} (h : l₁ <:+: l₂) {a b : X} (hab : Adjacent l₁ a b) :
     Adjacent l₂ a b :=
   hab.imp (fun h' => h'.trans h) (fun h' => h'.trans h)
 
 omit [DecidableEq X] in
 /-- Neighbours in a list are neighbours in its reverse. -/
-private theorem adjacent_reverse {l : List X} {a b : X} (hab : Adjacent l a b) : Adjacent l.reverse a b := by
+theorem adjacent_reverse {l : List X} {a b : X} (hab : Adjacent l a b) : Adjacent l.reverse a b := by
   rcases hab with h | h
   · exact Or.inr (by simpa using List.reverse_infix.2 h)
   · exact Or.inl (by simpa using List.reverse_infix.2 h)
@@ -248,7 +250,7 @@ private theorem adjacent_reverse {l : List X} {a b : X} (hab : Adjacent l a b) :
 omit [DecidableEq X] in
 /-- Neighbours in a cluster are neighbours in an ordering in which the cluster is a run, read in one direction or the
 other. -/
-private theorem adjacent_of_infix_or_reverse {l Θ : List X} (h : l <:+: Θ ∨ l.reverse <:+: Θ) {a b : X}
+theorem adjacent_of_infix_or_reverse {l Θ : List X} (h : l <:+: Θ ∨ l.reverse <:+: Θ) {a b : X}
     (hab : Adjacent l a b) : Adjacent Θ a b := by
   rcases h with h | h
   · exact adjacent_of_infix h hab
@@ -317,7 +319,7 @@ private theorem isOrdering_expand {Y : Finset X} {L R : List X} {a y : X} (h : I
       tauto
 
 /-- The nodes of the clusters. -/
-private theorem mem_clusterSet {𝒞 : Finset (List X)} {w : X} : w ∈ clusterSet 𝒞 ↔ ∃ C ∈ 𝒞, w ∈ C := by
+theorem mem_clusterSet {𝒞 : Finset (List X)} {w : X} : w ∈ clusterSet 𝒞 ↔ ∃ C ∈ 𝒞, w ∈ C := by
   simp [clusterSet]
 
 /-- Replacing the clusters of `𝒞` outside `𝒟` by one cluster `C'` of their nodes gives a collection of clusters. -/
@@ -341,7 +343,7 @@ private theorem isClusterSet_insert {𝒞 𝒟 : Finset (List X)} (h𝒞 : IsClu
     · exact h𝒞.2 C (h𝒟 hC) D (h𝒟 hD) hCD w hw
 
 /-- The clusters after a reduction form a collection of clusters. -/
-private theorem isClusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}
+theorem isClusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}
     (hC : x :: y :: z :: rest ∈ 𝒞) : IsClusterSet (insert (x :: z :: rest) (𝒞.erase (x :: y :: z :: rest))) := by
   refine isClusterSet_insert h𝒞 (Finset.erase_subset _ _) (List.cons_ne_nil _ _)
     ((h𝒞.1 _ hC).2.sublist (by simp)) fun w hw => ⟨_, hC, Finset.notMem_erase _ _, ?_⟩
@@ -349,7 +351,7 @@ private theorem isClusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterS
   tauto
 
 /-- The nodes after a reduction: all but `y`. -/
-private theorem clusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}
+theorem clusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}
     (hC : x :: y :: z :: rest ∈ 𝒞) :
     clusterSet (insert (x :: z :: rest) (𝒞.erase (x :: y :: z :: rest))) = (clusterSet 𝒞).erase y := by
   have hnd := (h𝒞.1 _ hC).2
@@ -430,7 +432,7 @@ private theorem reduction_step {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet �
       exact hD'.imp (infix_expand hord.1 hz) (infix_expand hord.1 (by simpa using hz))
 
 /-- The clusters after a selection form a collection of clusters. -/
-private theorem isClusterSet_select {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {C₁ C₂ C' : List X} {x₁ x₂ : X}
+theorem isClusterSet_select {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {C₁ C₂ C' : List X} {x₁ x₂ : X}
     (h₁ : C₁ ∈ 𝒞) (h₂ : C₂ ∈ 𝒞) (hx₁ : x₁ ∈ C₁) (hM : IsMergedCluster C₁ C₂ x₁ x₂ C') :
     IsClusterSet (insert C' ((𝒞.erase C₁).erase C₂)) := by
   refine isClusterSet_insert h𝒞 ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
@@ -440,7 +442,7 @@ private theorem isClusterSet_select {𝒞 : Finset (List X)} (h𝒞 : IsClusterS
   · exact ⟨C₂, h₂, by simp, h⟩
 
 /-- A selection keeps the nodes. -/
-private theorem clusterSet_select {𝒞 : Finset (List X)} {C₁ C₂ C' : List X} {x₁ x₂ : X}
+theorem clusterSet_select {𝒞 : Finset (List X)} {C₁ C₂ C' : List X} {x₁ x₂ : X}
     (h₁ : C₁ ∈ 𝒞) (h₂ : C₂ ∈ 𝒞) (hM : IsMergedCluster C₁ C₂ x₁ x₂ C') :
     clusterSet (insert C' ((𝒞.erase C₁).erase C₂)) = clusterSet 𝒞 := by
   ext w
@@ -512,7 +514,7 @@ theorem FindOrdering.isOrdering {c : ReductionCoeffs} {𝒞 : Finset (List X)} (
     exact selection_step hle h₁ h₂ hM (ih (isClusterSet_select h𝒞 h₁ h₂ hx₁ hM))
 
 /-- The concatenation of the clusters is an ordering of their nodes compatible with them. -/
-private theorem isOrdering_flatten {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) :
+theorem isOrdering_flatten {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) :
     IsOrdering (clusterSet 𝒞) 𝒞.toList.flatten ∧ IsCompatibleWithClusters 𝒞 𝒞.toList.flatten := by
   refine ⟨⟨?_, fun w => ?_⟩, fun C hC => Or.inl (List.infix_of_mem_flatten (Finset.mem_toList.2 hC))⟩
   · rw [List.nodup_flatten]
@@ -537,7 +539,7 @@ private theorem exists_append_singleton {C : List X} (hl : C.length ≤ 2) {x : 
 
 omit [DecidableEq X] in
 /-- A cluster read in one direction or the other has the same nodes, and keeps its neighbours. -/
-private theorem orient {C A : List X} (h : A = C ∨ A = C.reverse) :
+theorem orient {C A : List X} (h : A = C ∨ A = C.reverse) :
     (A.Nodup ↔ C.Nodup) ∧ (∀ w, w ∈ A ↔ w ∈ C) ∧ ∀ a b, Adjacent C a b → Adjacent A a b := by
   rcases h with rfl | rfl
   · exact ⟨Iff.rfl, fun _ => Iff.rfl, fun _ _ h => h⟩
@@ -684,24 +686,32 @@ def IsNeighborNetRun (c : ReductionCoeffs) (W d : X → X → ℝ) (Θ : List X)
 def IsNeighborNetOutput (c : ReductionCoeffs) (W d : X → X → ℝ) (ω : Split X → ℝ) : Prop :=
   ∃ Θ, IsNeighborNetRun c W d Θ ω
 
+/-- The singletons form a collection of clusters. -/
+theorem isClusterSet_singletons : IsClusterSet (singletons : Finset (List X)) := by
+  refine ⟨fun C hC => ?_, fun C hC D hD hCD w hwC hwD => ?_⟩
+  · obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hC
+    simp
+  · obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hC
+    obtain ⟨y, -, rfl⟩ := Finset.mem_image.1 hD
+    simp only [List.mem_singleton] at hwC hwD
+    exact hCD (by rw [← hwC, ← hwD])
+
+/-- The nodes of the singletons are the taxa. -/
+theorem clusterSet_singletons : clusterSet (singletons : Finset (List X)) = univ := by
+  ext w
+  simp [mem_clusterSet, singletons]
+
+/-- There is one singleton for each taxon. -/
+theorem card_singletons : (singletons : Finset (List X)).card = Fintype.card X := by
+  rw [singletons, Finset.card_image_of_injective _ fun a b h => by simpa using h, card_univ]
+
 /-- **The output of Neighbor-Net is circular**: "The end-product of the Neighbor-Net process is a circular collection of
 splits, as can be proved using mathematical induction." The ordering is one of the taxa (`FindOrdering.isOrdering`), and
 the weights vanish off its splits. -/
 theorem isCircular_of_isNeighborNetOutput {c : ReductionCoeffs} {W d : X → X → ℝ} {ω : Split X → ℝ}
     (h : IsNeighborNetOutput c W d ω) : IsCircular {S | ω S ≠ 0} := by
   obtain ⟨Θ, hF, hLS⟩ := h
-  have hS : IsClusterSet (singletons : Finset (List X)) := by
-    refine ⟨fun C hC => ?_, fun C hC D hD hCD w hwC hwD => ?_⟩
-    · obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hC
-      simp
-    · obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hC
-      obtain ⟨y, -, rfl⟩ := Finset.mem_image.1 hD
-      simp only [List.mem_singleton] at hwC hwD
-      exact hCD (by rw [← hwC, ← hwD])
-  have hcs : clusterSet (singletons : Finset (List X)) = univ := by
-    ext w
-    simp [mem_clusterSet, singletons]
-  exact ⟨Θ, hcs ▸ (hF.isOrdering hS).1, fun S hS' => hLS.2.1 S hS'⟩
+  exact ⟨Θ, clusterSet_singletons (X := X) ▸ (hF.isOrdering isClusterSet_singletons).1, fun S hS' => hLS.2.1 S hS'⟩
 
 end Output
 

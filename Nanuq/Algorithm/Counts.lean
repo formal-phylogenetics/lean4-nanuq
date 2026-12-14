@@ -6,14 +6,13 @@ public import Tinnik.Algorithms.Counts
 # NANUQ: the running time
 
 The source (lines 1705-1718): "To analyze the running time for this algorithm, suppose `|X| = n` and the input set contains `m` trees. First note that tallying displayed quartets in Step 1 can be done in time `O(n⁴ m)` [...]. The hypothesis tests for Step 2 are performed in
-constant time for each set of 4 taxa, for a total of `O(n⁴)`. Step 3 [...] an additional time of `O(n⁴)`. The NeighborNet algorithm in Step 4 takes time `O(n³)` [6]. Since NeighborNet can produce positive weights for all `O(n²)` splits consistent with some circular ordering of the taxa,
-results from [7] show that the time for the Circular Network Algorithm in Step 5 is `O(n⁴)`. Thus the total time for NANUQ is `O(n⁴ m)`."
+constant time for each set of 4 taxa, for a total of `O(n⁴)`. Step 3 [...] an additional time of `O(n⁴)`. The NeighborNet algorithm in Step 4 takes time `O(n³)` [Bryant2004]. Since NeighborNet can produce positive weights for all `O(n²)` splits consistent with some circular ordering of the taxa,
+results from [Dress2004] show that the time for the Circular Network Algorithm in Step 5 is `O(n⁴)`. Thus the total time for NANUQ is `O(n⁴ m)`."
 
 Steps 1 to 3 are counted as in TINNiK (`Tinnik.card_tabulation`, `Tinnik.sum_step2_statistics`,
-`Tinnik.sum_distance_incidences`). NeighborNet and the Circular Network Algorithm are defined
-(`External.BryantMoulton2004.IsNeighborNetRun`, `External.DressHuson2004.run`) with no model of their running times:
-Steps 4 and 5 enter as costs `nn`, `cn`, bounded as the source says from its references. What is proved of them is the
-count of splits, `card_circularSplits_le`.
+`Tinnik.sum_distance_incidences`). `nanuqOperations` takes the steps of Steps 4 and 5 as parameters `nn`, `cn`, and
+`nanuqOperations_le` sums them as the source does. `Nanuq/Algorithm/RunningTime.lean` counts Steps 4 and 5 as programs
+(`Nanuq.runningTime`), the time of the least squares fit of Step 4 being a parameter.
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +33,8 @@ theorem card_circularSplits_le (n : ℕ) : (circularSplits n).card ≤ n * n := 
 /-- The operations of NANUQ on `n` taxa and `m` gene trees, with costs `nn`, `cn` for Steps 4 and 5. Step 1: `3 C(n, 4) m` as in `Tinnik.card_tabulation`. Step 2: `4 C(n, 4)`, as in `Tinnik.sum_step2_statistics`. Step 3: `6 C(n, 4)`, as in `Tinnik.sum_distance_incidences`. -/
 def nanuqOperations (n m nn cn : ℕ) : ℕ := 3 * n.choose 4 * m + 4 * n.choose 4 + 6 * n.choose 4 + nn + cn
 
-/-- **"Thus the total time for NANUQ is `O(n⁴ m)`"** (`cl:runtime`), for `m ≥ 1`. -/
+/-- **The sum of the steps**: with Step 4 in `O(n³)` steps and Step 5 in `O(n⁴)`, NANUQ takes `O(n⁴ m)` steps, for
+`m ≥ 1`. `Nanuq.nanuqOperations_counted_le` bounds the same sum with Steps 4 and 5 counted as programs. -/
 theorem nanuqOperations_le {n m nn cn c₁ c₂ : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hnn : nn ≤ c₁ * n ^ 3) (hcn : cn ≤ c₂ * n ^ 4) :
     nanuqOperations n m nn cn ≤ (13 + c₁ + c₂) * (n ^ 4 * m) := by
   have hC : n.choose 4 ≤ n ^ 4 := Nat.choose_le_pow n 4

@@ -12,13 +12,14 @@ the algorithm recovers this network with probability tending to one as the numbe
 
 The formalization proves every result of the paper, Theorem 36 in full among them, through Neighbor-Net, the Circular
 Network Algorithm and Theorem 34, with the split systems, the splits graphs and the plane graphs they need (the Jordan
-curve theorem for polygons included). Only the running time is conditional, on the running times of Neighbor-Net and
-the Circular Network Algorithm that the paper cites ([below](#what-is-assumed)). The other cited results that the
-proofs use are proved; the facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9
-(that `CF_abcd` depends only on the quartet network `Q_abcd`, and the formula of Figure 5) are not proved in general,
-and no proof uses them. Several printed statements are false and are proved in corrected form, Theorem 36 among them:
-as printed it allows the centroid concordance factor, at which it fails. The empirical parts (a Monte Carlo estimate, the data analyses, the measured running times) are
-not formalized. No person has reviewed the proofs.
+curve theorem for polygons included). Only the running time is conditional, on the time of the least squares fit of
+the split weights in Step 4, for which no cited source gives a bound ([below](#what-is-assumed)); the ordering of Neighbor-Net and the
+Circular Network Algorithm are counted in a cost model. The other cited results that the proofs use are proved; the
+facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9 (that `CF_abcd` depends
+only on the quartet network `Q_abcd`, and the formula of Figure 5) are not proved in general, and no proof uses them.
+Several printed statements are false and are proved in corrected form, Theorem 36 among them: as printed it allows the
+centroid concordance factor, at which it fails. The empirical parts (a Monte Carlo estimate, the data analyses, the
+measured running times) are not formalized. No person has reviewed the proofs.
 
 This paper belongs to the hub [lean4-phylo-network](https://github.com/formal-phylogenetics/lean4-phylo-network), on
 phylogenetic network estimation, in the collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
@@ -36,7 +37,7 @@ the proofs use results of Allman et al. 2023 and TINNiK, formalized in
 | Network split systems | Definitions 11-14, Theorem 15 (Gambette et al. 2012), Corollary 16 | proved; Definition 11 and Theorem 15 corrected | [`Nanuq/SplitSystems/`](Nanuq/SplitSystems), [`Nanuq/External/Gambette2012/`](Nanuq/External/Gambette2012) |
 | Quartet distance | Theorem 17, Lemmas 19, 21, Theorem 23, Corollary 24 | proved; Theorem 17 and Corollary 24 corrected | [`Nanuq/QuartetDistance/`](Nanuq/QuartetDistance) |
 | Splits graphs | Lemmas 25-28, Proposition 30, Corollary 31, Lemmas 32, 33, Theorem 34, Corollary 35, Figure 6 | proved; Lemmas 27, 28, 32, Proposition 30 and Theorem 34 corrected | [`Nanuq/SplitsGraphs/`](Nanuq/SplitsGraphs), [`Nanuq/External/`](Nanuq/External), [`Nanuq/Basic/Planar/`](Nanuq/Basic/Planar) |
-| The algorithm | Steps 1-5, the running time, Theorem 36, the remark without incomplete lineage sorting | proved; the running time conditional on the cited running times of Steps 4 and 5; Theorem 36 corrected | [`Nanuq/Algorithm/`](Nanuq/Algorithm) |
+| The algorithm | Steps 1-5, the running time, Theorem 36, the remark without incomplete lineage sorting | proved; the running time conditional on the time of the least squares fit of Step 4; Theorem 36 corrected | [`Nanuq/Algorithm/`](Nanuq/Algorithm) |
 | Examples | the data analyses | not formalized; the network of Figure 6 is | |
 
 The main results:
@@ -53,6 +54,7 @@ The main results:
 | Corollary 16 | [`Nanuq.corollary16`](Nanuq/SplitSystems/Circular.lean#L294) | the split system of a level-1 network is circular |
 | Proposition 30, Lemma 28 | [`Nanuq.proposition30`](Nanuq/SplitsGraphs/Proposition30.lean#L1056), [`Nanuq.proposition30_cna`](Nanuq/SplitsGraphs/Proposition30.lean#L1134), [`Nanuq.lemma28`](Nanuq/SplitsGraphs/Lemma28.lean#L108) | the frontier of a frontier-minimal splits graph, and the Circular Network Algorithm produces one |
 | Propositions 9, 10 | [`Nanuq.proposition9`](Nanuq/ConcordanceFactors/Proposition9.lean#L1500), [`Nanuq.proposition9_part2`](Nanuq/ConcordanceFactors/Proposition9Part2.lean#L725), [`Nanuq.proposition10`](Nanuq/ConcordanceFactors/Proposition10.lean#L871) | the concordance factors of the quartet networks, and when the `3₂`-cycles are tree-like |
+| The running time | [`Nanuq.runningTime`](Nanuq/Algorithm/RunningTime.lean#L388) | in a unit-cost model, Steps 1 to 5 take `O(n⁴ m)` steps on `n` taxa and `m` gene trees when the least squares fit of Step 4 does; the ordering of Neighbor-Net takes `O(n³)` and the Circular Network Algorithm `O(k² + nk + n)` on `k` splits (Dress, Huson 2004, Lemma 2) |
 | Without incomplete lineage sorting | [`Nanuq.theorem36_full_noILS`](Nanuq/Algorithm/NoILSFull.lean#L36), [`Nanuq.tendsto_geneTreeDist_hybridDist`](Nanuq/Algorithm/NoILSLimit.lean#L668) | Theorem 36 under the pure hybridization model, which is the limit of long branches |
 
 [`Nanuq/README.md`](Nanuq/README.md) lists every result with its module, and [the report](docs/Nanuq/REPORT.md) audits
@@ -60,12 +62,14 @@ the paper against them.
 
 ## What is assumed
 
-[`Nanuq.nanuqOperations_le`](Nanuq/Algorithm/Counts.lean#L38), the running time `O(n⁴ m)`, counts the operations of Steps 1 to 3 and takes as hypotheses
-the running times that the paper cites for Steps 4 and 5: `O(n³)` for Neighbor-Net (Bryant, Moulton 2004) and `O(n⁴)`
-for the Circular Network Algorithm on a circular split system (Dress, Huson 2004). They are hypotheses, not axioms,
-because the library defines both algorithms, as a relation and a function, with no model of cost, and a running time
-needs one; a cost model for these definitions would discharge them. No other theorem uses them
-([Section 2 of the report](docs/Nanuq/REPORT.md#assumed)).
+[`Nanuq.runningTime`](Nanuq/Algorithm/RunningTime.lean#L388), the running time `O(n⁴ m)`, counts Steps 1 to 3 as numbers of operations, as in TINNiK
+([`Nanuq.nanuqOperations`](Nanuq/Algorithm/Counts.lean#L34)), and the ordering of Neighbor-Net ([`External.BryantMoulton2004.findOrderingM_time_le`](Nanuq/External/BryantMoulton2004/Time.lean#L497),
+`O(n³)`, the formalization's count, the source giving none) and the Circular Network Algorithm
+([`External.DressHuson2004.lemma2`](Nanuq/External/DressHuson2004/Time.lean#L353), Lemma 2 of Dress, Huson 2004) as programs in CSLib's time monad `TimeM ℕ`, in a
+unit-cost model. The time `ls` of the non-negative least squares fit of the split weights in Step 4 is a parameter, and
+the total is `O(n⁴ m)` when `ls` is. The paper gives `O(n³)` for all of Step 4, citing Bryant, Moulton 2004, who state
+it for "the basic algorithm", which they set apart from the weighting, "the major computational difficulty", with no
+bound (E24). No other theorem uses this hypothesis ([Section 2 of the report](docs/Nanuq/REPORT.md#assumed)).
 
 ## What the audit found
 
@@ -79,6 +83,7 @@ needs one; a cost model for these definitions would discharge them. No other the
 | Theorem 34 must also suppress the vertices that contracting a 2-cycle leaves | E15 |
 | The grove is a proper part of the trees of `N^u` for cycles of five or more vertices, not four | E4 |
 | The proof of Theorem 36 takes the minimum of its levels, where the maximum is needed, and levels that are not numbers | E21, E22 |
+| The running time takes `O(n³)` for Step 4 from Bryant, Moulton 2004, whose bound is for "the basic algorithm", which they set apart from the least squares weights | E24 |
 
 The other findings, with the paper's text and the repairs, are in [Section 3 of the report](docs/Nanuq/REPORT.md#3-errors-and-gaps-in-the-paper).
 The proofs follow the paper's arguments, except the departures listed, each with its reason, in

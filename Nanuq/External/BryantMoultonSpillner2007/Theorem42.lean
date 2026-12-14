@@ -33,52 +33,6 @@ theorem infix_erase_of_not_mem {l Θ : List X} {b : X} (h : l <:+: Θ) (hb : b �
   · rw [List.append_assoc, List.erase_append_right _ hs, List.erase_append_right _ hb]
     exact ⟨s, t.erase b, by simp⟩
 
-/-- The collection of clusters after a reduction is a collection of clusters. -/
-theorem isClusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}
-    (hC : x :: y :: z :: rest ∈ 𝒞) : IsClusterSet (insert (x :: z :: rest) (𝒞.erase (x :: y :: z :: rest))) := by
-  have hnd := (h𝒞.1 _ hC).2
-  have hsub : (x :: z :: rest).Sublist (x :: y :: z :: rest) :=
-    List.Sublist.cons_cons x (List.sublist_cons_self y _)
-  refine ⟨fun C hC' => ?_, fun C hC' D hD hCD w hw => ?_⟩
-  · rcases Finset.mem_insert.1 hC' with rfl | hC'
-    · exact ⟨by simp, hnd.sublist hsub⟩
-    · exact h𝒞.1 C (Finset.mem_of_mem_erase hC')
-  · rcases Finset.mem_insert.1 hC' with rfl | hC' <;> rcases Finset.mem_insert.1 hD with rfl | hD
-    · exact absurd rfl hCD
-    · exact h𝒞.2 _ hC D (Finset.mem_of_mem_erase hD) (Finset.ne_of_mem_erase hD).symm w (hsub.subset hw)
-    · intro hw'
-      exact h𝒞.2 C (Finset.mem_of_mem_erase hC') _ hC (Finset.ne_of_mem_erase hC') w hw (hsub.subset hw')
-    · exact h𝒞.2 C (Finset.mem_of_mem_erase hC') D (Finset.mem_of_mem_erase hD) hCD w hw
-
-/-- The nodes after a reduction: `y` removed. -/
-theorem clusterSet_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}
-    (hC : x :: y :: z :: rest ∈ 𝒞) :
-    clusterSet (insert (x :: z :: rest) (𝒞.erase (x :: y :: z :: rest))) = (clusterSet 𝒞).erase y := by
-  have hnd := (h𝒞.1 _ hC).2
-  simp only [List.nodup_cons, List.mem_cons, not_or] at hnd
-  ext w
-  simp only [clusterSet, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_erase, List.mem_toFinset]
-  constructor
-  · rintro ⟨C, hC' | hC', hw⟩
-    · subst hC'
-      refine ⟨?_, x :: y :: z :: rest, hC, by simp at hw ⊢; tauto⟩
-      rintro rfl
-      simp only [List.mem_cons] at hw
-      rcases hw with h | h | h
-      · exact hnd.1.1 h.symm
-      · exact hnd.2.1.1 h
-      · exact hnd.2.1.2 h
-    · refine ⟨?_, C, hC'.2, hw⟩
-      rintro rfl
-      exact h𝒞.2 _ hC C hC'.2 (Ne.symm hC'.1) _ (by simp) hw
-  · rintro ⟨hwy, C, hC', hw⟩
-    by_cases e : C = x :: y :: z :: rest
-    · subst e
-      refine ⟨x :: z :: rest, Or.inl rfl, ?_⟩
-      simp only [List.mem_cons] at hw ⊢
-      tauto
-    · exact ⟨C, Or.inr ⟨e, hC'⟩, hw⟩
-
 /-- **The reduced ordering** (Proposition 4.3, the clusters): `Θ₀` without `y` is an ordering of the reduced nodes
 compatible with the reduced clusters. -/
 theorem compat_reduce {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {x y z : X} {rest : List X}

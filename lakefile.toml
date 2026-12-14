@@ -33,6 +33,13 @@ name = "Tinnik"
 git = "https://github.com/formal-phylogenetics/lean4-tinnik"
 rev = "de514e1f14522531f16dcdfa12244fe72fe05944"
 
+# CSLib, at its release for the train's Lean and Mathlib: its time monad TimeM, in which the running
+# times of Neighbor-Net's ordering and of the Circular Network Algorithm are counted.
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "9e39574834fb71045320561c54dd2408e95edda8"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

@@ -58,6 +58,10 @@ their counts), [`Bridge/`](Bridge) (anticlockwise angles, the fans at a vertex a
 sorted cyclic order), [`Realization/`](Realization) (directions fixed in advance, corners in a face, routing around a
 ray, the induction).
 
+[`CombinatorialMap/Local.lean`](CombinatorialMap/Local.lean), which imports `CombinatorialMap.lean`, says at which
+darts splitting a vertex and inserting an edge change the map: what the count of the Circular Network Algorithm
+charges for them (`External.DressHuson2004.stepM`).
+
 Where Diestel states a fact without proof (Section 4.1: "All these facts have (by now) easy and well-known proofs; see
 the notes for sources"), the argument is the formalization's, or a classical one named as such (the parity of ray
 crossings for the Jordan curve theorem); each docstring names its argument.

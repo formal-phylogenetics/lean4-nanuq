@@ -9,30 +9,31 @@ level-1, Definition 8 tree-like, Definitions 11-14 the split systems, Definition
 
 Status of the formalization:
 
-- **Proved.** Every result of the paper: Propositions 9, 10 and 30, Theorems 15, 17, 23 and 34, Corollaries 16, 24,
-  31 and 35, Lemmas 19, 21, 25-28, 32 and 33, and Theorem 36 in full, through Steps 4 and 5 and the reading of the
-  output by Theorem 34; the claims of the running text (the `3₂`-cycles, the grove, the cycle and cut splits, the
-  m-darts, Theorem 34 in reverse, the network of Figure 6, the remark that NANUQ is consistent without incomplete
-  lineage sorting); the five steps of the algorithm; and its running time, from the running times of Steps 4 and 5
-  that the paper cites, which are hypotheses (below). The definitions are stated as printed, or are the library's with
-  bridges to the printed ones. Where a printed statement is false, its corrected form is proved and the failure is a
-  theorem (Sections 3 and 4).
+- **Proved.** Every result of the paper: Propositions 9, 10 and 30, Theorems 15, 17, 23 and 34, Corollaries 16, 24, 31
+  and 35, Lemmas 19, 21, 25-28, 32 and 33, and Theorem 36 in full, through Steps 4 and 5 and the reading of the output
+  by Theorem 34; the claims of the running text (the `3₂`-cycles, the grove, the cycle and cut splits, the m-darts,
+  Theorem 34 in reverse, the network of Figure 6, the remark that NANUQ is consistent without incomplete lineage
+  sorting); the five steps of the algorithm; and its running time, with the ordering of Step 4 and Step 5 counted as
+  programs in a unit-cost model, given a bound on the time of the least squares fit of Step 4 (below). The definitions
+  are stated as printed, or are the library's with bridges to the printed ones. Where a printed statement is false, its
+  corrected form is proved and the failure is a theorem (Sections 3 and 4).
 - **Cited results** (Section 2). Those of Gambette, Berry, Paul 2012, Huson, Rupp, Scornavacca 2010, Dress, Huson 2004,
   Bandelt, Dress 1992, Bryant, Moulton 2004 and Bryant, Moulton, Spillner 2007 are stated in their sources' terms in
-  [`Nanuq/External/`](../../Nanuq/External) and proved there, except the running times of Neighbor-Net and of the
-  Circular Network Algorithm (below). Those of Mitchell, Allman, Rhodes 2019, Rhodes 2020 and Huber et al. 2025 are
-  proved in the hub's library, lean4-phylo-network; those of Allman et al. 2023 and TINNiK in their repositories,
-  lean4-allman2023 and lean4-tinnik, and restated in [`Nanuq/External/`](../../Nanuq/External). Proposition 9, which the paper takes from Baños 2019
-  and Solís-Lemus, Ané 2016, is proved by the formalization's own argument. Other facts that the paper takes from these
-  works are not proved in general, and no proof uses them: that `CF_abcd` depends only on the quartet network
-  `Q_abcd` (lines 631-633), and the formula of Figure 5 (lines 769-787). Proposition 9 is stated on four taxa of the
-  whole network (Section 6), Proposition 10 is proved on `N⁺` from the definition of the concordance factor (Section
-  7), and the formula of Figure 5 is derived only for the network of Figure 5 at independent inheritance.
-- **Assumed.** The running times that the paper cites for Steps 4 and 5 (lines 1712-1717): `O(n³)` for Neighbor-Net
-  (Bryant, Moulton 2004) and `O(n⁴)` for the Circular Network Algorithm on a circular split system (Dress, Huson 2004).
-  They are hypotheses of [`Nanuq.nanuqOperations_le`](../../Nanuq/Algorithm/Counts.lean#L38), the running time `O(n⁴ m)`, which no other theorem uses. The
-  library defines both algorithms, as a relation and a function, with no model of cost, and a running time needs one.
-  Everything else is proved.
+  [`Nanuq/External/`](../../Nanuq/External) and proved there, the running times of the ordering of Neighbor-Net and of
+  the Circular Network Algorithm included, in a unit-cost model. Those of Mitchell, Allman, Rhodes 2019, Rhodes 2020 and
+  Huber et al. 2025 are proved in the hub's library, lean4-phylo-network; those of Allman et al. 2023 and TINNiK in
+  their repositories, lean4-allman2023 and lean4-tinnik, and restated in [`Nanuq/External/`](../../Nanuq/External).
+  Proposition 9, which the paper takes from Baños 2019 and Solís-Lemus, Ané 2016, is proved by the formalization's own
+  argument. Other facts that the paper takes from these works are not proved in general, and no proof uses them: that
+  `CF_abcd` depends only on the quartet network `Q_abcd` (lines 631-633), and the formula of Figure 5 (lines 769-787).
+  Proposition 9 is stated on four taxa of the whole network (Section 6), Proposition 10 is proved on `N⁺` from the
+  definition of the concordance factor (Section 7), and the formula of Figure 5 is derived only for the network of
+  Figure 5 at independent inheritance.
+- **Assumed.** The time of the non-negative least squares fit of the split weights in Step 4: a parameter `ls` of
+  [`Nanuq.runningTime`](../../Nanuq/Algorithm/RunningTime.lean#L388), the running time `O(n⁴ m)`, which holds when `ls` is `O(n⁴ m)`. The paper bounds all of Step 4 by
+  `O(n³)`, citing Bryant, Moulton 2004, whose bound is for "the basic algorithm", which they set apart from the
+  weighting (E24); no cited source gives a bound for the fit. No other theorem uses this hypothesis. Everything else is
+  proved.
 - **Build.** `lake build` passes; the only `sorry`s are the statements of the Challenge. There is no `axiom`,
   `native_decide` or `implemented_by`. [`scripts/Audit.lean`](../../scripts/Audit.lean) checks every declaration of
   this repository and of the libraries it requires: all depend only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
@@ -72,6 +73,7 @@ Status of the formalization:
 | Gap | E19 | Proof of Theorem 36: it stops at the distance; Steps 4 and 5 need the consistency of Neighbor-Net, which is not cited for it |
 | Gap | E20 | Proof of Theorem 36: the maximum likelihood topologies are the true ones with probability tending to one, used without proof |
 | Gap | E21 | Proof of Theorem 36: `α'_m = P(W_m > md/2)` is not a number |
+| Gap | E24 | The running time takes `O(n³)` for Step 4 from Bryant, Moulton 2004, who state it for "the basic algorithm", which they set apart from the least squares weighting; the weights have no bound in the sources |
 | Missing hypothesis | E5 | Theorem 15 needs two taxa |
 | Missing hypothesis | E7 | Theorem 17 needs `x ≠ y` |
 | Missing hypothesis | E8 | `supp(ω_{N⁻}) = 𝒮(N⁻)` and Corollary 24 need `\|X\| ≠ 2` |
@@ -79,7 +81,7 @@ Status of the formalization:
 | Imprecise statement | E3 | A circular distance determines its weighted split system among the circular ones only |
 | Typo | E23 | "Lemma 5.10.1 of [HusonRuppScorn]" for the text before that lemma |
 | Redundant hypotheses | Section 5 | Lemma 26 holds for every split; several claims hold without the level-1 hypothesis; Theorem 36 to the distance uses binarity only through Proposition 9 |
-| Use of cited results | Section 2 | Theorem 15 applied outside its class (E6); Dress, Huson 2004 used beyond its statements (E10, E11); Neighbor-Net's consistency used without citation (E19) |
+| Use of cited results | Section 2 | Theorem 15 applied outside its class (E6); Dress, Huson 2004 used beyond its statements (E10, E11); Neighbor-Net's consistency used without citation (E19); the running time of Neighbor-Net's basic algorithm applied to its least squares weights (E24) |
 
 Every result holds in a corrected form. Theorem 36 at the centroid and Lemma 27's "if" for `m ≥ 5` are false; Lemma 28
 and Proposition 30 hold with the trivial splits in the system, which is how NANUQ applies them through its algorithm.
@@ -94,8 +96,8 @@ and Proposition 30 hold with the trivial splits in the system, which is how NANU
 | Theorem 2: on a binary tree the quartet distance is the tree metric of `w_T` (the paper's Theorem 17) | Theorem 23 (line 1145), the distance on a tree (line 1136) | Rhodes 2020 | [`External.Rhodes2020.theorem2`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/Rhodes2020/Theorem2.lean#L777), restated as [`Nanuq.theorem17`](../../Nanuq/QuartetDistance/SplitWeights.lean#L238) | proved in lean4-phylo-network |
 | Theorem 3 on circular collections: a circular distance determines its circular weighted split system | lines 939-940; Corollary 35; Step 4, through Bryant, Moulton, Spillner 2007 | Bandelt, Dress 1992, through Bryant, Moulton, Spillner 2007 | [`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`](../../Nanuq/External/BandeltDress1992/Theorem3.lean#L233) | the first step of the source's proof of Theorem 3 and two kinds of partial splits of the polygon (its Theorem 5), in place of its Theorems 1 and 2 (Section 7) |
 | Split networks (Definitions 5.2.1-5.5.3); Theorem 5.5.2, the edges of one colour leave two components; the contraction of a split | splits graphs (lines 1313-1322); Proposition 30 (line 1397); Lemma 33, Theorem 34 | Huson, Rupp, Scornavacca 2010 | [`External.HusonRuppScornavacca2010.theorem5_5_2`](../../Nanuq/External/HusonRuppScornavacca2010/SplitNetwork.lean#L258), [`External.HusonRuppScornavacca2010.isSplitNetwork_contractSplit`](../../Nanuq/External/HusonRuppScornavacca2010/SplitNetwork.lean#L618) | Theorem 5.5.2: the book's proof. The contraction: the formalization's, the book saying "It follows from the definition" |
-| The Circular Network Algorithm (Algorithms 1-4); Theorem 3, its output is a splits graph; Lemma 3, it has the fewest edges among the splits graphs with parallelogram faces | Step 5 (lines 1699-1702), Lemma 28, Proposition 30, lines 1434-1437, Theorem 36 | Dress, Huson 2004 | [`External.DressHuson2004.theorem3`](../../Nanuq/External/DressHuson2004/Correctness.lean#L195), [`External.DressHuson2004.exists_isDrawing`](../../Nanuq/External/DressHuson2004/Correctness.lean#L266), [`External.DressHuson2004.ncard_frontierEdges_of_isDrawing`](../../Nanuq/External/DressHuson2004/Correctness.lean#L301), [`External.DressHuson2004.lemma3`](../../Nanuq/External/DressHuson2004/Correctness.lean#L445) | Theorem 3: the source's induction, with the isometric colouring through the sides of the splits where the source says "clearly" and "by induction" (Section 7). The formalization's: planarity, the leaves on the frontier and the parallelogram faces, which the source asserts "by construction"; the number of frontier edges, not in the source; the lower bound of Lemma 3, for which the source counts only the edges of the output. **Used beyond its statements**: Lemma 28 needs facts on the blobs of the output and Proposition 30 the frontier count, which the source does not state; the invariant of the induction carries them. Its running time is assumed (below) |
-| Neighbor-Net, as an algorithm | Step 4 (lines 1696-1698) | Bryant, Moulton 2004 | [`External.BryantMoulton2004.IsNeighborNetOutput`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L684), [`External.BryantMoulton2004.isCircular_of_isNeighborNetOutput`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L690) | definitions after the pseudo-code of Bryant, Moulton, Spillner 2007, every resolution of its ties allowed, with positive reduction coefficients (Section 7); the circular output by the formalization's induction, the source saying "as can be proved using mathematical induction". Its running time is assumed (below) |
+| The Circular Network Algorithm (Algorithms 1-4); Theorem 3, its output is a splits graph; Lemma 3, it has the fewest edges among the splits graphs with parallelogram faces | Step 5 (lines 1699-1702), Lemma 28, Proposition 30, lines 1434-1437, Theorem 36 | Dress, Huson 2004 | [`External.DressHuson2004.theorem3`](../../Nanuq/External/DressHuson2004/Correctness.lean#L195), [`External.DressHuson2004.exists_isDrawing`](../../Nanuq/External/DressHuson2004/Correctness.lean#L266), [`External.DressHuson2004.ncard_frontierEdges_of_isDrawing`](../../Nanuq/External/DressHuson2004/Correctness.lean#L301), [`External.DressHuson2004.lemma3`](../../Nanuq/External/DressHuson2004/Correctness.lean#L445) | Theorem 3: the source's induction, with the isometric colouring through the sides of the splits where the source says "clearly" and "by induction" (Section 7). The formalization's: planarity, the leaves on the frontier and the parallelogram faces, which the source asserts "by construction"; the number of frontier edges, not in the source; the lower bound of Lemma 3, for which the source counts only the edges of the output. **Used beyond its statements**: Lemma 28 needs facts on the blobs of the output and Proposition 30 the frontier count, which the source does not state; the invariant of the induction carries them. Lemmas 1 and 2, the running time ([`External.DressHuson2004.lemma1_time`](../../Nanuq/External/DressHuson2004/Time.lean#L298), [`External.DressHuson2004.lemma2`](../../Nanuq/External/DressHuson2004/Time.lean#L353)): the source's arguments, counted in a unit-cost model, the darts of the path and the skipped leaf edges from the invariant of the induction; the proof of Lemma 1 bounds the edges of the path by `k`, where the path can have `k + 1` (one for each split processed before the new one and incompatible with it, and `f_p`, `f_q`; Section 7) |
+| Neighbor-Net, as an algorithm | Step 4 (lines 1696-1698) | Bryant, Moulton 2004 | [`External.BryantMoulton2004.IsNeighborNetOutput`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L686), [`External.BryantMoulton2004.isCircular_of_isNeighborNetOutput`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L711) | definitions after the pseudo-code of Bryant, Moulton, Spillner 2007, every resolution of its ties allowed, with positive reduction coefficients (Section 7); the circular output by the formalization's induction, the source saying "as can be proved using mathematical induction". The running time of the ordering, `O(n³)` ([`External.BryantMoulton2004.findOrderingM_time_le`](../../Nanuq/External/BryantMoulton2004/Time.lean#L497)): the formalization's count in a unit-cost model, the source stating it without a proof |
 | Theorem 4.1: on a circular distance, Neighbor-Net returns its circular weighted split system | Step 4, in Theorem 36; not cited for it (E19) | Bryant, Moulton, Spillner 2007 | [`External.BryantMoultonSpillner2007.isNeighborNetOutput_splitDist_iff`](../../Nanuq/External/BryantMoultonSpillner2007/Consistency.lean#L272) | the source's proof, with the range of Theorem 4.8 and Lemma 4.7 repaired and the triangle inequality added to Proposition 4.3 (Section 7); the characterization of Chepoi and Fichet, which the source cites, by the formalization's argument |
 | The T3 test of Step 2, and the bounds of its p-value by the tails of `χ²₁` and `χ²₂` | Step 2 (lines 1684-1690), Theorem 36 | Mitchell, Allman, Rhodes 2019 | [`Phylogenetics.t3PValue`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/MitchellAllmanRhodes2019/T3Test.lean#L82), [`Phylogenetics.QuartetTests.t3PValue_le_chiSqTwoTail`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/MitchellAllmanRhodes2019/T3Test.lean#L724), [`Phylogenetics.QuartetTests.half_chiSqOneTail_le_t3PValue`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/MitchellAllmanRhodes2019/T3Test.lean#L730) | proved in lean4-phylo-network |
 | Theorem 5.1, forward: the split of a cut edge induces a cut-edge split on four taxa | not cited by the paper; the proof of Proposition 9 here | Huber et al. 2025 | [`External.HuberEtAl2025.theorem5_1_forward`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/HuberEtAl2025/Theorem51.lean#L25) | proved in lean4-phylo-network |
@@ -110,12 +112,17 @@ statements, the sources' terms and the arguments in detail.
 
 | Result | Where the paper uses it | Source | Hypothesis in the formalization | Why it is still assumed |
 | --- | --- | --- | --- | --- |
-| Neighbor-Net takes time `O(n³)` on `n` taxa | the running time, Step 4 (lines 1712-1713) | Bryant, Moulton 2004: "The basic algorithm takes `O(n³)` time on `n` sequences" | `hnn : nn ≤ c₁ n³` in [`Nanuq.nanuqOperations_le`](../../Nanuq/Algorithm/Counts.lean#L38), for the cost `nn` of Step 4 | the library defines Neighbor-Net as a relation ([`External.BryantMoulton2004.IsNeighborNetRun`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L680)), with no model of cost |
-| The Circular Network Algorithm takes time `O(n⁴)` on a circular split system | the running time, Step 5 (lines 1713-1717) | Dress, Huson 2004, Lemma 2: `O(k² + nk)` steps on `k` nontrivial splits, so `O(n⁴)` on the `O(n²)` splits of a circular ordering | `hcn : cn ≤ c₂ n⁴` in [`Nanuq.nanuqOperations_le`](../../Nanuq/Algorithm/Counts.lean#L38), for the cost `cn` of Step 5 | the library defines the algorithm as a function ([`External.DressHuson2004.run`](../../Nanuq/External/DressHuson2004/Algorithm.lean#L257)), with no model of cost |
+| The least squares fit of the split weights of Step 4 takes `O(n³)` steps | the running time, Step 4 (lines 1712-1713) | none: the paper cites Bryant, Moulton 2004, whose `O(n³)` is for "the basic algorithm" and who call the weighting "the major computational difficulty" (E24) | `hls : ls ≤ c₁ (n⁴ m)` in [`Nanuq.runningTime`](../../Nanuq/Algorithm/RunningTime.lean#L388), for the time `ls` of the fit, weaker than the paper's `O(n³)` | no cited source bounds the time of the non-negative least squares fit; the formalization defines the fit as a minimizer ([`External.BryantMoulton2004.IsLeastSquaresFit`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L672)), not as an algorithm |
 
-A running time needs a model of cost, which these definitions do not carry (Section 11). Each hypothesis bounds a free
-cost by the bound that its source states, and the `O(n²)` splits on which the paper applies Lemma 2 are counted in
-[`Nanuq.card_circularSplits_le`](../../Nanuq/Algorithm/Counts.lean#L30).
+The ordering of Step 4 and Step 5 are programs in a unit-cost model (CSLib's time monad `TimeM ℕ`: an arithmetic
+operation on reals, a comparison, a read or a write of a table entry, one step each), which compute the algorithms as
+defined
+([`External.BryantMoulton2004.findOrdering_findOrderingM_singletons`](../../Nanuq/External/BryantMoulton2004/Time.lean#L489),
+[`External.DressHuson2004.runM_ret`](../../Nanuq/External/DressHuson2004/Time.lean#L343),
+[`Nanuq.step5M_ret`](../../Nanuq/Algorithm/RunningTime.lean#L304)): the ordering takes at most `236 n³` steps, by the
+formalization's count, and Step 5, which computes the map whose drawings are its outputs, at most `160 n⁴`
+([`Nanuq.step5M_time_le`](../../Nanuq/Algorithm/RunningTime.lean#L332)), by Lemma 2 of Dress, Huson 2004 on the at most
+`n²` splits of the ordering.
 
 The facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9 are not assumed, and
 not proved in general: that `CF_abcd` depends only on the quartet network `Q_abcd` (lines 631-633), and the formula of
@@ -144,8 +151,8 @@ taxa of the whole network (Section 6), Proposition 10 is proved on `N⁺` from t
 | Rhodes 2020, Theorem 2 | Theorem 23 | correct, at `x ≠ y` (E7), where the proof of Theorem 23 uses it |
 | Bandelt, Dress 1992, through Bryant, Moulton, Spillner 2007 | lines 939-940 | stated loosely (E3); used correctly, among circular weighted split systems |
 | Huson, Rupp, Scornavacca 2010 | splits graphs; Proposition 30 | correct. The paper paraphrases splits graphs without the isometric colouring (lines 1319-1322), and the formalization takes the book's definition. The contraction is cited as Lemma 5.10.1 (E23), and the book gives it no proof |
-| Dress, Huson 2004 | Lemma 28, Proposition 30, lines 1434-1441, the running time (lines 1713-1717) | used beyond its statements; correct on systems with the trivial splits (E10), and the frontier count is applied without them (E11). The algorithm needs three taxa. The running time is correct: Lemma 2's `O(k² + nk)` is `O(n⁴)` for `k = O(n²)` |
-| Bryant, Moulton 2004 | Step 4, the running time (line 1713) | correct as a citation of the method and of its running time. Its consistency on circular distances, which Theorem 36 needs past the distance, is stated there with its proof left to a technical report; the published proof is Bryant, Moulton, Spillner 2007, which the paper cites only for its terminology and for the uniqueness (E19) |
+| Dress, Huson 2004 | Lemma 28, Proposition 30, lines 1434-1441, the running time (lines 1713-1717) | used beyond its statements; correct on systems with the trivial splits (E10), and the frontier count is applied without them (E11). The algorithm needs three taxa. The running time is correct: Lemma 2's `O(k² + nk)` is `O(n⁴)` for `k = O(n²)`; the source's `O(k² + nk)` leaves out the `O(n)` steps of Algorithm 1 when `k = 0` |
+| Bryant, Moulton 2004 | Step 4, the running time (lines 1712-1713) | correct as a citation of the method. Its `O(n³)` is for "the basic algorithm", which its next sentence sets against the least squares weighting, for which it gives no bound: it does not bound Step 4 (E24). Its consistency on circular distances, which Theorem 36 needs past the distance, is stated there with its proof left to a technical report; the published proof is Bryant, Moulton, Spillner 2007, which the paper cites only for its terminology and for the uniqueness (E19) |
 | Mitchell, Allman, Rhodes 2019 | Step 2, Theorem 36 | correct for the tests; the proof of Theorem 36 treats the law of `W_m` as fixed (E21) |
 | Baños 2019; Solís-Lemus, Ané 2016 | Proposition 9, the formula of Figure 5 (lines 769-787), the concordance factor depending only on `Q_abcd` (lines 631-633) | not checked against the sources, which were not read. Proposition 9 is proved here, and the formula of Figure 5 is derived from the definition of the coalescent for the network of Figure 5 ([`Nanuq.ThreeTwo.nmscCF_N₃_abcd`](../../Nanuq/ConcordanceFactors/ThreeTwoCycle.lean#L693)) |
 
@@ -336,6 +343,15 @@ statistic have `40 d₁ < d₂`). The maximum also tends to zero, and the theore
 **E23. Typo.** "(Lemma 5.10.1 of [HusonRuppScorn])" (line 1397): the book states the contraction of a split in the text
 of Section 5.10 before its Lemma 5.10.1, which is a consequence of it.
 
+**E24. The running time of Step 4 (lines 1712-1713).** "The NeighborNet algorithm in Step 4 takes time `O(n³)`
+[Bryant2004]". Step 4 determines "a weighted circular split system" (lines 1696-1698): the ordering of Neighbor-Net and
+split weights fitted to it by non-negative least squares. The source states `O(n³)` for "the basic algorithm" and goes
+on: "The major computational difficulty comes with edge weighting, which uses a least squares estimation under a
+non-negativity constraint. At present we use a combination of iterative techniques and combinatorial algorithms"
+(Bryant, Moulton 2004, Discussion). It gives no bound for the weights, and the paper cites no other. The ordering takes
+`O(n³)` steps ([`External.BryantMoulton2004.findOrderingM_time_le`](../../Nanuq/External/BryantMoulton2004/Time.lean#L497), by the formalization's count, the source giving
+none), and the total `O(n⁴ m)` holds when the fit takes `O(n⁴ m)` steps ([`Nanuq.runningTime`](../../Nanuq/Algorithm/RunningTime.lean#L388)).
+
 No erratum or later version of the paper corrects any of these (Section 10).
 
 ## 4. Missing hypotheses
@@ -431,8 +447,10 @@ constructions of `N_c⁻` and of the graph of Theorem 34 need it; with fewer tax
   (Allman et al. 2023). The one-sided form is false at degenerate parameters of the second network.
 - **Figure 6.** The network is that of Table 1 (lines 2162-2166), in extended Newick. [`Nanuq.Figure6.figure6`](../../Nanuq/SplitsGraphs/Figure6.lean#L209) keeps its
   topology, whose cycles of size at least `4` are a 4-, a 5- and a 6-cycle, which is what the claim is about.
-- **The running time** is a count of operations: Steps 1 to 3 are counted, and Steps 4 and 5 enter as costs bounded by
-  the running times that the paper cites, which are hypotheses ([`Nanuq.nanuqOperations_le`](../../Nanuq/Algorithm/Counts.lean#L38), Section 2).
+- **The running time** counts steps in a unit-cost model: Steps 1 to 3 as numbers of operations, as in TINNiK
+  ([`Nanuq.nanuqOperations`](../../Nanuq/Algorithm/Counts.lean#L34)), the ordering of Step 4 and Step 5 as programs in
+  CSLib's `TimeM ℕ` that compute the algorithms as defined, Step 5 to the map whose drawings are its outputs. The time
+  of the least squares fit is a parameter (Section 2, E24).
 
 The corrected statements (Sections 3 and 4):
 
@@ -473,15 +491,17 @@ Departures from the sources' proofs, in `External/` and `Basic/`:
 | Dress, Huson 2004, interval-realizable splits | `1 < p < q ≤ n` | `p ≤ q` ([`External.DressHuson2004.IsIntervalRealizable`](../../Nanuq/External/DressHuson2004/Algorithm.lean#L84)) | with `p < q` the only realizable trivial split is that of `x_1`, so that `Σ ∪ Σ^O` is not circular on three taxa or more, against the source's Theorem 2: the misprint of E2 |
 | Dress, Huson 2004, Theorem 3 | "clearly" for two vertices on one side of the new split; "by induction, no shortest path [...] can use other colors" | the sides of the splits at each vertex carried by the induction, and walks built in three cases, the third the source's ([`External.DressHuson2004.CNA.Sides`](../../Nanuq/External/DressHuson2004/Correctness/Basic.lean#L280)) | the source gives no argument for the two steps |
 | Dress, Huson 2004, Algorithm 4 | no bound on the number of taxa | `3 ≤ \|X\|` | on two taxa the star is not a splits graph |
-| Bryant, Moulton 2004, the reduction | nonnegative coefficients | positive ones ([`External.BryantMoulton2004.ReductionCoeffs`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L154)) | consistency fails with `(1, 0, 0)`: on five taxa a resolution of the ties returns an ordering incompatible with a split of positive weight |
+| Dress, Huson 2004, proof of Lemma 1 | "The number of edges in `P` is at most `k`" | at most `k + 1`: one for each split processed before the new one and incompatible with it, and `f_p`, `f_q` ([`External.DressHuson2004.lemma1_time`](../../Nanuq/External/DressHuson2004/Time.lean#L298)) | with one nontrivial split the path is `f_p, f_q`; the bound `O(n + k)` is unchanged |
+| Bryant, Moulton 2004, the reduction | nonnegative coefficients | positive ones ([`External.BryantMoulton2004.ReductionCoeffs`](../../Nanuq/External/BryantMoulton2004/NeighborNet.lean#L156)) | consistency fails with `(1, 0, 0)`: on five taxa a resolution of the ties returns an ordering incompatible with a split of positive weight |
 | Bryant, Moulton, Spillner 2007, Theorem 4.8 and Lemma 4.7 | "without loss of generality, `2 ≤ r ≤ ⌈n/2⌉`"; `λ(S) < 0` in case (iii) | `2 ≤ r ≤ ⌊n/2⌋ + 1`, and `λ(S) ≤ 0` in case (iii) ([`BMS.lemma4_7`](../../Nanuq/External/BryantMoultonSpillner2007/Theorem48.lean#L174), [`BMS.theorem4_8_list`](../../Nanuq/External/BryantMoultonSpillner2007/Theorem48.lean#L413)) | the bound misses `y` opposite `x` for an even `n`; in that range, at `n = 6`, `r = 4`, `A = {x₂, x₃}`, `λ(S) = 0` |
 | Bryant, Moulton, Spillner 2007, Proposition 4.3 | Kalmanson's inequalities for the reduced distance | the same, and the triangle inequality ([`BMS.prop4_3`](../../Nanuq/External/BryantMoultonSpillner2007/Reduction.lean#L297)) | the characterization of Chepoi and Fichet is for metrics, and the source does not check that the reduced distance is one |
-| Bryant, Moulton, Spillner 2007, Theorem 4.2 | induction on the number of nodes, then of clusters | induction on the derivation of the procedure ([`BMS.findOrdering_lcompat`](../../Nanuq/External/BryantMoultonSpillner2007/Theorem42.lean#L215)) | the procedure is an inductive relation; the inductive hypothesis is used at the same calls |
+| Bryant, Moulton, Spillner 2007, Theorem 4.2 | induction on the number of nodes, then of clusters | induction on the derivation of the procedure ([`BMS.findOrdering_lcompat`](../../Nanuq/External/BryantMoultonSpillner2007/Theorem42.lean#L169)) | the procedure is an inductive relation; the inductive hypothesis is used at the same calls |
 | Diestel, Lemma 4.2.2 | the two faces carried along the edge by a chain of discs, "one easily proves" | the inner points of the edge on the frontier of a face form an open and closed subset of the connected interior | Diestel leaves the induction to the reader |
 
 Where the paper or a source states a fact without proof (Lemma 32 and the claims of the paper's running text, Diestel's
 Section 4.1, the planarity and the parallelograms of Dress and Huson, the contraction of Huson, Rupp and Scornavacca,
-the characterization of Chepoi and Fichet), the argument is the formalization's, and its docstring says so.
+the characterization of Chepoi and Fichet, the `O(n³)` of Bryant and Moulton), the argument is the formalization's, and
+its docstring says so.
 
 ## 8. What each result depends on
 
@@ -515,7 +535,7 @@ result uses, with the facts of Allman et al. 2023 ([`Nanuq/External/Allman2023/`
 | Figure 6 | [`Nanuq.Figure6.figure6`](../../Nanuq/SplitsGraphs/Figure6.lean#L209) | those of [`Nanuq.theorem34`](../../Nanuq/SplitsGraphs/Theorem34.lean#L220) |
 | Theorem 34 in reverse | [`Nanuq.reverse_interp`](../../Nanuq/SplitsGraphs/DartGraph.lean#L481) | none |
 | Corollary 35 | [`Nanuq.corollary35`](../../Nanuq/SplitsGraphs/Corollary35.lean#L267) | [`External.HuberEtAl2025.theorem5_1_forward`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/HuberEtAl2025/Theorem51.lean#L25), [`External.Rhodes2020.theorem2`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/Rhodes2020/Theorem2.lean#L777), [`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`](../../Nanuq/External/BandeltDress1992/Theorem3.lean#L233), [`External.Gambette2012.theorem2`](../../Nanuq/External/Gambette2012/Theorem2.lean#L537), the facts of Allman et al. 2023, and those of [`Nanuq.proposition30`](../../Nanuq/SplitsGraphs/Proposition30.lean#L1056) |
-| The running time | [`Nanuq.nanuqOperations_le`](../../Nanuq/Algorithm/Counts.lean#L38) | the running times of Neighbor-Net (Bryant, Moulton 2004) and of the Circular Network Algorithm (Dress, Huson 2004), as hypotheses (Section 2) |
+| The running time | [`Nanuq.runningTime`](../../Nanuq/Algorithm/RunningTime.lean#L388) | [`External.BryantMoulton2004.findOrderingM_time_le`](../../Nanuq/External/BryantMoulton2004/Time.lean#L497), [`External.DressHuson2004.lemma2`](../../Nanuq/External/DressHuson2004/Time.lean#L353), and the time of the least squares fit of Step 4, as a hypothesis (Section 2) |
 | Theorem 36, corrected | [`Nanuq.theorem36`](../../Nanuq/Algorithm/Theorem36.lean#L55) | [`External.Tinnik.displaysOne_nmsc`](../../Nanuq/External/Tinnik/Consistency.lean#L32), [`External.Tinnik.tendsto_chiSqTwoTail_mul`](../../Nanuq/External/Tinnik/Consistency.lean#L49), [`External.HuberEtAl2025.theorem5_1_forward`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/External/HuberEtAl2025/Theorem51.lean#L25) |
 | Theorem 36 for generic parameters | [`Nanuq.theorem36_generic`](../../Nanuq/Algorithm/Theorem36.lean#L85) | those of [`Nanuq.theorem36`](../../Nanuq/Algorithm/Theorem36.lean#L55), and [`External.Tinnik.isGenericNull_centroid`](../../Nanuq/External/Tinnik/Consistency.lean#L41) |
 | Theorem 36 through Step 4 | [`Nanuq.theorem36_step4`](../../Nanuq/Algorithm/Step4.lean#L248) | those of [`Nanuq.theorem36`](../../Nanuq/Algorithm/Theorem36.lean#L55) and [`Nanuq.corollary24`](../../Nanuq/QuartetDistance/Corollary24.lean#L46), and [`External.BryantMoultonSpillner2007.isNeighborNetOutput_splitDist_iff`](../../Nanuq/External/BryantMoultonSpillner2007/Consistency.lean#L272) |
@@ -725,10 +745,12 @@ of E4) or the internal steps of the formal proofs.
 - **The Challenge** states Theorem 36 to the distance. Theorem 34 and Theorem 36 in full would need splits graphs,
   polygonal drawings and the Circular Network Algorithm restated in [`Nanuq/Defs.lean`](../../Nanuq/Defs.lean) in Mathlib's vocabulary, with
   their bridges to the library: the main extension of the statements of record.
-- **The running times of Steps 4 and 5**, the hypotheses of Section 2, need a model of cost: Neighbor-Net and the
-  Circular Network Algorithm written as programs that count their operations, proved to compute the library's
-  relation and function. Lemma 2 of Dress, Huson 2004 and the bound `O(n³)` of Bryant, Moulton 2004 would then be
-  theorems, and the running time of NANUQ unconditional.
+- **The least squares fit of Step 4**, the hypothesis of Section 2: an algorithm that computes the non-negative least
+  squares fit exactly in `O(n⁴ m)` steps (`O(n³)`, as the paper has it) would make the running time of NANUQ
+  unconditional. Exact methods, such as active set methods, terminate after finitely many steps; the sources give no
+  polynomial bound (E24).
+- **Steps 1 to 3** are counted as numbers of operations, from TINNiK; written as programs in CSLib's `TimeM ℕ`, like
+  Steps 4 and 5, they would put the whole algorithm in one model.
 - **[`Nanuq/Basic/`](../../Nanuq/Basic)** holds general mathematics, for Mathlib, and depends on Mathlib only: plane
   graphs in [`Planar/`](../../Nanuq/Basic/Planar) (polygonal arcs, the Jordan curve theorem for polygons, Diestel's
   lemmas on plane graphs, Euler's formula, rotation systems and combinatorial maps, the bridge between drawings and

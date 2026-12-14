@@ -10,7 +10,9 @@ algorithm produces an outer-labelled planar splits graph with properties (1)-(3)
 [`Nanuq.proposition30_cna`](../../SplitsGraphs/Proposition30.lean)), and the remark that it has "the smallest number of
 edges among all splits graphs whose bounded faces are parallelograms" (lines 1434-1441,
 [`Nanuq.cna_min_edges`](../../SplitsGraphs/Proposition30.lean)). Theorem 36 passes through Step 5
-([`Nanuq.theorem36_full`](../../Algorithm/Theorem36Full.lean)).
+([`Nanuq.theorem36_full`](../../Algorithm/Theorem36Full.lean)), and the running time of NANUQ through Lemma 2: "results
+from [Dress2004] show that the time for the Circular Network Algorithm in Step 5 is `O(n⁴)`" (lines 1713-1717,
+[`Nanuq.step5M_time_le`](../../Algorithm/RunningTime.lean)).
 
 The statements are in the namespace `External.DressHuson2004`, on the splits, compatibility and split networks of
 [`../HusonRuppScornavacca2010/`](../HusonRuppScornavacca2010) (the source's Section 2 defines the same splits and
@@ -48,8 +50,11 @@ source's Theorem 2. For a nontrivial split, as in Algorithm 4, the two condition
 | [`theorem3`](Correctness.lean) | **Theorem 3** (Algorithm 4 is correct): the output is a split network representing `Σ^O ∪ Σ^I` | the source's induction on the splits added. For the isometric colouring, the source's construction for two vertices on the two sides of the new split; where the source says "clearly" (two vertices on one side) and "by induction" (no shortest path uses other colours), the formalization's argument, by the sides of the splits at each vertex (a departure, below). The rest of the definition of a split network from the sides |
 | [`isPlanar_of_isReading`](Correctness.lean), [`sameFace_of_isReading`](Correctness.lean), [`degree_of_isReading`](Correctness.lean) | the embedding is planar, the labelled vertices have degree one and lie on the outer face | asserted by the source, with no proof; the formalization's: splitting a vertex and inserting an edge in one face keep the Euler genus, Algorithm 3 changes only the inner vertices of the path, which are not labelled, and Algorithm 2 walks along the outer face |
 | [`exists_isDrawing`](Correctness.lean), [`isOuterLabeledPlaneSplitsGraph_of_isDrawing`](Correctness.lean) | "Output: Outer-labeled plane splits graph `G` representing `Σ^I ∪ Σ^O`" | the above, and the realization theorem |
-| [`ncard_frontierEdges_of_isDrawing`](Correctness.lean) | not in the source: the frontier has `|Σ_c| + 2|Σ_i|` edges, which NANUQ uses in the proof of Proposition 30 (lines 1411-1413) | induction on the splits added: Algorithm 3 adds two frontier edges of the new colour (one when the path has a single inner vertex), and the copy of each bridge of the path is a frontier edge |
+| [`ncard_frontierEdges_of_isDrawing`](Correctness.lean) | not in the source: the frontier has `\|Σ_c\| + 2\|Σ_i\|` edges, which NANUQ uses in the proof of Proposition 30 (lines 1411-1413) | induction on the splits added: Algorithm 3 adds two frontier edges of the new colour (one when the path has a single inner vertex), and the copy of each bridge of the path is a frontier edge |
 | [`hasParallelogramFaces_of_isDrawing`](Correctness.lean) | "By construction, all bounded faces of the plane graph computed by Algorithm 4 are parallelograms" | the formalization's, by induction: each step keeps the bounded faces and adds the faces of its ladder, which are parallelograms |
+| [`starM`](Time.lean), [`sortBySize`](Time.lean), [`sortM`](Time.lean), [`nextOutsideM`](Time.lean), [`walkDartsM`](Time.lean), [`pathDartsM`](Time.lean), [`stepM`](Time.lean), [`runM`](Time.lean) | Algorithms 1-4 counted in "steps" | programs in CSLib's time monad `TimeM ℕ`, in a unit-cost model (a read or a write of a table entry, a comparison, an arithmetic operation, one step each), the map stored as the tables of `rot`, `rot⁻¹` and `rev`; they compute the algorithms as defined ([`runM_ret`](Time.lean), [`isProcessingOrder_sortBySize`](Time.lean)) |
+| [`lemma1_time`](Time.lean) | **Lemma 1**, the count: "Algorithm 2 finds a shortest path `P` from `ν(x_p)` to `ν(x_q)` in `O(n + k)` steps": `O(h + n)`, `h ≤ k` the splits added before and incompatible with the new one | the source's: "we only skip over edges in the set of leaf edges `{f₁, …, f_n}`, skipping each such edge at most once"; the path has one dart for each of the `h` splits and two more. The source's proof bounds the edges of the path by `k`, where the path can have `k + 1` |
+| [`lemma2`](Time.lean) | **Lemma 2**: "Algorithm 4 requires at most `O(k² + nk)` steps": `O(k² + nk + n)` | the source's: the star and the sort in `O(nk)` steps, each split in `O(n + k)`; with the `O(n)` steps of Algorithm 1, which the source's bound leaves out when `k = 0` |
 | [`lemma3`](Correctness.lean) | **Lemma 3**: "Any splits graph produced by Algorithm 4 has the minimum number of edges among all splits graphs whose bounded faces are parallelograms" | the source counts the edges of the output only; the lower bound for the other graphs is by the chains of faces between the edges of one colour |
 
 ## What the source proves
@@ -87,5 +92,6 @@ of Algorithm 1 is a splits graph only on three taxa or more: on two taxa its two
 ([`Nanuq.isOuterLabelledPlanarSplitsGraph_of_isOuterLabeled`](../../SplitsGraphs/Lemma28.lean)).
 
 Not formalized: the source's Theorem 2 (a split system is circular iff an outer-labeled plane splits graph represents
-it, with the trivial splits), Section 4.2 (coordinates), Section 5 (Algorithm 6, the nonplanar case), Section 6 (the
-ordering by Neighbor-Net), and the running times (Lemmas 2 and 4, Theorem 4).
+it, with the trivial splits), Section 4.2 (coordinates, Algorithm 5, with its running time, Lemma 4, and Theorem 4,
+which joins Lemmas 2 and 4), Section 5 (Algorithm 6, the nonplanar case), and Section 6 (the ordering by Neighbor-Net).
+The map that Algorithm 4 computes is drawn by the realization theorem ([`exists_isDrawing`](Correctness.lean)).

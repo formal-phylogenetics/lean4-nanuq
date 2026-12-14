@@ -91,6 +91,7 @@ import all Nanuq.Algorithm.MissingTaxa
 import all Nanuq.Algorithm.NoILS
 import all Nanuq.Algorithm.NoILSFull
 import all Nanuq.Algorithm.NoILSLimit
+import all Nanuq.Algorithm.RunningTime
 import all Nanuq.Algorithm.Step4
 import all Nanuq.Algorithm.Theorem36
 import all Nanuq.Algorithm.Theorem36Full
@@ -111,6 +112,7 @@ import all Nanuq.Basic.Planar.Bridge
 import all Nanuq.Basic.Planar.Bridge.Fan
 import all Nanuq.Basic.Planar.Bridge.Rotation
 import all Nanuq.Basic.Planar.CombinatorialMap
+import all Nanuq.Basic.Planar.CombinatorialMap.Local
 import all Nanuq.Basic.Planar.CombinatorialMap.Orbits
 import all Nanuq.Basic.Planar.Connectivity
 import all Nanuq.Basic.Planar.FaceWalk
@@ -144,6 +146,7 @@ import all Nanuq.External.Allman2023.TreeSuppression
 import all Nanuq.External.BandeltDress1992.Splits
 import all Nanuq.External.BandeltDress1992.Theorem3
 import all Nanuq.External.BryantMoulton2004.NeighborNet
+import all Nanuq.External.BryantMoulton2004.Time
 import all Nanuq.External.BryantMoultonSpillner2007.Consistency
 import all Nanuq.External.BryantMoultonSpillner2007.Kalmanson
 import all Nanuq.External.BryantMoultonSpillner2007.Merge
@@ -167,6 +170,7 @@ import all Nanuq.External.DressHuson2004.Correctness.StepBasic
 import all Nanuq.External.DressHuson2004.Correctness.StepFaces
 import all Nanuq.External.DressHuson2004.Correctness.StepSides
 import all Nanuq.External.DressHuson2004.Correctness.Walks
+import all Nanuq.External.DressHuson2004.Time
 import all Nanuq.External.Gambette2012.CycleNetwork
 import all Nanuq.External.Gambette2012.LevelOneOrder
 import all Nanuq.External.Gambette2012.Lex
@@ -184,6 +188,33 @@ import all Nanuq.QuartetDistance.Form
 import all Nanuq.QuartetDistance.SplitWeights
 import all Nanuq.QuartetDistance.Theorem23
 import all Nanuq.Solution
+import all Nanuq.SplitSystems.Circular
+import all Nanuq.SplitSystems.Circular.Contained
+import all Nanuq.SplitSystems.Circular.Contracted
+import all Nanuq.SplitSystems.Circular.Defs
+import all Nanuq.SplitSystems.Circular.Gambette
+import all Nanuq.SplitSystems.Circular.GroveTrees
+import all Nanuq.SplitSystems.Circular.GroveTrees.Binary
+import all Nanuq.SplitSystems.Circular.GroveTrees.Bipartition
+import all Nanuq.SplitSystems.Circular.GroveTrees.Converse
+import all Nanuq.SplitSystems.Circular.GroveTrees.Exchange
+import all Nanuq.SplitSystems.Circular.GroveTrees.NotGrove
+import all Nanuq.SplitSystems.Circular.GroveTrees.Proper
+import all Nanuq.SplitSystems.Circular.GroveTrees.Subset
+import all Nanuq.SplitSystems.Circular.Kept
+import all Nanuq.SplitSystems.Circular.LevelOne
+import all Nanuq.SplitSystems.Circular.LevelOne.Chains
+import all Nanuq.SplitSystems.Circular.LevelOne.Suppressed
+import all Nanuq.SplitSystems.Circular.LevelOne.Tilde
+import all Nanuq.SplitSystems.Circular.Minus
+import all Nanuq.SplitSystems.Grove
+import all Nanuq.SplitSystems.GroveBridge
+import all Nanuq.SplitSystems.GroveStructure
+import all Nanuq.SplitSystems.GroveStructure.Clusters
+import all Nanuq.SplitSystems.GroveStructure.Order
+import all Nanuq.SplitSystems.GroveStructure.Splits
+import all Nanuq.SplitSystems.SourceSplits
+import all Nanuq.SplitSystems.Splits
 import all Nanuq.SplitsGraphs.Contraction
 import all Nanuq.SplitsGraphs.Contraction.Digon
 import all Nanuq.SplitsGraphs.Contraction.Lift
@@ -216,33 +247,6 @@ import all Nanuq.SplitsGraphs.Theorem34.Classes
 import all Nanuq.SplitsGraphs.Theorem34.ContractedSides
 import all Nanuq.SplitsGraphs.Theorem34.Corners
 import all Nanuq.SplitsGraphs.Theorem34.Frontier
-import all Nanuq.SplitSystems.Circular
-import all Nanuq.SplitSystems.Circular.Contained
-import all Nanuq.SplitSystems.Circular.Contracted
-import all Nanuq.SplitSystems.Circular.Defs
-import all Nanuq.SplitSystems.Circular.Gambette
-import all Nanuq.SplitSystems.Circular.GroveTrees
-import all Nanuq.SplitSystems.Circular.GroveTrees.Binary
-import all Nanuq.SplitSystems.Circular.GroveTrees.Bipartition
-import all Nanuq.SplitSystems.Circular.GroveTrees.Converse
-import all Nanuq.SplitSystems.Circular.GroveTrees.Exchange
-import all Nanuq.SplitSystems.Circular.GroveTrees.NotGrove
-import all Nanuq.SplitSystems.Circular.GroveTrees.Proper
-import all Nanuq.SplitSystems.Circular.GroveTrees.Subset
-import all Nanuq.SplitSystems.Circular.Kept
-import all Nanuq.SplitSystems.Circular.LevelOne
-import all Nanuq.SplitSystems.Circular.LevelOne.Chains
-import all Nanuq.SplitSystems.Circular.LevelOne.Suppressed
-import all Nanuq.SplitSystems.Circular.LevelOne.Tilde
-import all Nanuq.SplitSystems.Circular.Minus
-import all Nanuq.SplitSystems.Grove
-import all Nanuq.SplitSystems.GroveBridge
-import all Nanuq.SplitSystems.GroveStructure
-import all Nanuq.SplitSystems.GroveStructure.Clusters
-import all Nanuq.SplitSystems.GroveStructure.Order
-import all Nanuq.SplitSystems.GroveStructure.Splits
-import all Nanuq.SplitSystems.SourceSplits
-import all Nanuq.SplitSystems.Splits
 import all Phylogenetics.Coalescent.Absorption
 import all Phylogenetics.Coalescent.BinaryForest
 import all Phylogenetics.Coalescent.Defs
@@ -546,9 +550,14 @@ meta def externalResults : List (String × Name) :=
    ("Dress, Huson 2004, the frontier of the output of Algorithm 4", ``External.DressHuson2004.ncard_frontierEdges_of_isDrawing),
    ("Dress, Huson 2004, the bounded faces of the output of Algorithm 4 are parallelograms", ``External.DressHuson2004.hasParallelogramFaces_of_isDrawing),
    ("Dress, Huson 2004, Lemma 3", ``External.DressHuson2004.lemma3),
+   ("Dress, Huson 2004, Lemma 1, the count", ``External.DressHuson2004.lemma1_time),
+   ("Dress, Huson 2004, Lemma 2", ``External.DressHuson2004.lemma2),
+   ("Dress, Huson 2004, the counted Algorithm 4 computes Algorithm 4", ``External.DressHuson2004.runM_ret),
    ("Bryant, Moulton 2004, FINDORDERING returns an ordering", ``External.BryantMoulton2004.FindOrdering.isOrdering),
    ("Bryant, Moulton 2004, FINDORDERING terminates", ``External.BryantMoulton2004.FindOrdering.exists),
    ("Bryant, Moulton 2004, the output of Neighbor-Net is circular", ``External.BryantMoulton2004.isCircular_of_isNeighborNetOutput),
+   ("Bryant, Moulton 2004, the counted FINDORDERING computes an ordering of FINDORDERING", ``External.BryantMoulton2004.findOrdering_findOrderingM_singletons),
+   ("Bryant, Moulton 2004, the basic algorithm takes O(n³) time", ``External.BryantMoulton2004.findOrderingM_time_le),
    ("Bryant, Moulton, Spillner 2007, Theorem 4.1", ``External.BryantMoultonSpillner2007.theorem4_1),
    ("Bryant, Moulton, Spillner 2007, Neighbor-Net on the distance of a circular split weight function", ``External.BryantMoultonSpillner2007.isNeighborNetOutput_splitDist_iff)]
 
@@ -667,7 +676,9 @@ meta def paperResults : List (String × Name) :=
    ("Step 4", ``Nanuq.step4),
    ("Step 5", ``Nanuq.IsStep5Output),
    ("All O(n²) splits consistent with some circular ordering of the taxa", ``Nanuq.card_circularSplits_le),
-   ("Thus the total time for NANUQ is O(n⁴ m)", ``Nanuq.nanuqOperations_le),
+   ("The time of Steps 1 to 3, and the sum of the steps", ``Nanuq.nanuqOperations_le),
+   ("The time for the Circular Network Algorithm in Step 5 is O(n⁴)", ``Nanuq.step5M_time_le),
+   ("Thus the total time for NANUQ is O(n⁴ m)", ``Nanuq.runningTime),
    ("Theorem 36, corrected", ``Nanuq.theorem36),
    ("Theorem 36, the steps after the distance", ``Nanuq.theorem36_output),
    ("Theorem 36 for generic parameters", ``Nanuq.theorem36_generic),

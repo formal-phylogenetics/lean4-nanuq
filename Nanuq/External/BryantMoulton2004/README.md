@@ -54,7 +54,8 @@ minimizer. In NANUQ's Step 4
 ## Statements
 
 The statements are in the namespace `External.BryantMoulton2004`. They import the splits of
-[`../BandeltDress1992/`](../BandeltDress1992) and Mathlib.
+[`../BandeltDress1992/`](../BandeltDress1992) and Mathlib, and the count of FINDORDERING imports CSLib's time monad
+(`Cslib.Algorithms.Lean.TimeM`).
 
 | Statement | In the source | Argument |
 | --- | --- | --- |
@@ -64,7 +65,11 @@ The statements are in the namespace `External.BryantMoulton2004`. They import th
 | [`singletons`](NeighborNet.lean), [`lsResidual`](NeighborNet.lean), [`IsLeastSquaresFit`](NeighborNet.lean), [`IsNeighborNetRun`](NeighborNet.lean), [`IsNeighborNetOutput`](NeighborNet.lean) | the split weights, (4)-(8) of Bryant, Moulton 2004, a run of the method (the ordering and the weighted splits) and its output | definitions |
 | [`FindOrdering.isOrdering`](NeighborNet.lean) | the procedure returns an ordering of the nodes compatible with the clusters | induction on `FindOrdering`: a reduction inserts `y` between `x` and `z`, adjacent in the reduced ordering since they begin the cluster `x, z, c₄, …`; a merged cluster keeps the neighbours of the two clusters it replaces |
 | [`FindOrdering.exists`](NeighborNet.lean) | the procedure terminates | strong induction on the number of nodes plus the number of clusters: on at most three nodes, the concatenation of the clusters is an ordering compatible with them; on more, a cluster of three or more can be reduced, and otherwise there are two clusters or more, minimizers of (2) and (3) of Bryant, Moulton 2004 exist, and the merged cluster exists since the clusters have at most two nodes (`C₁` read so as to end with `x₁`, followed by `C₂` read so as to begin with `x₂`) |
+| [`isClusterSet_singletons`](NeighborNet.lean), [`clusterSet_singletons`](NeighborNet.lean), [`card_singletons`](NeighborNet.lean) | "We start with one node for each taxon": the singletons, a collection of clusters with one cluster for each taxon | from the definitions |
 | [`isCircular_of_isNeighborNetOutput`](NeighborNet.lean) | "The end-product of the Neighbor-Net process is a circular collection of splits, as can be proved using mathematical induction" | `FindOrdering.isOrdering` on the singletons, and the weights vanish off the splits of the ordering |
+| [`rowSum`](Time.lean), [`qCriterion_eq_rowSum`](Time.lean), [`selectionTime`](Time.lean), [`findOrderingM`](Time.lean) | FINDORDERING counted | a program in CSLib's time monad `TimeM ℕ`, in a unit-cost model (an arithmetic operation on reals, a comparison, a read or a write of a table entry, one step each), its choices resolved by choice; (2) of Bryant, Moulton 2004 computed for all pairs of clusters from the row sums |
+| [`findOrdering_findOrderingM`](Time.lean), [`findOrdering_findOrderingM_singletons`](Time.lean) | the program computes an ordering of FINDORDERING | induction on the levels, as for `FindOrdering.exists` |
+| [`findOrderingM_time_le`](Time.lean) | "The basic algorithm takes `O(n³)` time on `n` sequences", the basic algorithm read as the ordering | the formalization's count, the source stating the bound without a proof: at most `2n` levels, each reducing a cluster or merging two, of `O(n²)` steps each |
 
 ## Consistency
 
@@ -75,3 +80,11 @@ whose Theorem 4.1 is stated in [`../BryantMoultonSpillner2007/`](../BryantMoulto
 in the source's form
 ([`External.BryantMoultonSpillner2007.isNeighborNetOutput_splitDist_iff`](../BryantMoultonSpillner2007/Consistency.lean)).
 Dress, Huson 2004 attribute the consistency to Bryant, Moulton's conference paper of WABI 2002.
+
+## The running time
+
+"Neighbor-Net is fast. The basic algorithm takes `O(n³)` time on `n` sequences, the same order of complexity as NJ. The
+major computational difficulty comes with edge weighting, which uses a least squares estimation under a non-negativity
+constraint" (source, Discussion). The basic algorithm is read as the agglomeration that computes the ordering, which the
+next sentence sets against the edge weighting: FINDORDERING ([`Time.lean`](Time.lean)). The source gives no bound for
+the split weights, which [`IsLeastSquaresFit`](NeighborNet.lean) defines as a minimizer, not as an algorithm.
