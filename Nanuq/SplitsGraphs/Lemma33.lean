@@ -81,11 +81,6 @@ private theorem L33.val_eq {s : Split X} {A : Finset X} (hA : A ∈ s.val) : s.v
   · rfl
   · rw [mem_singleton.1 h, compl_compl, pair_comm]
 
-/-- The complement of a side is a side. -/
-private theorem L33.compl_mem {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
-  rw [L33.val_eq hA]
-  exact mem_insert_of_mem (mem_singleton_self _)
-
 /-- The sides of a split are a side and its complement. -/
 private theorem L33.mem_iff {s : Split X} {A C : Finset X} (hA : A ∈ s.val) : C ∈ s.val ↔ C = A ∨ C = Aᶜ := by
   rw [L33.val_eq hA, mem_insert, mem_singleton]
@@ -567,7 +562,7 @@ private theorem L33.arc {m : ℕ} {B : Fin m → Finset X} (hO : IsOuterLabelled
     ext x
     rw [hU]
     simp [hx₀A]
-  · convert L33.compl_mem hA using 1
+  · convert Split.compl_mem hA using 1
     ext x
     rw [hU, mem_compl]
     simp [hx₀A]
@@ -716,7 +711,7 @@ private theorem L33.exists_isBlockCircularOrder {m : ℕ} [NeZero m] {B : Fin m 
       have := (mem_filter.1 (h (mem_univ l₀))).2
       omega
     refine ⟨0, P - 1, Nat.zero_le _, by omega, ?_⟩
-    convert L33.compl_mem hU using 1
+    convert Split.compl_mem hU using 1
     ext x
     simp only [mem_filter, mem_univ, true_and, hblk, mem_compl]
     obtain ⟨lx, hlx⟩ := hcov x
@@ -1065,7 +1060,7 @@ private theorem L33.separated {i j : Fin m} (hij : i ≠ j) : ∃ s, IsCycleSpli
     rcases lt_or_gt_of_ne hij with hlt | hlt
     · exact key i j hlt
     · obtain ⟨s, hs, A, hA, hj, hi⟩ := key j i hlt
-      exact ⟨s, hs, Aᶜ, L33.compl_mem hA, fun x hx => mem_compl.2 (hi x hx), fun y hy h' => mem_compl.1 h' (hj y hy)⟩
+      exact ⟨s, hs, Aᶜ, Split.compl_mem hA, fun x hx => mem_compl.2 (hi x hx), fun y hy h' => mem_compl.1 h' (hj y hy)⟩
   intro i j hlt
   rw [Fin.lt_def] at hlt
   have hjm := j.isLt
@@ -1090,7 +1085,7 @@ private theorem L33.separated {i j : Fin m} (hij : i ≠ j) : ∃ s, IsCycleSpli
       have h₂ : (upperUnion (fun l => cycleBlock N h (b l)) (m - 2))ᶜ.Nonempty := ⟨x₁, mem_compl.2 fun h' => by
         have := (hup hx₁ (m - 2)).1 h'; simp at this; omega⟩
       refine ⟨_, (hspl _).2 (Or.inr ⟨m - 2, by omega, le_rfl,
-        L33.mem_mk ⟨x₀, (hup hx₀ (m - 2)).2 (by simp)⟩ h₂⟩), _, L33.compl_mem (L33.mem_mk _ _),
+        L33.mem_mk ⟨x₀, (hup hx₀ (m - 2)).2 (by simp)⟩ h₂⟩), _, Split.compl_mem (L33.mem_mk _ _),
         fun x hx => mem_compl.2 fun h' => ?_, fun y hy h' => mem_compl.1 h' ((hup hy (m - 2)).2 (Or.inr (by omega)))⟩
       have := (hup hx (m - 2)).1 h'
       omega

@@ -9,7 +9,7 @@ On a cycle of `N⁻` of size `m ≥ 5` with blocks `X_0, …, X_{m-1}` in their 
 `X_0 ∪ X_1 ∪ X_2` (or its complement) and `X_0 ∪ X_3 ∪ ⋯ ∪ X_{m-1}` (or its complement) is no tree of the grove: a
 parent choice that deletes `t (-1)` gives on the cycle the splits (eq:s1), none of which is `X_1 ∪ X_2 | …`, and one
 that keeps it gives the splits (eq:s2), none of which is `X_0 ∪ X_1 ∪ X_2 | …`; the cut splits and the splits of the
-other cycles have a side in one block (`GS.CycleOrder.notMem_splitsOf_treeOfBlobs`, `GS.CycleOrder.false_of_two_two`).
+other cycles have a side in one block (`CycleOrder.notMem_splitsOf_treeOfBlobs`, `CycleOrder.false_of_two_two`).
 
 Helper declarations of `Nanuq/SplitSystems/Circular/GroveTrees.lean`, in the namespace `Nanuq.GT`.
 -/
@@ -29,7 +29,7 @@ include hN hBin hLevel
 /-- **A split with two blocks of a cycle on each side, which no arc of the cycle gives, is no split of a tree of the
 grove**: it is no cut split, and no split of another cycle. -/
 theorem notMem_splitsOf {h : V} (hC : Quartet.IsQuartetCycle N univ h) {m : ℕ} [NeZero m] {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) (c : N.ParentChoice)
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) (c : N.ParentChoice)
     (φ : Fin m → Prop) {A : Finset X} (hA : ∀ x, x ∈ A ↔ ∃ l, φ l ∧ IsAttachment N h x (b l))
     (h₁ : ∃ l₁ l₂, l₁ ≠ l₂ ∧ φ l₁ ∧ φ l₂) (h₂ : ∃ l₃ l₄, l₃ ≠ l₄ ∧ ¬ φ l₃ ∧ ¬ φ l₄) {s : Split X}
     (hAs : A ∈ s.val) (hcyc : ¬ ∃ e ∈ N.graph.blobArcs h, GS.CycleEdge N c e s) :
@@ -54,7 +54,7 @@ size `m ≥ 5`, is no tree of the grove.** When `c` deletes `t (-1)`, the cycle 
 (which misses `X_0`); when `c` keeps it, they are (eq:s2), `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{j+1}`, `2 ≤ j ≤ m - 2`, none of
 which is `X_0 ∪ X_1 ∪ X_2` (`X_1` is missing) or its complement (`X_0` is missing). -/
 theorem notMem_grove {h : V} (hC : Quartet.IsQuartetCycle N univ h) {m : ℕ} [NeZero m] (h5 : 5 ≤ m)
-    {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t)
+    {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t)
     {T : Finset (Finset X)}
     (hL : GS.lowerSide N h b 2 ∈ T ∨ (GS.lowerSide N h b 2)ᶜ ∈ T)
     (hU : GS.upperSide N h b 2 ∈ T ∨ (GS.upperSide N h b 2)ᶜ ∈ T) : T ∉ grove N := by

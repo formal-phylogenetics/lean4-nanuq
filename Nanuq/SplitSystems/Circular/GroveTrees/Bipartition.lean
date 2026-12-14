@@ -251,7 +251,7 @@ theorem eq_lsa_of_not_attach {h u : V} (hC : IsMinusCycle N h) (hu : N.graph.blo
 omit [DecidableEq X] in
 /-- The vertex of `N⁻` at a vertex of the order of a cycle. -/
 theorem proj_b_val {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) (l : Fin m) :
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) (l : Fin m) :
     (GB.proj hN hBin hX (b l)).1.1 = b l := by
   obtain ⟨x, hx⟩ := hO.exists_attachment l
   exact proj_val_of hN hBin hX (reaches_of_blob hN hBin hLevel hX hC hx.1)
@@ -273,7 +273,7 @@ omit [DecidableEq X] in
 or passes through a vertex at which no taxon attaches, `LSA(X)`; then `rootTreeArc` is its other arc, which enters
 `b (-1)`, and the edge of `N⁻` of `t (-1)` leaves the child of `rootTreeArc`. -/
 theorem source_last_val {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] (hm : 2 ≤ m) {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) {e : SemidirectedArc hN hBin hX}
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) {e : SemidirectedArc hN hBin hX}
     (he : e.1.1 = t (-1)) : ((N.semidirected hN hBin hX).graph.source e).1.1 = b (-1) := by
   have hh₂ := hC.1
   have hlast := hO.target_last hN hBin hLevel hh₂
@@ -323,7 +323,7 @@ omit [DecidableEq X] in
 that arc alone, or one into `h` from a vertex at which no taxon attaches, `LSA(X)`, whose other arc `t 0`, entering
 `b 1`, is then `rootTreeArc`. -/
 theorem source_first_val {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] (hm : 2 ≤ m) {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) {k : E}
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) {k : E}
     (hkb : k ∈ N.graph.blobArcs h) (hkh : N.graph.target k = h) (hkt : k ≠ t (-1)) {e : SemidirectedArc hN hBin hX}
     (he : e.1.1 = k) : ((N.semidirected hN hBin hX).graph.source e).1.1 = b 1 := by
   have hh₂ := hC.1
@@ -382,7 +382,7 @@ omit [DecidableEq X] in
 another `b l` holds `b 1` or `b (-1)`. The edges of `N⁻` leaving the vertices attached at `h` are the two hybrid edges
 into `h` (its arc out is a bridge, and `rootTreeArc` a tree arc), from `b 1` and `b (-1)`. -/
 theorem sep {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] (hm : 2 ≤ m) {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) {Z : Set (SemidirectedVertex hN hX)}
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) {Z : Set (SemidirectedVertex hN hX)}
     (hZ : IsConnSet (minusUnderlying hN hBin hX).graph Z) (h0 : GB.proj hN hBin hX (b 0) ∈ Z) {l : Fin m}
     (hl : l ≠ 0) (hlZ : GB.proj hN hBin hX (b l) ∈ Z) :
     GB.proj hN hBin hX (b 1) ∈ Z ∨ GB.proj hN hBin hX (b (-1)) ∈ Z := by
@@ -448,7 +448,7 @@ with its complement, and that holds one vertex of the cycle but not another. The
 attached at `b l` leave from `b l` (`end_of_crosses`), so a walk inside `P`, or inside its complement, from such a
 vertex to a vertex of the cycle other than `b l` passes through `b l` (`gate`). -/
 theorem mem_iff_of_attach {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t)
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t)
     {Pv : Set (SemidirectedVertex hN hX)} (hP : IsConnSet (minusUnderlying hN hBin hX).graph Pv)
     (hP' : IsConnSet (minusUnderlying hN hBin hX).graph Pvᶜ) {u v : SemidirectedVertex hN hX} (hu : u ∈ Pv)
     (hv : v ∉ Pv) (hub : N.graph.blobSetoid h u.1.1) (hvb : N.graph.blobSetoid h v.1.1) (l : Fin m)
@@ -593,39 +593,6 @@ theorem cut_of_isBridge {Pv : Set (SemidirectedVertex hN hX)} (hP : IsConnSet (m
   exact (GS.mem_splitsOf_treeOfBlobs_iff hN c₀ s).2
     ⟨f.1.1, hkept, GS.isMinusArc_of_mem_of_notMem hN c₀ hin hx hy, hb, hcl⟩
 
-omit [DecidableEq X] in
-/-- **An arc below `LSA(X)` that is not a bridge is on a cycle of `N⁻`**: a taxon is below its hybrid node `h`, and one
-is not, since otherwise the bridge out of `h` would make a stable ancestor of the taxa strictly below `LSA(X)`, above
-the source of the arc. -/
-theorem exists_minusCycle (hLevel : N.IsLevelOne) {e : E} (hb : ¬ N.graph.underlying.IsBridge e)
-    (he : N.graph.Reaches (lsa hN Set.univ Set.univ_nonempty) (N.graph.source e)) :
-    ∃ h, IsMinusCycle N h ∧ e ∈ N.graph.blobArcs h := by
-  set l := lsa hN Set.univ Set.univ_nonempty
-  obtain ⟨-, hleast⟩ := lsa_spec hN Set.univ Set.univ_nonempty
-  obtain ⟨h, hh₂, heh⟩ := Quartet.exists_reticulation_of_not_isBridge hN hb
-  obtain ⟨a, ha⟩ := exists_reaches_leaf hN h
-  obtain ⟨c, hc⟩ : ∃ c, ¬ N.graph.Reaches h (N.leaf c) := by
-    by_contra hall
-    push Not at hall
-    obtain ⟨g, hgs, hgu, hgb⟩ := exists_child_arc hN hBin hLevel (v := h) .refl hh₂
-    have hleaf : ∀ x, N.leaf x ≠ h := by
-      intro x hx
-      have := hN.leaf_indegree x
-      rw [hx] at this
-      omega
-    have hst' := CC.isStableAncestor_of_isBridge hN hgb fun x =>
-      reaches_target_of_unique_out hgu (hall x) (hleaf x)
-    have h₁ : N.graph.Reaches (N.graph.target g) l := hleast _ hst'
-    obtain ⟨S, hS, ht, hs⟩ := DirectedMultigraph.exists_oriented_cut hgb
-    have hsrc : N.graph.source e ∈ S := DirectedMultigraph.mem_of_reaches_of_cut hS hs (h₁.trans he) ht
-    have hhS : h ∉ S := hgs ▸ hs
-    exact hhS ((DirectedMultigraph.mem_iff_of_blobSetoid N.graph hS
-      (Quotient.sound (sameBlob_symm (mem_blobArcs_iff.1 heh).1))).1 hsrc)
-  refine ⟨h, ⟨hh₂, fun f hf => ?_⟩, heh⟩
-  rw [Quartet.trekArcs_eq_wedgeArcs hN]
-  exact Quartet.blobArcs_subset_wedgeArcs hN hBin hLevel hh₂ (Finset.mem_coe.2 (mem_univ a))
-    (Finset.mem_coe.2 (mem_univ c)) ha hc f hf
-
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] hBin hX in
 /-- A parent choice keeping a given arc into a reticulation. -/
 theorem exists_choice_eq {h : V} (hr : h ≠ N.root) {k : E} (hk : N.graph.target k = h) :
@@ -636,7 +603,7 @@ theorem exists_choice_eq {h : V} (hr : h ≠ N.root) {k : E} (hk : N.graph.targe
 omit [Fintype X] [DecidableEq X] hX in
 /-- **Parent choices deleting, and keeping, the arc `t (-1)` into the hybrid node of a cycle.** -/
 theorem exists_choice_last (hLevel : N.IsLevelOne) {h : V} (hh₂ : 2 ≤ N.graph.indegree h) {m : ℕ} [NeZero m]
-    {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) :
+    {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) :
     (∃ c : N.ParentChoice, t (-1) ∈ N.deletedArcs c) ∧ ∃ c : N.ParentChoice, t (-1) ∉ N.deletedArcs c := by
   have hr : h ≠ N.root := reticulation_ne_root hN hh₂
   have hlast := hO.target_last hN hBin hLevel hh₂
@@ -672,12 +639,12 @@ theorem fin4_cases (φ : Fin 4 → Prop)
   have := fin4_cases_bool (fun l => decide (φ l)) (by simpa only [decide_eq_true_iff, decide_eq_false_iff_not] using h)
   simpa only [decide_eq_true_iff, decide_eq_false_iff_not] using this
 
-/-- **The split of a connected bipartition of `N^u`, when the cycles of `N⁻` have size at most `4`, is a cut split or
-a cycle split of a cycle of size `4`.** An edge of `N⁻` crosses the bipartition. If its arc is a bridge, the split is
-its cut split (`cut_of_isBridge`). Otherwise the edge is on a cycle (`exists_minusCycle`), and the taxa on the side `P`
-are those attached at the vertices `b l` of the cycle in `P` (`mem_iff_of_attach`). A side with at most one block is a
-cut split (`GS.CycleOrder.mem_splitsOf_treeOfBlobs_of_side`); otherwise the cycle has size `4` and each side two blocks,
-`X_0 ∪ X_1` or `X_0 ∪ X_3` or a complement, the cycle splits (eq:s1) and (eq:s2) of the cycle
+/-- **The split of a connected bipartition of `N^u`, when the cycles of `N⁻` have size at most `4`, is a cut split or a
+cycle split of a cycle of size `4`.** An edge of `N⁻` crosses the bipartition. If its arc is a bridge, the split is its
+cut split (`cut_of_isBridge`). Otherwise the edge is on a cycle (`Nanuq.CC.exists_isQuartetCycle`), and the taxa on the
+side `P` are those attached at the vertices `b l` of the cycle in `P` (`mem_iff_of_attach`). A side with at most one
+block is a cut split (`CycleOrder.mem_splitsOf_treeOfBlobs_of_side`); otherwise the cycle has size `4` and each side two
+blocks, `X_0 ∪ X_1` or `X_0 ∪ X_3` or a complement, the cycle splits (eq:s1) and (eq:s2) of the cycle
 (`GS.exists_cycleEdge_iff`), since the blocks `X_0` and `X_2` on one side would need `b 1` or `b 3` with them
 (`sep`). -/
 theorem cut_or_cycle_of_isConnSet (hLevel : N.IsLevelOne)
@@ -698,7 +665,7 @@ theorem cut_or_cycle_of_isConnSet (hLevel : N.IsLevelOne)
     exact hx₂ ((hA x₂).2 (this.1 ((hA x₁).1 hx₁)))
   by_cases hb : N.graph.underlying.IsBridge f.1.1
   · exact Or.inl (cut_of_isBridge hN hBin hX hP hP' hf hb hAs hA)
-  obtain ⟨h, hC, hfb⟩ := exists_minusCycle hN hBin hX hLevel hb f.1.2.1
+  obtain ⟨h, hC, hfb⟩ := CC.exists_isQuartetCycle hN hBin hLevel hb f.1.2.1
   have hh₂ := hC.1
   obtain ⟨m, _, b, P, t, hsize, hO⟩ := GS.exists_cycleOrder hN hBin hLevel hC
   have hm4 : m ≤ 4 := hsize ▸ h4 h hC

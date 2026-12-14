@@ -38,4 +38,4 @@ linearly independent), which Bryant, Moulton 2004 invoke for the full rank of th
 needed: the split weights of Neighbor-Net are the nonnegative least squares fit, defined as a minimizer.
 
 The splits are those of NANUQ's `Nanuq.Split` (NANUQ, lines 897-901), in the same representation, the set `{A, Aᶜ}` of
-the two sides; [`Nanuq.splitToSource`](../../Algorithm/Step4.lean) identifies the two.
+the two sides; [`Nanuq.splitToSource`](../../SplitSystems/SourceSplits.lean) identifies the two.

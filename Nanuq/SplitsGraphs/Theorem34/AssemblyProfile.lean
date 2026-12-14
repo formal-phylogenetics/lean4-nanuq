@@ -197,7 +197,7 @@ theorem exists_common_end (hdisj : ∀ j j', j ≠ j' → Disjoint (A j) (A j'))
         exact deleteEdges_eq_of_unique hbS'
       have hpa := hp j a ha
       rw [hdel] at hpa
-      have hAc : (A j)ᶜ ∈ (σ s(p j, q j)).val := hσ j ▸ compl_mem_val (hA j)
+      have hAc : (A j)ᶜ ∈ (σ s(p j, q j)).val := hσ j ▸ Split.compl_mem (hA j)
       have hsub' : A j' ⊆ (A j)ᶜ := fun x hx => mem_compl.2 fun hx' => disjoint_left.1 (hdisj j j' hjj) hx' hx
       have hsj' : sA j' ∈ (minusSplits N : Set (Split X)) := hσ j' ▸ color_mem hnet (G.mem_edgeSet.2 (hpq j'))
       have h₁ := reachable_colour_of_subset hnet (G.mem_edgeSet.2 (hpq j)) hbS' hAc

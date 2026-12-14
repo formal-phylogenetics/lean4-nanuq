@@ -59,7 +59,7 @@ theorem mem_splitsOf_displayedSides_iff_exists (c : N.ParentChoice) (s : Split X
     · obtain ⟨-, v, hv⟩ := mem_displayedClusters.1 hAG
       exact ⟨v, hv ▸ hA⟩
     · obtain ⟨-, v, hv⟩ := mem_displayedClusters.1 hAG
-      exact ⟨v, hv ▸ compl_mem_split hA⟩
+      exact ⟨v, hv ▸ Split.compl_mem hA⟩
   · rintro ⟨v, hv⟩
     obtain ⟨hne, hcne⟩ := nonempty_of_mem_split hv
     refine ⟨_, hv, (mem_unroot (G := N.displayedClusters c)).2
@@ -136,22 +136,23 @@ theorem subsingleton_or_of_le_three (hm : m ≤ 3) (φ : Fin m → Prop) :
   have := l₄.isLt
   omega
 
-namespace CycleOrder
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- Some taxon attaches at each `b l`. -/
-theorem exists_attachment (hO : CycleOrder N h m b P t) (l : Fin m) : ∃ x, IsAttachment N h x (b l) :=
+theorem _root_.Nanuq.CycleOrder.exists_attachment (hO : CycleOrder N h m b P t)
+    (l : Fin m) : ∃ x, IsAttachment N h x (b l) :=
   (hO.attach (b l)).2 ⟨l, rfl⟩
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- A taxon attaches at one `b l` only. -/
-theorem eq_of_attachment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hh₂ : 2 ≤ N.graph.indegree h)
-    {x : X} {l l' : Fin m} (h₁ : IsAttachment N h x (b l)) (h₂ : IsAttachment N h x (b l')) : l = l' :=
+theorem _root_.Nanuq.CycleOrder.eq_of_attachment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hh₂ : 2 ≤ N.graph.indegree h) {x : X} {l l' : Fin m} (h₁ : IsAttachment N h x (b l))
+    (h₂ : IsAttachment N h x (b l')) : l = l' :=
   hO.inj (Quartet.IsAttachment.eq_of_isAttachment (leaf_not_sameBlob hN .refl hh₂ x) h₁ h₂)
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- A taxon attached at `b l` is on the side of the indices `φ` exactly when `φ l`. -/
-theorem exists_iff_of_attachment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+theorem _root_.Nanuq.CycleOrder.exists_iff_of_attachment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
     (hh₂ : 2 ≤ N.graph.indegree h) (φ : Fin m → Prop) {x : X} {l : Fin m} (hx : IsAttachment N h x (b l)) :
     (∃ l', φ l' ∧ IsAttachment N h x (b l')) ↔ φ l := by
   constructor
@@ -160,9 +161,9 @@ theorem exists_iff_of_attachment (hO : CycleOrder N h m b P t) (hN : N.IsPhyloge
   · exact fun hl => ⟨l, hl, hx⟩
 
 /-- **A side made of the blocks at one `b l` is a cut split**, and so is a side whose complement is. -/
-theorem mem_splitsOf_treeOfBlobs_of_side (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (φ : Fin m → Prop) {s : Split X} {A : Finset X}
-    (hA : ∀ x, x ∈ A ↔ ∃ l, φ l ∧ IsAttachment N h x (b l)) (hAs : A ∈ s.val)
+theorem _root_.Nanuq.CycleOrder.mem_splitsOf_treeOfBlobs_of_side (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (φ : Fin m → Prop) {s : Split X}
+    {A : Finset X} (hA : ∀ x, x ∈ A ↔ ∃ l, φ l ∧ IsAttachment N h x (b l)) (hAs : A ∈ s.val)
     (hφ : (∀ l l', φ l → φ l' → l = l') ∨ ∀ l l', ¬ φ l → ¬ φ l' → l = l') :
     s ∈ splitsOf (treeOfBlobs N) := by
   -- a side equal to the taxa attached at `b l`
@@ -189,19 +190,19 @@ theorem mem_splitsOf_treeOfBlobs_of_side (hO : CycleOrder N h m b P t) (hN : N.I
   · refine hblock hAs (l := l) fun z => ?_
     rw [hA z]
     exact ⟨fun ⟨l₀, h₀, hz⟩ => hφ l₀ l h₀ hl ▸ hz, fun hz => ⟨l, hl, hz⟩⟩
-  · refine hblock (compl_mem_split hAs) (l := l') fun z => ?_
+  · refine hblock (Split.compl_mem hAs) (l := l') fun z => ?_
     rw [mem_compl, hA z, ← exists_attachment_not_iff hO hN hh₂]
     exact ⟨fun ⟨l₀, h₀, hz⟩ => hφ l₀ l' h₀ hl' ▸ hz, fun hz => ⟨l', hl', hz⟩⟩
 
 omit [Fintype V] [Fintype E] in
 /-- **A split whose two sides each have two blocks is no split of a cluster off the cycle**, nor of the top of the
 cycle (`exists_attachment_of_cluster`). -/
-theorem false_of_two_two (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hh₂ : 2 ≤ N.graph.indegree h)
-    {T : V} (hT : N.graph.blobSetoid h T) (hTall : ∀ u, N.graph.blobSetoid h u → N.graph.Reaches T u)
-    (φ : Fin m → Prop) {A : Finset X} (hA : ∀ x, x ∈ A ↔ ∃ l, φ l ∧ IsAttachment N h x (b l))
-    (h₁ : ∃ l₁ l₂, l₁ ≠ l₂ ∧ φ l₁ ∧ φ l₂) (h₂ : ∃ l₃ l₄, l₃ ≠ l₄ ∧ ¬ φ l₃ ∧ ¬ φ l₄)
-    (c : N.ParentChoice) {v : V} (hv : ¬ N.graph.blobSetoid h v ∨ v = T) {s : Split X} (hAs : A ∈ s.val)
-    (hvs : N.displayedCluster c v ∈ s.val) : False := by
+theorem _root_.Nanuq.CycleOrder.false_of_two_two (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hh₂ : 2 ≤ N.graph.indegree h) {T : V} (hT : N.graph.blobSetoid h T)
+    (hTall : ∀ u, N.graph.blobSetoid h u → N.graph.Reaches T u) (φ : Fin m → Prop) {A : Finset X}
+    (hA : ∀ x, x ∈ A ↔ ∃ l, φ l ∧ IsAttachment N h x (b l)) (h₁ : ∃ l₁ l₂, l₁ ≠ l₂ ∧ φ l₁ ∧ φ l₂)
+    (h₂ : ∃ l₃ l₄, l₃ ≠ l₄ ∧ ¬ φ l₃ ∧ ¬ φ l₄) (c : N.ParentChoice) {v : V} (hv : ¬ N.graph.blobSetoid h v ∨ v = T)
+    {s : Split X} (hAs : A ∈ s.val) (hvs : N.displayedCluster c v ∈ s.val) : False := by
   obtain ⟨l₁, l₂, h12, hφ₁, hφ₂⟩ := h₁
   obtain ⟨l₃, l₄, h34, hφ₃, hφ₄⟩ := h₂
   -- neither side lies in one block
@@ -232,7 +233,6 @@ theorem false_of_two_two (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (
     · exact hout w fun x hx => hw x (mem_compl.2 hx)
     · exact hin w fun x hx => hw x (fun h' => mem_compl.1 h' hx)
 
-end CycleOrder
 
 end Blocks
 
@@ -373,14 +373,14 @@ theorem mem_splitsOf_displayedSides_iff (hN : N.IsPhylogenetic) (hBin : N.IsBina
         rcases hO.displayedCluster_eq_lower hN hBin hLevel hh₂ c heb htree hi hd with h' | h' <;> rw [h'] at hv
         · exact hv
         · rw [← compl_compl (lowerSide N h b i.val)]
-          exact compl_mem_split hv
+          exact Split.compl_mem hv
       exact hO.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hh₂ (fun l => l.val ≤ i.val)
         (fun _ => mem_lowerSide) hA (subsingleton_or_of_le_three hm3 _)
     · have hA : upperSide N h b i.val ∈ s.val := by
         rcases hO.displayedCluster_eq_upper hN hBin hLevel hh₂ c heb htree hi hd with h' | h' <;> rw [h'] at hv
         · exact hv
         · rw [← compl_compl (upperSide N h b i.val)]
-          exact compl_mem_split hv
+          exact Split.compl_mem hv
       exact hO.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hh₂ (fun l => l.val = 0 ∨ i.val < l.val)
         (fun _ => mem_upperSide) hA (subsingleton_or_of_le_three hm3 _)
   · rintro (hs | ⟨h, -, e, -, hce⟩)
@@ -395,7 +395,7 @@ omit [Fintype V] [Fintype E] in
 /-- **A split whose two sides each have two blocks of a cycle is not a cut split.** A cut edge off the cycle has its
 cluster in one block or its complement in one block, and so has the cut edge entering the top of the cycle
 (`CycleOrder.false_of_two_two`). -/
-theorem CycleOrder.notMem_splitsOf_treeOfBlobs {h : V} {m : ℕ} [NeZero m] {b : Fin m → V}
+theorem _root_.Nanuq.CycleOrder.notMem_splitsOf_treeOfBlobs {h : V} {m : ℕ} [NeZero m] {b : Fin m → V}
     {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
     (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice) (φ : Fin m → Prop) {A : Finset X}
     (hA : ∀ x, x ∈ A ↔ ∃ l, φ l ∧ IsAttachment N h x (b l)) (h₁ : ∃ l₁ l₂, l₁ ≠ l₂ ∧ φ l₁ ∧ φ l₂)
@@ -411,7 +411,7 @@ theorem CycleOrder.notMem_splitsOf_treeOfBlobs {h : V} {m : ℕ} [NeZero m] {b :
 
 omit [Fintype X] [DecidableEq X] in
 /-- The arc `t i` of a segment from `b i`, `i ≠ 0`, to `b (i + 1)`, `i + 1 < m`, does not enter `h`. -/
-theorem CycleOrder.isTreeArc_t {h : V} {m : ℕ} [NeZero m] {b : Fin m → V} {P : Fin m → List (E × V)}
+theorem _root_.Nanuq.CycleOrder.isTreeArc_t {h : V} {m : ℕ} [NeZero m] {b : Fin m → V} {P : Fin m → List (E × V)}
     {t : Fin m → E} (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N)
     (hh₂ : 2 ≤ N.graph.indegree h) {i : Fin m} (hi0 : i.val ≠ 0) (hi1 : i.val + 1 < m) : N.IsTreeArc (t i) := by
   have hb : ∀ {j : Fin m}, b j = h → j.val = 0 := fun hj => by
@@ -465,7 +465,7 @@ theorem exists_cycleEdge_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
         rcases hO.displayedCluster_eq_lower hN hBin hLevel hh₂ c heb htree hi hd with h' | h' <;> rw [h'] at hcl
         · exact hcl
         · rw [← compl_compl (lowerSide N h b i.val)]
-          exact compl_mem_split hcl
+          exact Split.compl_mem hcl
       have hside := fun hφ => hcut (hO.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hh₂
         (fun l => l.val ≤ i.val) (fun _ => mem_lowerSide) hA hφ)
       refine Or.inl ⟨hd, i.val, ?_, ?_, hA⟩
@@ -481,7 +481,7 @@ theorem exists_cycleEdge_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
         rcases hO.displayedCluster_eq_upper hN hBin hLevel hh₂ c heb htree hi hd with h' | h' <;> rw [h'] at hcl
         · exact hcl
         · rw [← compl_compl (upperSide N h b i.val)]
-          exact compl_mem_split hcl
+          exact Split.compl_mem hcl
       have hside := fun hφ => hcut (hO.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hh₂
         (fun l => l.val = 0 ∨ i.val < l.val) (fun _ => mem_upperSide) hA hφ)
       refine Or.inr ⟨hd, i.val, ?_, ?_, hA⟩
@@ -502,7 +502,7 @@ theorem exists_cycleEdge_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
       have hcls : N.displayedCluster c (N.graph.target (t i)) ∈ s.val := by
         rcases hcl with h' | h' <;> rw [h']
         · exact hAs
-        · exact compl_mem_split hAs
+        · exact Split.compl_mem hAs
       obtain ⟨x, y, hx, hy⟩ := exists_mem_notMem_of_mem_split hcls
       exact ⟨t i, hO.arc_last i, notMem_deletedArcs_of_indegree hN c htree.le,
         isMinusArc_of_mem_of_notMem hN c htree.le hx hy, htree, (hO.arc_last i).1, hcls,
@@ -558,11 +558,11 @@ theorem mem_split_of_eq_or {s : Split X} {A B L : Finset X} (hA : A = L ∨ A = 
     · rwa [← hA]
     · rw [hA] at hAs
       rw [← compl_compl L]
-      exact compl_mem_split hAs
+      exact Split.compl_mem hAs
   rcases hB with hB | hB
   · rwa [hB]
   · rw [hB]
-    exact compl_mem_split hL
+    exact Split.compl_mem hL
 
 /-- **A cycle edge of `T_c` is one of `T_{c'}`** when `c` and `c'` keep the same arc into the reticulation: the cluster
 of the arc depends only on the arc deleted there (`CycleOrder.displayedCluster_eq_lower`,

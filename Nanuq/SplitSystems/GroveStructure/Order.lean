@@ -7,8 +7,7 @@ public import Nanuq.SplitSystems.GroveStructure.Clusters
 
 `CycleOrder N h m b P t` lists the vertices `b 0 = h, b 1, …, b (m - 1)` of the cycle of the reticulation `h` at which
 taxa attach, in their order around the cycle, with the paths `P i ++ [(t i, b (i + 1))]` of the cycle between them.
-It is the structure `Nanuq.CycleOrder` of `Nanuq/SplitSystems/GroveStructure.lean`, which that module reads through this
-one.
+The structure is `Nanuq.CycleOrder`, and its facts are in its namespace.
 
 * `exists_cycleOrder`: the cycle of `N⁻` of the reticulation `h` has its attachments in such an order, as many as its
   size. The cycle is walked from `h` against the arc `k₁`, up the side `pL` to the top and down the side `pR`, and back
@@ -32,10 +31,12 @@ variable {V E X : Type*} {N : RootedNetwork V E X}
 
 /-! ### The structure -/
 
-/-- The vertices `b 0 = h`, `b 1`, …, `b (m - 1)` of the cycle of `h` at which taxa attach, in their order around it,
-and the paths `P i ++ [(t i, b (i + 1))]` of the cycle between them. -/
-structure CycleOrder (N : RootedNetwork V E X) (h : V) (m : ℕ) [NeZero m] (b : Fin m → V) (P : Fin m → List (E × V))
-    (t : Fin m → E) : Prop where
+/-- **The vertices of a cycle of `N⁻` in their order around it**: `b 0 = h`, `b 1`, …, `b (m - 1)` are the vertices of
+the cycle at which taxa attach, and the cycle is the union of the `m` paths `P i ++ [(t i, b (i + 1))]` from `b i` to
+`b (i + 1)` through its other vertices ("the ordering of these sets reflects the ordering around the cycle, so that
+`X_0` is the descendants of the hybrid node, and `X_1, X_{m-1}` are its neighbors, etc.", lines 1484-1488). -/
+structure _root_.Nanuq.CycleOrder (N : RootedNetwork V E X) (h : V) (m : ℕ) [NeZero m] (b : Fin m → V)
+    (P : Fin m → List (E × V)) (t : Fin m → E) : Prop where
   base : b 0 = h
   walk : ∀ i, N.IsWalk (b i) (P i ++ [(t i, b (i + 1))]) (b (i + 1))
   cover : ∀ f ∈ N.graph.blobArcs h, ∃ i, f = t i ∨ f ∈ (P i).map Prod.fst
@@ -501,11 +502,10 @@ theorem target_eq_of_joins (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel :
   · exact absurd h₁ hs
   · exact h₂
 
-namespace CycleOrder
 
 omit [Fintype V] [Fintype E] in
 /-- The vertices of a path `P i` are vertices of the cycle at which no taxon attaches. -/
-theorem not_isAttachment_of_mem (hO : CycleOrder N h m b P t) {i : Fin m} {z : V}
+theorem _root_.Nanuq.CycleOrder.not_isAttachment_of_mem (hO : CycleOrder N h m b P t) {i : Fin m} {z : V}
     (hz : z ∈ (P i).map Prod.snd) : ¬ ∃ x, IsAttachment N h x z := by
   intro hx
   obtain ⟨j, rfl⟩ := (hO.attach z).1 hx
@@ -513,8 +513,8 @@ theorem not_isAttachment_of_mem (hO : CycleOrder N h m b P t) {i : Fin m} {z : V
 
 /-- **Each path `P i` is empty, or the top alone**, on a binary network: its vertices are vertices of the cycle at
 which no taxon attaches (`reaches_of_not_isAttachment`), and two of them in a row would be joined by an arc. -/
-theorem segment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N)
-    (hh₂ : 2 ≤ N.graph.indegree h) (i : Fin m) :
+theorem _root_.Nanuq.CycleOrder.segment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
+    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (i : Fin m) :
     (P i = [] ∧ N.Joins (t i) (b i) (b (i + 1))) ∨
       ∃ g z, P i = [(g, z)] ∧ N.Joins g (b i) z ∧ N.Joins (t i) z (b (i + 1)) := by
   have hw := hO.walk i
@@ -541,7 +541,7 @@ theorem segment (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.
       · exact target_ne_source hN s.1 (h₂.trans h₁.symm)
 
 /-- The last arc `t (-1)` enters `h`. -/
-theorem target_last (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
+theorem _root_.Nanuq.CycleOrder.target_last (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) : N.graph.target (t (-1)) = h := by
   have h0 : b (-1 + 1) = h := by rw [neg_add_cancel, hO.base]
   rcases hO.segment hN hBin hLevel hh₂ (-1) with ⟨-, hj⟩ | ⟨g, z, -, -, hj⟩
@@ -551,8 +551,8 @@ theorem target_last (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin 
     exact target_eq_of_joins hN hBin hLevel hh₂ (hO.arc_last _) (Or.inl hj)
 
 /-- An arc of the cycle into `h` is `t (-1)` or the first arc of the walk. -/
-theorem eq_of_target_eq (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) {f : E} (hf : f ∈ N.graph.blobArcs h)
+theorem _root_.Nanuq.CycleOrder.eq_of_target_eq (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) {f : E} (hf : f ∈ N.graph.blobArcs h)
     (hft : N.graph.target f = h) : f = t (-1) ∨ (P 0 = [] ∧ f = t 0) ∨ ∃ z, P 0 = [(f, z)] := by
   have hmem : ∀ {a a' : V}, N.Joins f a a' → h = a ∨ h = a' := by
     rintro a a' (⟨-, h₂⟩ | ⟨-, h₂⟩)
@@ -587,8 +587,9 @@ theorem eq_of_target_eq (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (h
 
 /-- **The first arc of the walk is deleted when `t (-1)` is kept**: the two arcs into `h` are `t (-1)` and the first
 arc, and a parent choice keeps one of them. -/
-theorem first_mem_deletedArcs (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice) (hd : t (-1) ∉ N.deletedArcs c) :
+theorem _root_.Nanuq.CycleOrder.first_mem_deletedArcs (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice)
+    (hd : t (-1) ∉ N.deletedArcs c) :
     (P 0 = [] → t 0 ∈ N.deletedArcs c) ∧ ∀ g z, P 0 = [(g, z)] → g ∈ N.deletedArcs c := by
   obtain ⟨T, k₁, k₂, pL, pR, C⟩ := exists_blobCycle hN hBin hLevel (v := h) .refl hh₂
   have hk₁ : k₁ ∈ N.graph.blobArcs h := mem_blobArcs_iff.2 (C.sameBlob_of_mem hN (by simp))
@@ -633,7 +634,6 @@ theorem first_mem_deletedArcs (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenet
     have hg : g ∈ N.graph.blobArcs h := hO.arc_mem 0 g (by rw [hP]; simp)
     exact key g (Or.inr ⟨z, hP⟩) (target_eq_of_joins hN hBin hLevel hh₂ hg (Or.inr hw.1))
 
-end CycleOrder
 
 end Segments
 
@@ -691,12 +691,12 @@ theorem exists_attachment_not_iff (hO : CycleOrder N h m b P t) (hN : N.IsPhylog
     obtain ⟨l, rfl⟩ := (hO.attach w).1 ⟨x, hw⟩
     exact ⟨l, fun hl => hno l hl hw, hw⟩
 
-namespace CycleOrder
 
 omit [Fintype X] [DecidableEq X] in
 /-- An arc of the cycle other than the arcs into `h` is not `t (-1)`. -/
-theorem ne_last_of_isTreeArc (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) {e : E} (het : N.IsTreeArc e) : e ≠ t (-1) := by
+theorem _root_.Nanuq.CycleOrder.ne_last_of_isTreeArc (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) {e : E}
+    (het : N.IsTreeArc e) : e ≠ t (-1) := by
   rintro rfl
   have := hO.target_last hN hBin hLevel hh₂
   unfold RootedNetwork.IsTreeArc at het
@@ -705,8 +705,8 @@ theorem ne_last_of_isTreeArc (hO : CycleOrder N h m b P t) (hN : N.IsPhylogeneti
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- The two arcs of a segment through the top differ, when the segment does not end at `h`. -/
-theorem ne_of_segment (hO : CycleOrder N h m b P t) {i : Fin m} (hi : (i + 1).val = i.val + 1) {g : E} {z : V}
-    (hP : P i = [(g, z)]) (hjg : N.Joins g (b i) z) (hjt : N.Joins (t i) z (b (i + 1))) : g ≠ t i := by
+theorem _root_.Nanuq.CycleOrder.ne_of_segment (hO : CycleOrder N h m b P t) {i : Fin m} (hi : (i + 1).val = i.val + 1)
+    {g : E} {z : V} (hP : P i = [(g, z)]) (hjg : N.Joins g (b i) z) (hjt : N.Joins (t i) z (b (i + 1))) : g ≠ t i := by
   rintro rfl
   rcases joins_cases hjg hjt with ⟨h₁, -⟩ | ⟨h₁, -⟩
   · exact hO.ne_of_mem i i z (by rw [hP]; simp) h₁.symm
@@ -718,8 +718,8 @@ theorem ne_of_segment (hO : CycleOrder N h m b P t) {i : Fin m} (hi : (i + 1).va
 `h`, and the arc `e` between `b i` and `b (i + 1)` cuts it into the part through `b 0, …, b i` and the part through
 `b (i + 1), …, b (m - 1)`; the cluster of `e` is the set of taxa attached on one side, `X_0 ∪ ⋯ ∪ X_i` or its
 complement. -/
-theorem displayedCluster_eq_lower (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice) {e : E}
+theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_lower (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice) {e : E}
     (heb : e ∈ N.graph.blobArcs h) (het : N.IsTreeArc e) {i : Fin m} (hi : e = t i ∨ e ∈ (P i).map Prod.fst)
     (hd : t (-1) ∈ N.deletedArcs c) :
     N.displayedCluster c (N.graph.target e) = lowerSide N h b i.val ∨
@@ -829,8 +829,8 @@ theorem displayedCluster_eq_lower (hO : CycleOrder N h m b P t) (hN : N.IsPhylog
 (`first_mem_deletedArcs`), the cycle is a path from `b 1` to `h`, and the arc `e` between `b i` and `b (i + 1)` cuts it
 into the part through `b 1, …, b i` and the part through `b (i + 1), …, b (m - 1), b 0`; the cluster of `e` is
 `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{i+1}` or its complement. -/
-theorem displayedCluster_eq_upper (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice) {e : E}
+theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_upper (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic)
+    (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hh₂ : 2 ≤ N.graph.indegree h) (c : N.ParentChoice) {e : E}
     (heb : e ∈ N.graph.blobArcs h) (het : N.IsTreeArc e) {i : Fin m} (hi : e = t i ∨ e ∈ (P i).map Prod.fst)
     (hd : t (-1) ∉ N.deletedArcs c) :
     N.displayedCluster c (N.graph.target e) = upperSide N h b i.val ∨
@@ -983,7 +983,6 @@ theorem displayedCluster_eq_upper (hO : CycleOrder N h m b P t) (hN : N.IsPhylog
     rw [hc x, exists_attachment_iff hO (fun z => ¬ Q z) (fun l => l.val = 0 ∨ i.val < l.val)
       (fun l => by rw [Qb]; omega)]
 
-end CycleOrder
 
 end Cluster
 

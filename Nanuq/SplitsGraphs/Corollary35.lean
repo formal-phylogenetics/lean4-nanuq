@@ -4,6 +4,7 @@ public import Nanuq.SplitsGraphs.Theorem34
 public import Nanuq.ConcordanceFactors.Proposition9
 public import Nanuq.QuartetDistance.Corollary24
 public import Nanuq.External.BandeltDress1992.Theorem3
+public import Nanuq.SplitSystems.SourceSplits
 
 /-!
 # Identifiability of the network: Corollary 35
@@ -17,7 +18,7 @@ public import Nanuq.External.BandeltDress1992.Theorem3
 
 The lemmas prefixed `C35.` are steps of these proofs: `C35.isStrictlyCutAt_unique` (concordance factors are strictly
 cut at one quartet tree at most), `C35.eq_of_splitDist_eq` (the uniqueness of Bandelt, Dress 1992 on the splits of the
-paper, read through `C35.toBD`), `C35.minusSplits_eq_univ` (on two taxa `𝒮(N⁻)` is the single split).
+paper, read through `splitToSource`), `C35.minusSplits_eq_univ` (on two taxa `𝒮(N⁻)` is the single split).
 
 ## The argument, and a gap in the paper's
 
@@ -86,36 +87,17 @@ theorem C35.not_isStrictlyCutAt_of_isNonCut {p : QuartetTree X → ℝ} {q : Fin
 
 /-! ### The splits of Bandelt and Dress -/
 
-/-- The splits of the paper (lines 899-900) are those of Bandelt, Dress 1992: the unordered pairs `{A, Aᶜ}` of two
-nonempty complementary sets of taxa. -/
-def C35.toBD : Split X ≃ External.BandeltDress1992.Split X where
-  toFun s := ⟨s.val, s.property⟩
-  invFun s := ⟨s.val, s.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- The distance `d_ω` of the paper is that of Bandelt and Dress: a split separates `x` and `y` exactly when its split
-metric `δ_S(x, y)` is `1`. -/
-theorem C35.splitDist_eq (ω : Split X → ℝ) :
-    splitDist ω = External.BandeltDress1992.splitDist (ω ∘ C35.toBD.symm) := by
-  funext x y
-  unfold splitDist External.BandeltDress1992.splitDist External.BandeltDress1992.splitMetric
-  rw [sum_filter]
-  exact Fintype.sum_equiv C35.toBD _ _ fun s => by
-    simp only [Function.comp_apply, Equiv.symm_apply_apply, mul_ite, mul_one, mul_zero]
-    exact if_congr Iff.rfl rfl rfl
-
 /-- **A circular weighted split system of the paper (Definition 12) has a circular support in the sense of Bandelt and
 Dress**: for the circular ordering `x_1, …, x_n`, the polygon with the vertices `x_n, x_1, …, x_{n-1}` in this order
 has the interval `{x_p, …, x_q}`, `q < n`, of Definition 11 as a run of consecutive vertices other than the first. -/
 theorem C35.isCircular_of_isCircularWeighted {ω : Split X → ℝ} (hω : IsCircularWeighted ω) :
-    External.BandeltDress1992.IsCircular {S | (ω ∘ C35.toBD.symm) S ≠ 0} := by
+    External.BandeltDress1992.IsCircular {S | (ω ∘ splitToSource.symm) S ≠ 0} := by
   obtain ⟨σ, hσ⟩ := hω
   set L := List.ofFn σ with hL
   have hLn : L.length = Fintype.card X := List.length_ofFn
   refine ⟨L.rotate (Fintype.card X - 1), List.nodup_rotate.2 (List.nodup_ofFn.2 σ.injective),
     fun x => List.mem_rotate.2 (List.mem_ofFn.2 ⟨σ.symm x, σ.apply_symm_apply x⟩), fun S hS => ?_⟩
-  have hs : C35.toBD.symm S ∈ (splitSupport ω : Set (Split X)) := mem_coe.2 (mem_filter.2 ⟨mem_univ _, hS⟩)
+  have hs : splitToSource.symm S ∈ (splitSupport ω : Set (Split X)) := mem_coe.2 (mem_filter.2 ⟨mem_univ _, hS⟩)
   obtain ⟨p, q, hpq, hq, hpqS⟩ := hσ _ hs
   -- the run `x_p, …, x_q` of the vertices after the first
   set Θ := (L.rotate (Fintype.card X - 1)).tail
@@ -157,12 +139,12 @@ theorem C35.isCircular_of_isCircularWeighted {ω : Split X → ℝ} (hω : IsCir
 and Dress's uniqueness (`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`) on the splits of the paper. -/
 theorem C35.eq_of_splitDist_eq {ω₁ ω₂ : Split X → ℝ} (h₁ : IsWeightedSplitSystem ω₁) (h₂ : IsWeightedSplitSystem ω₂)
     (hc₁ : IsCircularWeighted ω₁) (hc₂ : IsCircularWeighted ω₂) (h : splitDist ω₁ = splitDist ω₂) : ω₁ = ω₂ := by
-  have := External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular (w₁ := ω₁ ∘ C35.toBD.symm)
-    (w₂ := ω₂ ∘ C35.toBD.symm) (fun S => h₁ _) (fun S => h₂ _)
+  have := External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular (w₁ := ω₁ ∘ splitToSource.symm)
+    (w₂ := ω₂ ∘ splitToSource.symm) (fun S => h₁ _) (fun S => h₂ _)
     (C35.isCircular_of_isCircularWeighted hc₁) (C35.isCircular_of_isCircularWeighted hc₂)
-    (by rw [← C35.splitDist_eq, ← C35.splitDist_eq, h])
+    (by rw [← splitDist_comp_splitToSource, ← splitDist_comp_splitToSource]; simpa [Function.comp_def] using h)
   funext s
-  simpa using congrFun this (C35.toBD s)
+  simpa using congrFun this (splitToSource s)
 
 /-- On two taxa there is a single split, `{a}|{b}`: the sides of a split are nonempty and complementary, so each holds
 one taxon. -/

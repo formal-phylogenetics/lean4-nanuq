@@ -12,9 +12,11 @@ and their sum over the grove (Definition 18). `Nanuq/QuartetDistance/Theorem23.l
 Theorem 17.
 
 * `childSides`, `treeQuartetWeight`: the quartet weight function `w_T` of a binary tree, by the blocks at an edge
-  (lines 1017-1031); `treeQuartetWeight_eq_quartetWeight`: it is Rhodes's `External.Rhodes2020.quartetWeight`.
+  (lines 1017-1031), nonnegative (`treeQuartetWeight_nonneg`); `treeQuartetWeight_eq_quartetWeight`: it is Rhodes's
+  `External.Rhodes2020.quartetWeight`.
 * `quartetRho`, `theorem17`: **Theorem 17**, in the paper's terms.
-* `omegaMinus`, `omegaOf`: **Definition 18**, `ω_{N⁻}`, read on `N⁺` and on a semidirected network.
+* `omegaMinus`, `omegaOf`: **Definition 18**, `ω_{N⁻}`, read on `N⁺` and on a semidirected network; it is nonnegative
+  (`omegaMinus_nonneg`).
 * `lemma19`: **Lemma 19**, `d_{ω_{N⁻}} = ∑_{T ∈ 𝒢(N⁻)} d_{w_T}`.
 * `splitDist_treeQuartetWeight_eq_treeMetric`, `quartetWeight_pos` (`cl:wT-tree-metric`): `d_{w_T}` is a tree metric;
   `splitSupport_treeQuartetWeight`: `supp(w_T) = 𝒮(T)`.
@@ -47,6 +49,13 @@ def treeQuartetWeight (T : Finset (Finset X)) (s : Split X) : ℝ :=
   if ∃ A ∈ s.val, A ∈ T then
     ∑ A ∈ s.val, ∑ p ∈ (childSides T A).powersetCard 2, ∏ B ∈ p, (B.card : ℝ)
   else 0
+
+/-- The quartet weights `w_T` are nonnegative: each is a sum of products of sizes of blocks, or `0`. -/
+theorem treeQuartetWeight_nonneg (T : Finset (Finset X)) (s : Split X) : 0 ≤ treeQuartetWeight T s := by
+  unfold treeQuartetWeight
+  split_ifs
+  · exact sum_nonneg fun _ _ => sum_nonneg fun _ _ => prod_nonneg fun _ _ => Nat.cast_nonneg _
+  · exact le_rfl
 
 /-! ### Blocks and pairs at a side -/
 
@@ -263,6 +272,10 @@ variable [Fintype V] [Fintype E]
 `ω_{N⁻}(s) = ∑_{T ∈ 𝒢(N⁻)} w_T(s)`" (lines 1054-1060). -/
 def omegaMinus (N : RootedNetwork V E X) (s : Split X) : ℝ :=
   ∑ T ∈ grove N, treeQuartetWeight T s
+
+/-- `ω_{N⁻}` is nonnegative, a sum of quartet weights. -/
+theorem omegaMinus_nonneg (N : RootedNetwork V E X) (s : Split X) : 0 ≤ omegaMinus N s :=
+  sum_nonneg fun T _ => treeQuartetWeight_nonneg T s
 
 /-- `ω` of Definition 18 for a semidirected network, on the grove of Definition 13 as printed. -/
 def omegaOf {W F : Type*} (S : SemidirectedNetwork W F X) (s : Split X) : ℝ :=

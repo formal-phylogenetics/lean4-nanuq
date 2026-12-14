@@ -74,11 +74,6 @@ private theorem side_spec {s : Split X} {A : Finset X} (hA : A ∈ s.val) :
   · rw [mem_singleton.1 h, compl_compl]
     exact ⟨hBc, hB, pair_comm _ _⟩
 
-/-- The complement of a side of a split is a side of it. -/
-private theorem compl_mem_of_mem {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
-  rw [(side_spec hA).2.2]
-  exact mem_insert_of_mem (mem_singleton_self _)
-
 /-- A split is compatible with itself. -/
 private theorem compatible_self (s : Split X) : s.Compatible s := by
   obtain ⟨A, -, -, hs⟩ := s.property
@@ -556,9 +551,9 @@ theorem mem_compatibleSplits_of_isBridge (h : IsOuterLabelledPlanarSplitsGraph S
   obtain ⟨B, hB, hsepB⟩ := separates_of h.splitNetwork ht
   -- the four classes of taxa cut by `s = σ(uv)` and `t`
   obtain ⟨x₁, hx₁⟩ := inter_nonempty_of_not_compatible hst hA hB
-  obtain ⟨x₂, hx₂⟩ := inter_nonempty_of_not_compatible hst hA (compl_mem_of_mem hB)
-  obtain ⟨x₃, hx₃⟩ := inter_nonempty_of_not_compatible hst (compl_mem_of_mem hA) hB
-  obtain ⟨x₄, hx₄⟩ := inter_nonempty_of_not_compatible hst (compl_mem_of_mem hA) (compl_mem_of_mem hB)
+  obtain ⟨x₂, hx₂⟩ := inter_nonempty_of_not_compatible hst hA (Split.compl_mem hB)
+  obtain ⟨x₃, hx₃⟩ := inter_nonempty_of_not_compatible hst (Split.compl_mem hA) hB
+  obtain ⟨x₄, hx₄⟩ := inter_nonempty_of_not_compatible hst (Split.compl_mem hA) (Split.compl_mem hB)
   simp only [mem_inter, mem_compl] at hx₁ hx₂ hx₃ hx₄
   set Hs := G.deleteEdges {f | σ f = σ s(u, v)}
   set Ht := G.deleteEdges {f | σ f = t}
@@ -654,9 +649,9 @@ theorem isFourCycle_of_incompatible {s s' : Split X} (h : IsOuterLabelledPlanarS
       tauto
   -- the four classes of taxa cut by `s` and `s'`
   obtain ⟨x₁, hx₁⟩ := inter_nonempty_of_not_compatible hss hA hB
-  obtain ⟨x₂, hx₂⟩ := inter_nonempty_of_not_compatible hss (compl_mem_of_mem hA) hB
-  obtain ⟨x₃, hx₃⟩ := inter_nonempty_of_not_compatible hss (compl_mem_of_mem hA) (compl_mem_of_mem hB)
-  obtain ⟨x₄, hx₄⟩ := inter_nonempty_of_not_compatible hss hA (compl_mem_of_mem hB)
+  obtain ⟨x₂, hx₂⟩ := inter_nonempty_of_not_compatible hss (Split.compl_mem hA) hB
+  obtain ⟨x₃, hx₃⟩ := inter_nonempty_of_not_compatible hss (Split.compl_mem hA) (Split.compl_mem hB)
+  obtain ⟨x₄, hx₄⟩ := inter_nonempty_of_not_compatible hss hA (Split.compl_mem hB)
   simp only [mem_inter, mem_compl] at hx₁ hx₂ hx₃ hx₄
   obtain ⟨hW, c, hcyc, hlen, hedges, hcolc⟩ := fourCycle_of_sides α β hαk hβk hone heq hadj
     ((hα x₁).2 hx₁.1) ((hβ x₁).2 hx₁.2) (fun h' => hx₂.1 ((hα x₂).1 h')) ((hβ x₂).2 hx₂.2)
@@ -732,7 +727,7 @@ private theorem isCircularOrdering_trivial (σ₀ : Fin (Fintype.card X) ≃ X) 
         have := (σ₀.symm y).isLt
         omega
     rw [this]
-    exact compl_mem_of_mem hA
+    exact Split.compl_mem hA
 
 /-- The splits of `S`, read as those of Huson, Rupp and Scornavacca, are those that the output of the Circular
 Network Algorithm represents when `S` holds the trivial splits. -/

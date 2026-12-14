@@ -140,11 +140,6 @@ theorem nontrivial_of_isMinusCycle : Nontrivial X := by
   exact ⟨x, y, hxy⟩
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- The order of the attachments, read on `Nanuq.GS.CycleOrder`. -/
-theorem cycleOrder_toGS (hO : CycleOrder N h m b P t) : GS.CycleOrder N h m b P t :=
-  ⟨hO.base, hO.walk, hO.cover, hO.arc_last, hO.arc_mem, hO.ne_of_mem, hO.eq_of_mem, hO.inj, hO.attach⟩
-
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 include hO in
 /-- The attachments are vertices of the cycle. -/
 theorem blob_b (i : Fin m) : N.graph.blobSetoid h (b i) := by
@@ -231,7 +226,7 @@ theorem mem_iff_of_joins {f : E} (hf : f ∈ N.graph.blobArcs h) {a c : V} (hj :
 omit [DecidableEq X] in
 include hN hBin hLevel hC hm h4 hO in
 /-- **Consecutive attachments are adjacent in `N_c^u`**: by an arc of the cycle, or through its top, a vertex of degree
-two of `N_c⁻` (`Nanuq.GS.CycleOrder.segment`). -/
+two of `N_c⁻` (`Nanuq.CycleOrder.segment`). -/
 theorem adj_succ (i : Fin m) {u w : CV N} (hu : u.1.1 = Quot.mk _ (b i)) (hw : w.1.1 = Quot.mk _ (b (i + 1))) :
     (CG N).Adj u w := by
   have hne : u ≠ w := fun he =>
@@ -239,7 +234,7 @@ theorem adj_succ (i : Fin m) {u w : CV N} (hu : u.1.1 = Quot.mk _ (b i)) (hw : w
   show (suppressDegreeTwo (tildeGraph N univ)).Adj u w
   rw [suppressDegreeTwo, SimpleGraph.fromRel_adj]
   refine ⟨hne, Or.inl ?_⟩
-  rcases (cycleOrder_toGS hO).segment hN hBin hLevel hC.1 i with ⟨-, hj⟩ | ⟨g, z, hP, hjg, hjt⟩
+  rcases hO.segment hN hBin hLevel hC.1 i with ⟨-, hj⟩ | ⟨g, z, hP, hjg, hjt⟩
   · exact ⟨u.1, .refl, adjOn_of_joins hC hm h4 (hO.arc_last i) hj hu hw⟩
   · have hg : g ∈ N.graph.blobArcs h := hO.arc_mem i g (by rw [hP]; simp)
     have hzP : z ∈ (P i).map Prod.snd := by rw [hP]; simp
@@ -249,7 +244,7 @@ theorem adj_succ (i : Fin m) {u w : CV N} (hu : u.1.1 = Quot.mk _ (b i)) (hw : w
       rw [LO.nodeDegree_toV hzk (LO.not_isSmall_of_big (three_lt_cycleSize hm h4) hzb)]
       by_contra hne2
       obtain ⟨x, -, hx⟩ := (keptDegree_ne_two_iff hN hBin hLevel hC hzb).1 hne2
-      exact (cycleOrder_toGS hO).not_isAttachment_of_mem hzP ⟨x, hx⟩
+      exact hO.not_isAttachment_of_mem hzP ⟨x, hx⟩
     exact ⟨toV hzk, .single ⟨adjOn_of_joins hC hm h4 hg hjg hu rfl, hz2⟩,
       adjOn_of_joins hC hm h4 (hO.arc_last i) hjt rfl hw⟩
 
@@ -280,7 +275,7 @@ theorem chainAdj_succ (i : Fin m) {u w : CV N} (hu : u.1.1 = Quot.mk _ (b i))
     rw [← he] at hb
     exact hf.1 ((LO.isBridge_tilde_iff hN hBin hLevel hX _).1 hb)
   apply htS
-  rcases (cycleOrder_toGS hO).segment hN hBin hLevel hC.1 i with ⟨-, hj⟩ | ⟨g, z, hP, hjg, hjt⟩
+  rcases hO.segment hN hBin hLevel hC.1 i with ⟨-, hj⟩ | ⟨g, z, hP, hjg, hjt⟩
   · exact (mem_iff_of_joins hC hm h4 (hO.arc_last i) hj (hnc _ (hO.arc_last i)) hu hw).2 hend
   · have hg : g ∈ N.graph.blobArcs h := hO.arc_mem i g (by rw [hP]; simp)
     have hzk := isKept_of_blob hN hBin hLevel hC (GS.sameBlob_of_joins hg hjg).2

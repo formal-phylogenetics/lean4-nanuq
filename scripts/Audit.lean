@@ -239,6 +239,7 @@ import all Nanuq.SplitSystems.GroveStructure
 import all Nanuq.SplitSystems.GroveStructure.Clusters
 import all Nanuq.SplitSystems.GroveStructure.Order
 import all Nanuq.SplitSystems.GroveStructure.Splits
+import all Nanuq.SplitSystems.SourceSplits
 import all Nanuq.SplitSystems.Splits
 import all Phylogenetics.Coalescent.Absorption
 import all Phylogenetics.Coalescent.BinaryForest

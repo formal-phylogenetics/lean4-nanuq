@@ -3,6 +3,7 @@ module
 public import Nanuq.Algorithm.Theorem36
 public import Nanuq.QuartetDistance.Corollary24
 public import Nanuq.External.BryantMoultonSpillner2007.Consistency
+public import Nanuq.SplitSystems.SourceSplits
 
 /-!
 # Step 4 of NANUQ: Neighbor-Net on the quartet distance
@@ -21,8 +22,9 @@ is enough to show that the `α_m` can be chosen so that with probability approac
 the NANUQ algorithm exactly agrees with the theoretical quartet distance", lines 1967-1970); these are the steps it
 leaves out for Step 4.
 
-* `splitToSource`, `splitDist_comp_splitToSource`, `isCircularWeighted_comp_splitToSource_iff`: the splits, distances
-  and circular weighted split systems of the paper (Definitions 11, 12) are those of the sources.
+* `isCircularWeighted_comp_splitToSource_iff`: the circular weighted split systems of the paper (Definitions 11, 12)
+  are those of the sources, its splits and distances being theirs (`splitToSource`, `splitDist_comp_splitToSource`,
+  `Nanuq/SplitSystems/SourceSplits.lean`).
 * `step4`: **Step 4**, the weighted split systems that Neighbor-Net can return on a distance, for the reduction
   coefficients and the least squares weights of the method.
 * `step4_networkDistance`, `step4_output`: on the theoretical distance, Step 4 returns `2^{-k} ω_{N⁻}`, and only it:
@@ -43,34 +45,6 @@ namespace Nanuq
 variable {V E X : Type*} [Fintype V] [Fintype E] [Fintype X] [DecidableEq X]
 
 /-! ### The paper's splits are those of the sources -/
-
-/-- The splits of the paper, `Split`, are those of Bandelt, Dress 1992 and Bryant, Moulton, Spillner 2007: the same
-unordered pairs `{A, Aᶜ}` of nonempty complementary sets. -/
-def splitToSource : Split X ≃ External.BandeltDress1992.Split X where
-  toFun s := ⟨s.val, s.property⟩
-  invFun s := ⟨s.val, s.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- The distance `d_ω` of the paper is that of the sources: a split separates `x` and `y` exactly when its split metric
-`δ_S(x, y)` is `1`. -/
-theorem splitDist_comp_splitToSource (ω : External.BandeltDress1992.Split X → ℝ) :
-    splitDist (ω ∘ splitToSource) = External.BandeltDress1992.splitDist ω := by
-  funext x y
-  unfold splitDist External.BandeltDress1992.splitDist External.BandeltDress1992.splitMetric
-  rw [sum_filter]
-  exact Fintype.sum_equiv splitToSource _ _ fun s => by
-    simp only [Function.comp_apply, mul_ite, mul_one, mul_zero]
-    exact if_congr Iff.rfl rfl rfl
-
-/-- The complement of a side of a split is a side of it. -/
-private theorem S4.compl_mem_val {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
-  obtain ⟨B, -, -, hs⟩ := s.property
-  rw [hs] at hA ⊢
-  rcases mem_insert.1 hA with rfl | h
-  · simp
-  · rw [mem_singleton.1 h, compl_compl]
-    simp
 
 /-- No side of a split is the whole set of taxa. -/
 private theorem S4.univ_not_mem_val (s : Split X) : (univ : Finset X) ∉ s.val := by
@@ -184,7 +158,7 @@ theorem isCircularWeighted_comp_splitToSource_iff {ω : External.BandeltDress199
         simp only [List.mem_toFinset, hblock x, mem_univ, true_iff]
         omega
       refine ⟨0, a.length - 1, by omega, by omega, ?_⟩
-      convert S4.compl_mem_val hls' using 1
+      convert Split.compl_mem hls' using 1
       ext x
       have := (σ.symm x).isLt
       simp only [List.mem_toFinset, hblock x, orderInterval, mem_filter, mem_univ, true_and, mem_compl]
@@ -228,14 +202,6 @@ private theorem S4.step4_eq_singleton (c : ReductionCoeffs) {W : (X → X → �
   · rintro rfl
     rfl
 
-/-- `ω_{N⁻}` is nonnegative: each quartet weight `w_T` is a sum of products of sizes of blocks, or `0`. -/
-private theorem S4.omegaMinus_nonneg (N : RootedNetwork V E X) (s : Split X) : 0 ≤ omegaMinus N s :=
-  sum_nonneg fun T _ => by
-    unfold treeQuartetWeight
-    split_ifs
-    · exact sum_nonneg fun _ _ => sum_nonneg fun _ _ => prod_nonneg fun _ _ => Nat.cast_nonneg _
-    · exact le_rfl
-
 /-- **Step 4 on the theoretical distance**: Neighbor-Net on `d_{Q,N⁻}` (`networkDistance N`, which is
 `Quartet.sourceDistance` by `Quartet.networkDistance_eq_sourceDistance`) returns `2^{-k} ω_{N⁻}`, and only it, for
 least squares weights positive at that distance. By Theorem 23, `d_{Q,N⁻}` is the distance of `2^{-k} ω_{N⁻}`, which is
@@ -258,7 +224,7 @@ theorem step4_networkDistance {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) 
     ext s
     simp only [splitSupport, mem_filter, mem_univ, true_and, ne_eq, div_eq_zero_iff, hk, or_false]
   refine S4.step4_eq_singleton c hW (fun s => div_nonneg ?_ (by positivity)) ?_ ?_
-  · exact S4.omegaMinus_nonneg N s
+  · exact omegaMinus_nonneg N s
   · unfold IsCircularWeighted
     rw [hsupp]
     exact isCircularWeighted_omegaMinus hN hBin hLevel

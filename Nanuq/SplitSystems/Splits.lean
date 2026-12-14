@@ -102,7 +102,7 @@ def IsCircularDistance (d : X → X → ℝ) : Prop :=
 /-! ### Sides of splits and intervals -/
 
 /-- The complement of a side of a split is a side of it. -/
-private theorem compl_mem_val {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
+theorem Split.compl_mem {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
   obtain ⟨B, -, -, hs⟩ := s.property
   rw [hs] at hA ⊢
   rcases mem_insert.1 hA with rfl | h
@@ -113,7 +113,7 @@ private theorem compl_mem_val {s : Split X} {A : Finset X} (hA : A ∈ s.val) : 
 /-- A split separating `x` from `y` separates `y` from `x`, by the other side. -/
 private theorem Split.Separates.symm {s : Split X} {x y : X} (h : s.Separates x y) : s.Separates y x := by
   obtain ⟨A, hA, hx, hy⟩ := h
-  exact ⟨Aᶜ, compl_mem_val hA, mem_compl.2 hy, fun h => mem_compl.1 h hx⟩
+  exact ⟨Aᶜ, Split.compl_mem hA, mem_compl.2 hy, fun h => mem_compl.1 h hx⟩
 
 /-- An interval avoiding the last position that is a side of `s`, or the complement of one, gives the condition of
 Definition 11 for `s`. -/
@@ -124,7 +124,7 @@ private theorem exists_interval_mem {σ : Fin (Fintype.card X) ≃ X} {s : Split
   refine ⟨p, q, hpq, hq, ?_⟩
   rcases h with h | h <;> rw [h]
   · exact hA
-  · exact compl_mem_val hA
+  · exact Split.compl_mem hA
 
 /-- The cyclic shift `finRotate` sends a position `j` to `j + 1`, and the last position to `0`. -/
 private theorem val_finRotate {n : ℕ} (j : Fin n) :
@@ -299,7 +299,7 @@ theorem isCircular_splitsOf {T : Finset (Finset X)} (hT : Phylogenetics.IsUnroot
   obtain ⟨C, hCH, hCu, hCs⟩ : ∃ C ∈ H, C ≠ univ ∧ C ∈ s.val := by
     rcases Phylogenetics.mem_unroot.1 hAT with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
     · exact ⟨A, h₁, h₂, hAs⟩
-    · exact ⟨Aᶜ, h₁, h₂, compl_mem_val hAs⟩
+    · exact ⟨Aᶜ, h₁, h₂, Split.compl_mem hAs⟩
   obtain ⟨p, m, hm, hpm, hC⟩ := hblock C hCH
   by_cases hlast : p + m < Fintype.card X
   · refine exists_interval_mem (p := p) (q := p + m - 1) (by omega) (by omega) hCs (Or.inl ?_)

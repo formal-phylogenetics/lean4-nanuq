@@ -10,9 +10,9 @@ public import Nanuq.SplitSystems.Circular.Contracted
 
 `N_c⁻` (`Nanuq.Quartet.tildeGraph` at the set of all taxa) contracts the 2- and 3-cycles of `N⁻`. Its arcs that are
 not bridges are those of the cycles of `N⁻` with at least four vertices of degree three (`isBridge_tilde_iff`,
-`exists_isQuartetCycle`), whose vertices are alone in their classes (`eq_of_toV_eq`). So a vertex of `N_c⁻` has two
-arcs off bridges, those of its cycle, or none (`nbAt_tilde`), and the vertices of degree three of its blob are those of
-the cycle (`four_le_ncard_blob_tilde`).
+`Nanuq.CC.exists_isQuartetCycle`), whose vertices are alone in their classes (`eq_of_toV_eq`). So a vertex of `N_c⁻` has
+two arcs off bridges, those of its cycle, or none (`nbAt_tilde`), and the vertices of degree three of its blob are those
+of the cycle (`four_le_ncard_blob_tilde`).
 
 Helper declarations of `Nanuq/SplitSystems/Circular/LevelOne.lean`, in the namespace `Nanuq.LO`.
 -/
@@ -195,38 +195,6 @@ theorem isBridge_tilde_iff (e : TildeE N univ) :
     exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
 
 include hLevel in
-/-- **An arc below `LSA(X)` that is not a bridge is on a cycle of `N⁻`**: a taxon is below the hybrid node and one is
-not, since otherwise the arc below the hybrid node would make a stable ancestor of the taxa below `LSA(X)`. -/
-theorem exists_isQuartetCycle {e : E} (hb : ¬ N.graph.underlying.IsBridge e)
-    (he : N.graph.Reaches (lsa hN Set.univ Set.univ_nonempty) (N.graph.source e)) :
-    ∃ h, IsQuartetCycle N univ h ∧ e ∈ N.graph.blobArcs h := by
-  set l := lsa hN Set.univ Set.univ_nonempty
-  obtain ⟨hst, hleast⟩ := lsa_spec hN Set.univ Set.univ_nonempty
-  obtain ⟨h, hh₂, heh⟩ := exists_reticulation_of_not_isBridge hN hb
-  obtain ⟨a, ha⟩ := exists_reaches_leaf hN h
-  obtain ⟨c, hc⟩ : ∃ c, ¬ N.graph.Reaches h (N.leaf c) := by
-    by_contra hall
-    push Not at hall
-    obtain ⟨g, hgs, hgu, hgb⟩ := exists_child_arc hN hBin hLevel (v := h) .refl hh₂
-    have hleaf : ∀ x, N.leaf x ≠ h := by
-      intro x hx
-      have := hN.leaf_indegree x
-      rw [hx] at this
-      omega
-    have hst' := CC.isStableAncestor_of_isBridge hN hgb fun x =>
-      reaches_target_of_unique_out hgu (hall x) (hleaf x)
-    have h₁ : N.graph.Reaches (N.graph.target g) l := hleast _ hst'
-    obtain ⟨S, hS, ht, hs⟩ := DirectedMultigraph.exists_oriented_cut hgb
-    have hsrc : N.graph.source e ∈ S := DirectedMultigraph.mem_of_reaches_of_cut hS hs (h₁.trans he) ht
-    have hhS : h ∉ S := hgs ▸ hs
-    exact hhS ((DirectedMultigraph.mem_iff_of_blobSetoid N.graph hS
-      (Quotient.sound (sameBlob_symm (mem_blobArcs_iff.1 heh).1))).1 hsrc)
-  refine ⟨h, ⟨hh₂, fun f hf => ?_⟩, heh⟩
-  rw [trekArcs_eq_wedgeArcs hN]
-  exact blobArcs_subset_wedgeArcs hN hBin hLevel hh₂ (Finset.mem_coe.2 (mem_univ a))
-    (Finset.mem_coe.2 (mem_univ c)) ha hc f hf
-
-include hLevel in
 /-- **A vertex of `N_c⁻` with an arc off bridges is a vertex of a cycle of `N⁻` with at least four vertices of degree
 three**, and its arcs off bridges are the arcs of the cycle there. -/
 theorem exists_big_of_mem_nbAt {w : TildeV N univ} {g₀ : TildeE N univ} (hg₀ : g₀ ∈ nbAt (tildeGraph N univ) w) :
@@ -237,7 +205,7 @@ theorem exists_big_of_mem_nbAt {w : TildeV N univ} {g₀ : TildeE N univ} (hg₀
   obtain ⟨hnb₀, hat₀⟩ := hg₀
   have hnbN : ¬ N.graph.underlying.IsBridge g₀.1 := fun h =>
     hnb₀ ((isBridge_tilde_iff hN hBin hLevel hX g₀).2 h)
-  obtain ⟨h, hQ, hg₀h⟩ := exists_isQuartetCycle hN hBin hLevel hX hnbN (mem_belowArcs_of_mem_trekArcs hNB hX g₀.2.1).1
+  obtain ⟨h, hQ, hg₀h⟩ := CC.exists_isQuartetCycle hN hBin hLevel hnbN (mem_belowArcs_of_mem_trekArcs hNB hX g₀.2.1).1
   have h4 : 3 < cycleSize N univ h := by
     by_contra h3
     exact g₀.2.2 ⟨h, hQ, by omega, hg₀h⟩

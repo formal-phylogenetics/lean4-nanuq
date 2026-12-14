@@ -308,7 +308,7 @@ theorem exists_reachable_of_isCycleSplitAt {u v : W} (huv : G.Adj u v) (hs : IsC
   have hne : σ s(u, v) ≠ σ eb := fun he =>
     (mem_and_not_isCutSplit hN hBin hLevel hs).2 (he ▸ hebσ ▸ hsc)
   obtain ⟨a, ha, hra⟩ := exists_reachable_of_subset hnet hebG hbS' (color_mem hnet (G.mem_edgeSet.2 huv)) hne
-    (by rw [hebσ]; exact compl_mem_val hkc) hA hAk huv rfl
+    (by rw [hebσ]; exact Split.compl_mem hkc) hA hAk huv rfl
   refine ⟨a, mem_compl.1 ha, ?_⟩
   rw [← hebσ, deleteEdges_eq_of_unique hbS']
   exact hra.symm
@@ -340,7 +340,7 @@ theorem reachable_deleteEdges_of_block (k : Fin m) {sc : Split X} (hkc : cycleBl
   | _ u v =>
     have hu : u ∈ w.support := w.fst_mem_support_of_mem_edges he
     obtain ⟨a, ha, hra⟩ := exists_reachable_of_subset hnet hebG hbS' hr (hebσ ▸ hrsc)
-      (by rw [hebσ]; exact compl_mem_val hkc) hB hBk he'.1 hσr
+      (by rw [hebσ]; exact Split.compl_mem hkc) hB hBk he'.1 hσr
     have := (sep a x).1 (hra.trans ⟨w.dropUntil u hu⟩)
     exact mem_compl.1 ha (this.2 hx)
 

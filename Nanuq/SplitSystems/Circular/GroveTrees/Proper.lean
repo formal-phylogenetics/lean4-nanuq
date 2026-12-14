@@ -13,8 +13,8 @@ into its reticulation `h` and deleting an edge `g` between `X_2` and `X_3` leave
 
 Its kept edges are those of a parent choice `c` that deletes the hybrid edge `t` into `h`, with `t` kept and `g`
 deleted (`GT.exchange`). A second parent choice `c'` deletes the other hybrid edge `k` into `h` in place of `t`. The
-cluster of `g` is `X_0 ∪ X_1 ∪ X_2` or its complement under `c` (`GS.CycleOrder.displayedCluster_eq_lower`), and
-`X_0 ∪ X_3 ∪ ⋯ ∪ X_{m-1}` or its complement under `c'` (`GS.CycleOrder.displayedCluster_eq_upper`). These differ, so
+cluster of `g` is `X_0 ∪ X_1 ∪ X_2` or its complement under `c` (`CycleOrder.displayedCluster_eq_lower`), and
+`X_0 ∪ X_3 ∪ ⋯ ∪ X_{m-1}` or its complement under `c'` (`CycleOrder.displayedCluster_eq_upper`). These differ, so
 `g` separates the ends of `t` in the tree of `c` and those of `k` in the tree of `c'` (`GT.not_walks_of_exchange`),
 and the clusters of `g` are sides of `t` and of `k` in the tree read after the exchange (`GT.exchange_sides`).
 
@@ -148,7 +148,7 @@ these differ at a taxon of `X_0` or `X_1`, so the exchange keeps the conditions 
 both clusters are sides of the tree it leaves (`exchange_sides`). -/
 theorem exists_deletion (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) (hX : Nontrivial X)
     {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] (h5 : 5 ≤ m) {b : Fin m → V}
-    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : GS.CycleOrder N h m b P t) :
+    {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) :
     ∃ D, CC.Good (N.semidirected hN hBin hX).graph (N.semidirected hN hBin hX).leaf D ∧
       (GS.lowerSide N h b 2 ∈ minusTreeSides (N.semidirected hN hBin hX) D ∨
         (GS.lowerSide N h b 2)ᶜ ∈ minusTreeSides (N.semidirected hN hBin hX) D) ∧

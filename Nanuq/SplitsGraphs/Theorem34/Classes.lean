@@ -39,14 +39,6 @@ theorem mem_mkSplit {A : Finset X} (h₁ : A.Nonempty) (h₂ : Aᶜ.Nonempty) : 
 theorem compl_mem_mkSplit {A : Finset X} (h₁ : A.Nonempty) (h₂ : Aᶜ.Nonempty) : Aᶜ ∈ (mkSplit A h₁ h₂).val :=
   mem_insert_of_mem (mem_singleton_self _)
 
-/-- The complement of a side is a side. -/
-theorem compl_mem_val {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
-  obtain ⟨C, -, -, hC⟩ := s.2
-  rw [hC, mem_insert, mem_singleton] at hA ⊢
-  rcases hA with rfl | rfl
-  · exact Or.inr rfl
-  · exact Or.inl (compl_compl _)
-
 /-- A side is one of two sets. -/
 theorem mem_val_iff {s : Split X} {A D : Finset X} (hA : A ∈ s.val) : D ∈ s.val ↔ D = A ∨ D = Aᶜ := by
   obtain ⟨C, -, -, hC⟩ := s.2
@@ -197,7 +189,7 @@ theorem exists_subset_block {s' : Split X} (hcomp : ∀ s, IsCycleSplitAt N h s 
   have hsplits := lemma32_splits hN hBin hLevel hC h4 hO
   obtain ⟨C, hCne, hCcne, hC'⟩ := s'.2
   have hCm : C ∈ s'.val := by rw [hC']; exact mem_insert_self _ _
-  have hCcm : Cᶜ ∈ s'.val := compl_mem_val hCm
+  have hCcm : Cᶜ ∈ s'.val := Split.compl_mem hCm
   -- the four disjunctions for a split of the cycle with side `⋃_{K l} X_l`
   have four : ∀ (K : Fin m → Prop) (s : Split X) (Y : Finset X), (∀ x, x ∈ Y ↔ ∃ l, K l ∧ x ∈ B l) →
       IsCycleSplitAt N h s → Y ∈ s.val →
@@ -300,23 +292,21 @@ theorem exists_isCutSplit_block (k : Fin m) :
     exact ⟨x, mem_compl.2 fun hx' => disjoint_left.1 (hdisj _ _ hl) hx hx'⟩
   refine ⟨mkSplit (B k) h₁ h₂, mem_mkSplit _ _, ?_, fun s hs => ?_⟩
   · rw [isCutSplit_iff hN hBin hLevel]
-    have hO' : GS.CycleOrder N h m b P t :=
-      ⟨hO.base, hO.walk, hO.cover, hO.arc_last, hO.arc_mem, hO.ne_of_mem, hO.eq_of_mem, hO.inj, hO.attach⟩
-    refine hO'.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hC.1 (fun l => l = k) (A := B k) (fun x => ?_)
+    refine hO.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hC.1 (fun l => l = k) (A := B k) (fun x => ?_)
       (mem_mkSplit _ _) (Or.inl fun l l' hl hl' => hl.trans hl'.symm)
     simp [B, cycleBlock]
   · rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hs with ⟨i, -, -, hsi⟩ | ⟨j, -, -, hsj⟩
     · have hd := disjoint_block hdisj (fun l => l.val ≤ i) (Y := lowerUnion B i) (fun x => by simp [lowerUnion, B])
         (D := lowerUnion B i)
       by_cases hk : k.val ≤ i
-      · refine ⟨_, compl_mem_val hsi, fun x hx => mem_compl.2 fun hxk => mem_compl.1 hx ?_⟩
+      · refine ⟨_, Split.compl_mem hsi, fun x hx => mem_compl.2 fun hxk => mem_compl.1 hx ?_⟩
         exact mem_filter.2 ⟨mem_univ _, k, hk, hxk⟩
       · refine ⟨_, hsi, fun x hx => mem_compl.2 fun hxk => ?_⟩
         exact disjoint_left.1 (hd.2 disjoint_compl_right k hk) hx hxk
     · have hd := disjoint_block hdisj (fun l => l.val = 0 ∨ j < l.val) (Y := upperUnion B j)
         (fun x => by simp [upperUnion, B]) (D := upperUnion B j)
       by_cases hk : k.val = 0 ∨ j < k.val
-      · refine ⟨_, compl_mem_val hsj, fun x hx => mem_compl.2 fun hxk => mem_compl.1 hx ?_⟩
+      · refine ⟨_, Split.compl_mem hsj, fun x hx => mem_compl.2 fun hxk => mem_compl.1 hx ?_⟩
         exact mem_filter.2 ⟨mem_univ _, k, hk, hxk⟩
       · refine ⟨_, hsj, fun x hx => mem_compl.2 fun hxk => ?_⟩
         exact disjoint_left.1 (hd.2 disjoint_compl_right k hk) hx hxk

@@ -55,10 +55,6 @@ private theorem mem_val_iff {s : Split X} {A B : Finset X} (hA : A ∈ s.val) : 
   · rw [compl_compl]
     exact or_comm
 
-/-- The complement of a side is a side. -/
-private theorem compl_mem_val {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val :=
-  (mem_val_iff hA).2 (Or.inr rfl)
-
 /-- Two splits with a common side are equal. -/
 private theorem eq_of_mem_val {s t : Split X} {A : Finset X} (hs : A ∈ s.val) (ht : A ∈ t.val) : s = t :=
   Subtype.ext (Finset.ext fun B => by rw [mem_val_iff hs, mem_val_iff ht])
@@ -82,10 +78,10 @@ private theorem compatible_of_isUnrootedTree {T : Finset (Finset X)} (hT : IsUnr
   obtain ⟨A, hA, hAT⟩ := (mem_filter.1 hs).2
   obtain ⟨B, hB, hBT⟩ := (mem_filter.1 ht).2
   rcases hT.compatible hAT hBT with h | h | h | h
-  · exact ⟨A, hA, Bᶜ, compl_mem_val hB, h.disjoint_compl_right⟩
-  · exact ⟨Aᶜ, compl_mem_val hA, B, hB, h.disjoint_compl_right.symm⟩
+  · exact ⟨A, hA, Bᶜ, Split.compl_mem hB, h.disjoint_compl_right⟩
+  · exact ⟨Aᶜ, Split.compl_mem hA, B, hB, h.disjoint_compl_right.symm⟩
   · exact ⟨A, hA, B, hB, h⟩
-  · refine ⟨Aᶜ, compl_mem_val hA, Bᶜ, compl_mem_val hB, disjoint_left.2 fun x hx hx' => ?_⟩
+  · refine ⟨Aᶜ, Split.compl_mem hA, Bᶜ, Split.compl_mem hB, disjoint_left.2 fun x hx hx' => ?_⟩
     have : x ∈ A ∪ B := h ▸ mem_univ x
     rcases mem_union.1 this with h' | h'
     · exact mem_compl.1 hx h'
@@ -320,7 +316,7 @@ private theorem isCutEdgeOf_of_mem_treeOfBlobs (hN : N.IsPhylogenetic) (c : N.Pa
     · have : N.displayedCluster c (N.graph.target e) = Aᶜ :=
         Finset.ext fun y => (hcl y).trans ((h y).trans mem_compl.symm)
       rw [this]
-      exact compl_mem_val hA
+      exact Split.compl_mem hA
   obtain ⟨y, hy⟩ : ∃ y, N.leaf y ∉ T := by
     rcases hTA with h | h
     · obtain ⟨y, hy⟩ := (side_nonempty hA).2
@@ -575,8 +571,8 @@ private theorem compatible_lower_lower {s s' : Split X} {i i' : ℕ} (hs : lower
     obtain ⟨l, hl, hx⟩ := hx
     exact ⟨l, hl.trans h, hx⟩
   rcases le_total i i' with h | h
-  · exact ⟨_, hs, _, compl_mem_val hs', (hmono h).disjoint_compl_right⟩
-  · exact ⟨_, compl_mem_val hs, _, hs', (hmono h).disjoint_compl_right.symm⟩
+  · exact ⟨_, hs, _, Split.compl_mem hs', (hmono h).disjoint_compl_right⟩
+  · exact ⟨_, Split.compl_mem hs, _, hs', (hmono h).disjoint_compl_right.symm⟩
 
 /-- The splits (eq:s2) are nested, so compatible. -/
 private theorem compatible_upper_upper {s s' : Split X} {j j' : ℕ} (hs : upperUnion B j ∈ s.val)
@@ -587,14 +583,14 @@ private theorem compatible_upper_upper {s s' : Split X} {j j' : ℕ} (hs : upper
     obtain ⟨l, hl, hx⟩ := hx
     exact ⟨l, hl.imp_right (lt_of_le_of_lt h), hx⟩
   rcases le_total j j' with h | h
-  · exact ⟨_, compl_mem_val hs, _, hs', (hmono h).disjoint_compl_right.symm⟩
-  · exact ⟨_, hs, _, compl_mem_val hs', (hmono h).disjoint_compl_right⟩
+  · exact ⟨_, Split.compl_mem hs, _, hs', (hmono h).disjoint_compl_right.symm⟩
+  · exact ⟨_, hs, _, Split.compl_mem hs', (hmono h).disjoint_compl_right⟩
 
 /-- A split (eq:s1) and a split (eq:s2) with `j ≤ i` are compatible: `X_{i+1} ∪ ⋯ ∪ X_{m-1}` and `X_1 ∪ ⋯ ∪ X_j` are
 disjoint. -/
 private theorem compatible_lower_upper (hB : ∀ x l, x ∈ B l ↔ blk x = l) {s s' : Split X} {i j : ℕ} (hji : j ≤ i)
     (hs : lowerUnion B i ∈ s.val) (hs' : upperUnion B j ∈ s'.val) : s.Compatible s' := by
-  refine ⟨_, compl_mem_val hs, _, compl_mem_val hs', disjoint_left.2 fun x hx hx' => ?_⟩
+  refine ⟨_, Split.compl_mem hs, _, Split.compl_mem hs', disjoint_left.2 fun x hx hx' => ?_⟩
   rw [mem_compl, mem_lowerUnion_iff hB] at hx
   rw [mem_compl, mem_upperUnion_iff hB] at hx'
   omega
@@ -1135,7 +1131,7 @@ theorem not_lemma27_converse (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
           · rw [hoff x hx, h', hU, mem_compl, hL]
             omega
         rw [hcl]
-        exact compl_mem_val (mem_mkSplit _ _)
+        exact Split.compl_mem (mem_mkSplit _ _)
     · by_cases hZ : ∃ x ∈ N.displayedCluster (setChoice c₀ a) (N.graph.target e), (blk x).val = 0
       · have hcl : N.displayedCluster (setChoice c₀ a) (N.graph.target e) =
             lowerUnion (fun l => cycleBlock N h (b l)) 2 := by
@@ -1156,9 +1152,10 @@ theorem not_lemma27_converse (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
               fun hxU => absurd ((hU 2 x).2 (Or.inl hx)) (mem_compl.1 hxU)⟩
           · rw [hoff x hx, h']
         rw [hcl]
-        exact compl_mem_val (mem_mkSplit _ _)
+        exact Split.compl_mem (mem_mkSplit _ _)
   · -- `X_3 ∪ ⋯ ∪ X_{m-1}` and `X_1 ∪ X_2` are disjoint
-    refine ⟨_, compl_mem_val (mem_mkSplit _ _), _, compl_mem_val (mem_mkSplit _ _), disjoint_left.2 fun x hx hx' => ?_⟩
+    refine ⟨_, Split.compl_mem (mem_mkSplit _ _), _, Split.compl_mem (mem_mkSplit _ _),
+      disjoint_left.2 fun x hx hx' => ?_⟩
     rw [mem_compl, hL] at hx
     rw [mem_compl, hU] at hx'
     omega

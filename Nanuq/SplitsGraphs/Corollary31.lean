@@ -50,10 +50,6 @@ private theorem C31.nonempty {s : Split X} {A : Finset X} (hA : A ∈ s.val) : A
   · rw [mem_singleton.1 hA]
     exact h₂
 
-/-- The complement of a side is a side. -/
-private theorem C31.compl_mem {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val :=
-  (C31.mem_iff hA).2 (Or.inr rfl)
-
 /-- Without the edge `uv`, every vertex of a connected graph is reachable from `u` or from `v`. -/
 private theorem C31.reachable_or {W : Type*} {G : SimpleGraph W} (hG : G.Connected) {u v : W} (w : W) :
     (G.deleteEdges {s(u, v)}).Reachable u w ∨ (G.deleteEdges {s(u, v)}).Reachable v w := by
@@ -115,7 +111,7 @@ private theorem C31.mem_val_of_unique {W : Type*} [Finite W] {S : Set (Split X)}
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, G'.Reachable u (lab x₀) := by
     by_contra! hno
     obtain ⟨y, hy⟩ := C31.nonempty hA
-    obtain ⟨z, hz⟩ := C31.nonempty (C31.compl_mem hA)
+    obtain ⟨z, hz⟩ := C31.nonempty (Split.compl_mem hA)
     have hyz : G'.Reachable (lab y) (lab z) :=
       ((hor (lab y)).resolve_left (hno y)).symm.trans ((hor (lab z)).resolve_left (hno z))
     exact (mem_compl.1 hz) (((hsep y z).1 hyz).1 hy)
@@ -126,7 +122,7 @@ private theorem C31.mem_val_of_unique {W : Type*} [Finite W] {S : Set (Split X)}
   · convert hA using 1
     ext x
     simp [hkey, hx₀A]
-  · convert C31.compl_mem hA using 1
+  · convert Split.compl_mem hA using 1
     ext x
     simp [hkey, hx₀A]
 
@@ -164,7 +160,7 @@ theorem graphTreeOfBlobs_eq_of_isFrontierMinimal {W : Type*} [Finite W] {S : Set
     simp [hA]
   · rintro ⟨s, hs, hA⟩
     obtain ⟨u, v, hadj, hbr, rfl, hcl⟩ := hcls s hs
-    refine ⟨C31.nonempty hA, C31.nonempty (C31.compl_mem hA), ?_⟩
+    refine ⟨C31.nonempty hA, C31.nonempty (Split.compl_mem hA), ?_⟩
     have h₀ := C31.mem_val_of_unique hO hadj fun f hf hfs => hcl f hf hfs
     rcases (C31.mem_iff h₀).1 hA with rfl | rfl
     · exact ⟨u, v, hadj, hbr, fun x => by simp⟩

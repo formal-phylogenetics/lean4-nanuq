@@ -96,15 +96,6 @@ theorem isBinaryTree_of_mem_grove {N : RootedNetwork V E X} (hN : N.IsPhylogenet
   · exact absurd (hunion.symm.trans (union_eq_left.2 h)) (hsub f hf hfs).ne.symm
   · exact h
 
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- The quartet weights `w_T` are nonnegative. -/
-theorem T23.treeQuartetWeight_nonneg [Fintype X] [DecidableEq X] (T : Finset (Finset X)) (s : Split X) :
-    0 ≤ treeQuartetWeight T s := by
-  unfold treeQuartetWeight
-  split_ifs
-  · exact sum_nonneg fun _ _ => sum_nonneg fun _ _ => prod_nonneg fun _ _ => Nat.cast_nonneg _
-  · exact le_rfl
-
 /-- **The support of `ω_{N⁻}`** (`cl:supp-omega`): "since `supp(w_T) = 𝒮(T)` for each `T`, `supp(ω_{N⁻}) = 𝒮(N⁻)`"
 (line 1062), except on two taxa: there the single edge of a tree has no blocks and weight `0`. The weights `w_T` are
 nonnegative, so their sum over the grove is nonzero exactly where one of them is. On fewer than two taxa there is no
@@ -135,13 +126,13 @@ theorem splitSupport_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic
     · rintro ⟨T, hT, hsT⟩
       rw [← splitSupport_treeQuartetWeight (isBinaryTree_of_mem_grove hN hBin hT) h3] at hsT
       have hpos : 0 < treeQuartetWeight T s :=
-        lt_of_le_of_ne (T23.treeQuartetWeight_nonneg T s) (Ne.symm (mem_filter.1 hsT).2)
-      exact mem_filter.2 ⟨mem_univ _, (sum_pos' (fun T _ => T23.treeQuartetWeight_nonneg T s) ⟨T, hT, hpos⟩).ne'⟩
+        lt_of_le_of_ne (treeQuartetWeight_nonneg T s) (Ne.symm (mem_filter.1 hsT).2)
+      exact mem_filter.2 ⟨mem_univ _, (sum_pos' (fun T _ => treeQuartetWeight_nonneg T s) ⟨T, hT, hpos⟩).ne'⟩
 
 /-- `ω_{N⁻}` is a weighted split system for `N⁻` (Definition 14), except on two taxa. -/
 theorem isMinusWeighting_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hX : Fintype.card X ≠ 2) : IsMinusWeighting N (omegaMinus N) :=
-  ⟨fun s => sum_nonneg fun T _ => T23.treeQuartetWeight_nonneg T s, splitSupport_omegaMinus hN hBin hX⟩
+  ⟨omegaMinus_nonneg N, splitSupport_omegaMinus hN hBin hX⟩
 
 /-! ### Lemma 21 -/
 

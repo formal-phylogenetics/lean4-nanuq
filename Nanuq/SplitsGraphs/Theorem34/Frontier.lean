@@ -247,10 +247,10 @@ theorem compatible_of_mem_splitsOf {T : Finset (Finset X)} (hT : IsUnrootedTree 
   obtain ⟨A, hA, hAT⟩ := (mem_filter.1 hs).2
   obtain ⟨B, hB, hBT⟩ := (mem_filter.1 hs').2
   rcases hT.compatible hAT hBT with h | h | h | h
-  · exact ⟨A, hA, Bᶜ, compl_mem_val hB, disjoint_compl_right_iff.2 h⟩
-  · exact ⟨Aᶜ, compl_mem_val hA, B, hB, disjoint_compl_left_iff.2 h⟩
+  · exact ⟨A, hA, Bᶜ, Split.compl_mem hB, disjoint_compl_right_iff.2 h⟩
+  · exact ⟨Aᶜ, Split.compl_mem hA, B, hB, disjoint_compl_left_iff.2 h⟩
   · exact ⟨A, hA, B, hB, h⟩
-  · refine ⟨Aᶜ, compl_mem_val hA, Bᶜ, compl_mem_val hB, disjoint_compl_left_iff.2 fun x hx => ?_⟩
+  · refine ⟨Aᶜ, Split.compl_mem hA, Bᶜ, Split.compl_mem hB, disjoint_compl_left_iff.2 fun x hx => ?_⟩
     have := h ▸ mem_univ x
     rw [mem_union] at this
     rw [mem_compl] at hx
@@ -303,9 +303,7 @@ theorem exists_inducesCycleEdge_congr {h : V} (hh : h ∈ bigCycles N) {c c' : N
     ∃ e ∈ N.graph.blobArcs h, InducesCycleEdge N c' e s := by
   obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
-  have hO' : GS.CycleOrder N h m b P t :=
-    ⟨hO.base, hO.walk, hO.cover, hO.arc_last, hO.arc_mem, hO.ne_of_mem, hO.eq_of_mem, hO.inj, hO.attach⟩
-  have htl : N.graph.target (t (-1)) = h := hO'.target_last hN hBin hLevel hC.1
+  have htl : N.graph.target (t (-1)) = h := hO.target_last hN hBin hLevel hC.1
   have hne : h ≠ N.root := htl ▸ target_ne_root hN (t (-1))
   have hdel : t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c' :=
     GS.mem_deletedArcs_congr (v := ⟨h, hne⟩) (hcc _ rfl) htl
@@ -443,7 +441,7 @@ theorem exists_isBridge_sep (hmin : IsFrontierMinimal (minusSplits N : Set (Spli
         exact exists_reachable_of_subset hnet hebm.1 hbS hgS.1 (hne _ hgS) hA hB hBA hg'
           (by rw [Sym2.eq_swap])
   refine ⟨eb, hbr, hebm.1, fun z hz z' hz' hzz => ?_⟩
-  obtain ⟨a, ha, hra⟩ := side he hse' (hebm.2 ▸ compl_mem_val hkc) hD₂ hD₂k z hz
+  obtain ⟨a, ha, hra⟩ := side he hse' (hebm.2 ▸ Split.compl_mem hkc) hD₂ hD₂k z hz
   obtain ⟨a', ha', hra'⟩ := side hf hsf (hebm.2 ▸ hkc) hD₁ hD₁k z' hz'
   have hj := (hra.trans hzz).trans hra'.symm
   rw [← deleteEdges_eq_of_unique hbS, reachable_iff hnet hσb (hebm.2 ▸ hkc)] at hj

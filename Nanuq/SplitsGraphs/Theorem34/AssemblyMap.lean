@@ -191,7 +191,7 @@ theorem exists_star {u : DG.CV N} (hu : ∀ w, ¬ (DG.CB N).Adj u w) :
     have hR₀m : R₀ ∈ r.val := by rw [hR₀]; exact mem_insert_self _ _
     obtain ⟨R, hR, hxR⟩ : ∃ R ∈ r.val, x ∉ R := by
       by_cases h : x ∈ R₀
-      · exact ⟨R₀ᶜ, compl_mem_val hR₀m, fun h' => mem_compl.1 h' h⟩
+      · exact ⟨R₀ᶜ, Split.compl_mem hR₀m, fun h' => mem_compl.1 h' h⟩
       · exact ⟨R₀, hR₀m, h⟩
     refine ⟨w₀, R, hR, fun y hy => ?_⟩
     have hyx : ℓ y ≠ u := fun h => hxR (by

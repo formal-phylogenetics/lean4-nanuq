@@ -41,15 +41,6 @@ section Splits
 
 variable [Fintype X] [DecidableEq X]
 
-/-- The complement of a side of a split is its other side. -/
-theorem compl_mem_split {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
-  obtain ⟨B, -, -, hs⟩ := s.property
-  rw [hs] at hA ⊢
-  simp only [mem_insert, mem_singleton] at hA ⊢
-  rcases hA with rfl | rfl
-  · exact Or.inr rfl
-  · exact Or.inl (compl_compl B)
-
 /-- The sides of a split are its two parts. -/
 theorem mem_split_iff {s : Split X} {A B : Finset X} (hA : A ∈ s.val) : B ∈ s.val ↔ B = A ∨ B = Aᶜ := by
   obtain ⟨C, -, -, hs⟩ := s.property
@@ -236,7 +227,7 @@ theorem mem_splitsOf_treeOfBlobs_iff (hN : N.IsPhylogenetic) (c : N.ParentChoice
             rfl
           simp only [mem_filter, mem_univ, true_and, mem_compl, ← hh x, Set.mem_compl_iff, hx]
         rw [this]
-        exact compl_mem_split hAs
+        exact Split.compl_mem hAs
       · have hh := hside hS ht hs
         have : N.displayedCluster c (N.graph.target e) = A := by
           rw [hcl]

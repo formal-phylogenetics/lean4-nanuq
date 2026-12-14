@@ -37,11 +37,6 @@ private theorem CS.val_eq {s : Split X} {A : Finset X} (hA : A ∈ s.val) : s.va
   · rfl
   · rw [mem_singleton.1 hA, compl_compl, pair_comm]
 
-/-- The complement of a side is the other side. -/
-private theorem CS.compl_mem {s : Split X} {A : Finset X} (hA : A ∈ s.val) : Aᶜ ∈ s.val := by
-  rw [CS.val_eq hA]
-  exact mem_insert_of_mem (mem_singleton_self _)
-
 /-- The sides of a split are a side and its complement. -/
 private theorem CS.mem_iff {s : Split X} {A C : Finset X} (hA : A ∈ s.val) : C ∈ s.val ↔ C = A ∨ C = Aᶜ := by
   rw [CS.val_eq hA, mem_insert, mem_singleton]
@@ -72,10 +67,10 @@ private theorem CS.compatible_of_tree {T : Finset (Finset X)} (hT : IsUnrootedTr
   obtain ⟨A, hA, hAT⟩ := (mem_filter.1 hs).2
   obtain ⟨B, hB, hBT⟩ := (mem_filter.1 hs').2
   rcases hT.compatible hAT hBT with h | h | h | h
-  · exact ⟨A, hA, Bᶜ, CS.compl_mem hB, disjoint_compl_right_iff.2 h⟩
-  · exact ⟨Aᶜ, CS.compl_mem hA, B, hB, disjoint_compl_left_iff.2 h⟩
+  · exact ⟨A, hA, Bᶜ, Split.compl_mem hB, disjoint_compl_right_iff.2 h⟩
+  · exact ⟨Aᶜ, Split.compl_mem hA, B, hB, disjoint_compl_left_iff.2 h⟩
   · exact ⟨A, hA, B, hB, h⟩
-  · refine ⟨Aᶜ, CS.compl_mem hA, Bᶜ, CS.compl_mem hB, disjoint_compl_left_iff.2 fun x hx => ?_⟩
+  · refine ⟨Aᶜ, Split.compl_mem hA, Bᶜ, Split.compl_mem hB, disjoint_compl_left_iff.2 fun x hx => ?_⟩
     have := h ▸ mem_univ x
     rw [mem_union] at this
     rw [mem_compl] at hx
@@ -357,12 +352,12 @@ private theorem CS.upperUnion_anti {j j' : ℕ} (h : j ≤ j') : upperUnion B j'
 /-- Two splits with nested sides are compatible. -/
 private theorem CS.compatible_of_subset {s s' : Split X} {A A' : Finset X} (hA : A ∈ s.val) (hA' : A' ∈ s'.val)
     (h : A ⊆ A') : s.Compatible s' :=
-  ⟨A, hA, A'ᶜ, CS.compl_mem hA', disjoint_compl_right_iff.2 h⟩
+  ⟨A, hA, A'ᶜ, Split.compl_mem hA', disjoint_compl_right_iff.2 h⟩
 
 /-- Two splits with nested sides are compatible, the second side inside the first. -/
 private theorem CS.compatible_of_supset {s s' : Split X} {A A' : Finset X} (hA : A ∈ s.val) (hA' : A' ∈ s'.val)
     (h : A' ⊆ A) : s.Compatible s' :=
-  ⟨Aᶜ, CS.compl_mem hA, A', hA', disjoint_compl_left_iff.2 h⟩
+  ⟨Aᶜ, Split.compl_mem hA, A', hA', disjoint_compl_left_iff.2 h⟩
 
 variable (hP : CS.IsPartition B)
 include hP
@@ -532,13 +527,6 @@ private theorem CS.one_le_childSum {T : Finset (Finset X)} (hT : IsUnrootedTree 
   have hD1 : (1 : ℝ) ≤ D.card := by exact_mod_cast card_pos.2 ⟨y, hyD⟩
   nlinarith
 
-/-- Quartet weights are nonnegative. -/
-private theorem CS.treeQuartetWeight_nonneg (T : Finset (Finset X)) (s : Split X) : 0 ≤ treeQuartetWeight T s := by
-  unfold treeQuartetWeight
-  split_ifs
-  · exact sum_nonneg fun A _ => sum_nonneg fun p _ => prod_nonneg fun B _ => Nat.cast_nonneg _
-  · exact le_rfl
-
 /-- On a tree displaying a split whose sides have at least two taxa each, the quartet weight of the split is at least
 `2`. -/
 private theorem CS.two_le_treeQuartetWeight {T : Finset (Finset X)} (hT : IsUnrootedTree T) {s : Split X}
@@ -555,7 +543,7 @@ private theorem CS.two_le_treeQuartetWeight {T : Finset (Finset X)} (hT : IsUnro
   · exact absurd ⟨A, hA, hAT⟩ hc
   rw [CS.val_eq hA, sum_pair hne]
   have h₁ := CS.one_le_childSum hT hAT (h2 A hA)
-  have h₂ := CS.one_le_childSum hT (hT.compl_mem hAT) (h2 _ (CS.compl_mem hA))
+  have h₂ := CS.one_le_childSum hT (hT.compl_mem hAT) (h2 _ (Split.compl_mem hA))
   linarith
 
 section Lemma32
@@ -768,7 +756,7 @@ theorem lemma32_weight_gt {s : Split X} (hs : IsCycleSplitAt N h s) :
         linarith
     _ ≤ ∑ T ∈ (grove N).filter (fun T => s ∈ splitsOf T), treeQuartetWeight T s := sum_le_sum h2
     _ ≤ ∑ T ∈ grove N, treeQuartetWeight T s :=
-        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun T _ _ => CS.treeQuartetWeight_nonneg T s
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun T _ _ => treeQuartetWeight_nonneg T s
     _ = omegaMinus N s := rfl
 
 /-- **Lemma 32** (`lem:cyclesplits`), compatibility: "Those splits of the form (eq:s1) (respectively (eq:s2)) are
@@ -943,7 +931,7 @@ theorem lemma32_order :
       convert hsi using 1
       exact (hP.unionOf_eq_iff _ _).2 fun l => by simp
     · refine ⟨1, j, by omega, by omega, ?_⟩
-      have := CS.compl_mem hsj
+      have := Split.compl_mem hsj
       rw [CS.upperUnion_eq, hP.compl_unionOf] at this
       convert this using 1
       exact (hP.unionOf_eq_iff _ _).2 fun l => by simp only [Equiv.refl_symm, Equiv.refl_apply]; omega
@@ -953,7 +941,7 @@ theorem lemma32_order :
       obtain ⟨s, hs⟩ : ∃ s : Split X, lowerUnion (fun l => cycleBlock N h (b l)) k ∈ s.val :=
         ⟨_, CS.mem_mk (hP.lower_nonempty k) (hP.lower_compl_nonempty (by omega))⟩
       have hcs := (lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inl ⟨k, hk, hk', hs⟩)
-      have hs' := CS.compl_mem hs
+      have hs' := Split.compl_mem hs
       rw [CS.lowerUnion_eq] at hs hs'
       rw [hP.compl_unionOf] at hs'
       exact ⟨hP.bd_posSet_le hτ hcs hs, hP.bd_posSet_le hτ hcs hs'⟩
@@ -962,7 +950,7 @@ theorem lemma32_order :
       obtain ⟨s, hs⟩ : ∃ s : Split X, upperUnion (fun l => cycleBlock N h (b l)) k ∈ s.val :=
         ⟨_, CS.mem_mk (hP.upper_nonempty k) (hP.upper_compl_nonempty (by omega) hm2)⟩
       have hcs := (lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inr ⟨k, hk, hk', hs⟩)
-      have hs' := CS.compl_mem hs
+      have hs' := Split.compl_mem hs
       rw [CS.upperUnion_eq] at hs hs'
       rw [hP.compl_unionOf] at hs'
       exact ⟨hP.bd_posSet_le hτ hcs hs, hP.bd_posSet_le hτ hcs hs'⟩

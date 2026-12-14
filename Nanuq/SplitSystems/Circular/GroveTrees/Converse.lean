@@ -214,7 +214,7 @@ omit [Fintype V] [Fintype E] hN hBin hLevel hX in
 /-- **The two cycle splits of a cycle of size `4` cross**: `X_0 ∪ X_1` and `X_0 ∪ X_3` meet at `X_0`, differ at `X_1`
 and `X_3`, and miss `X_2`. -/
 theorem not_compat_lower_upper (hN : N.IsPhylogenetic) {h : V} (hh₂ : 2 ≤ N.graph.indegree h) {b : Fin 4 → V}
-    {P : Fin 4 → List (E × V)} {t : Fin 4 → E} (hO : GS.CycleOrder N h 4 b P t) :
+    {P : Fin 4 → List (E × V)} {t : Fin 4 → E} (hO : CycleOrder N h 4 b P t) :
     ¬ Compat (GS.lowerSide N h b 1) (GS.upperSide N h b 2) := by
   have hL : ∀ {x : X} {l : Fin 4}, IsAttachment N h x (b l) → (x ∈ GS.lowerSide N h b 1 ↔ l.val ≤ 1) :=
     fun hx => by
@@ -252,7 +252,7 @@ theorem lower_or_upper (h4 : ∀ h, IsMinusCycle N h → minusCycleSize N h ≤ 
     {T' : UnrootedNetwork (Fin n) X} (hT' : T'.IsPhylogeneticTree) (hcont : (minusUnderlying hN hBin hX).IsContained T')
     {T : Finset (Finset X)} (hTA : ∀ A, A ∈ T ↔ A.Nonempty ∧ Aᶜ.Nonempty ∧ UnrootedNetwork.IsSplitOfTree T' A)
     {h : V} (hbig : GS.IsBig N h) {b : Fin 4 → V} {P : Fin 4 → List (E × V)} {t : Fin 4 → E}
-    (hO : GS.CycleOrder N h 4 b P t) :
+    (hO : CycleOrder N h 4 b P t) :
     (GS.lowerSide N h b 1 ∈ T ∨ (GS.lowerSide N h b 1)ᶜ ∈ T) ∨
       (GS.upperSide N h b 2 ∈ T ∨ (GS.upperSide N h b 2)ᶜ ∈ T) := by
   have : Nonempty X := by have := hX; infer_instance
@@ -336,7 +336,7 @@ theorem containedTrees_subset_grove (h4 : ∀ h, IsMinusCycle N h → minusCycle
   have : Nonempty X := by have := hX; infer_instance
   -- the orders of the cycles of size `4`
   have hord : ∀ j : GS.BigVertex N, ∃ (b : Fin 4 → V) (P : Fin 4 → List (E × V)) (t : Fin 4 → E),
-      GS.CycleOrder N j.val 4 b P t := by
+      CycleOrder N j.val 4 b P t := by
     intro j
     obtain ⟨m, _, b, P, t, hsize, hO⟩ := GS.exists_cycleOrder hN hBin hLevel j.2.1
     have hm : m = 4 := le_antisymm (hsize ▸ h4 j.val j.2.1) (hsize ▸ j.2.2)
@@ -388,7 +388,7 @@ theorem containedTrees_subset_grove (h4 : ∀ h, IsMinusCycle N h → minusCycle
     intro s A hAs hA
     rcases hA with hA | hA
     · exact mem_splitsOf_of_mem hAs hA
-    · exact mem_splitsOf_of_mem (GS.compl_mem_split hAs) hA
+    · exact mem_splitsOf_of_mem (Split.compl_mem hAs) hA
   have hsplits : ∀ s : Split X, s ∈ splitsOf (N.displayedSides c) ↔ s ∈ splitsOf T := by
     intro s
     constructor

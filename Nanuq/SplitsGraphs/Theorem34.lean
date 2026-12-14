@@ -157,7 +157,7 @@ theorem theorem34_blobs {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W 
     induction f using Sym2.ind with
     | _ u' v' =>
     obtain ⟨a, ha, hra⟩ := T34.exists_reachable_of_subset hnet hebm.1 hbS (hcol _ he)
-      (hne _ ((hinb _ he).1 heb)) (hebm.2 ▸ T34.compl_mem_val hkc) hD₂ hD₂k he.1 rfl
+      (hne _ ((hinb _ he).1 heb)) (hebm.2 ▸ Split.compl_mem hkc) hD₂ hD₂k he.1 rfl
     obtain ⟨a', ha', hra'⟩ := T34.exists_reachable_of_subset hnet hebm.1 hbS (hcol _ hf)
       (hne _ ((hinb _ hf).1 hfb)) (hebm.2 ▸ hkc) hD₁ hD₁k hf.1 rfl
     have hj := (T34.reachable_of_inSameBlob hbr hef ⟨u, Sym2.mem_mk_left _ _, hra⟩ u'

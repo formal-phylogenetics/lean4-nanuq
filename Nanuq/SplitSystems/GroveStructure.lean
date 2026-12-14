@@ -12,9 +12,9 @@ The facts on the trees of the grove that the paper uses throughout the sections 
 ## Definitions
 
 * `cycleBlock N h u`: the taxa attached to the cycle of `h` at its vertex `u`, the part `X_i` of the partition at a cycle.
-* `CycleOrder N h m b P t`: the vertices `b 0 = h, b 1, …, b (m - 1)` of the cycle at which taxa attach, in their order
-  around it, with the paths `P i ++ [(t i, b (i + 1))]` of the cycle between them. The last arc `t (m - 1)` enters `h`
-  from the side of `b (m - 1)`.
+* `CycleOrder N h m b P t` (`Nanuq/SplitSystems/GroveStructure/Order.lean`): the vertices `b 0 = h, b 1, …, b (m - 1)`
+  of the cycle at which taxa attach, in their order around it, with the paths `P i ++ [(t i, b (i + 1))]` of the cycle
+  between them. The last arc `t (m - 1)` enters `h` from the side of `b (m - 1)`.
 * `lowerUnion B i = X_0 ∪ ⋯ ∪ X_i` and `upperUnion B j = X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{j+1}`: the sides of the cycle splits
   (eq:s1) and (eq:s2).
 * `IsCutEdgeOf N c s`, `InducesCycleEdge N c e s`: the edge of the tree `T_c` with the split `s` is a cut edge of `T_c`,
@@ -62,22 +62,6 @@ the connected components of the graph resulting from removing all edges of `C` f
 def cycleBlock (h u : V) : Finset X :=
   univ.filter fun x => IsAttachment N h x u
 
-/-- **The vertices of a cycle of `N⁻` in their order around it**: `b 0 = h`, `b 1`, …, `b (m - 1)` are the vertices of the
-cycle at which taxa attach, and the cycle is the union of the `m` paths from `b i` to `b (i + 1)` through its other
-vertices ("the ordering of these sets reflects the ordering around the cycle, so that `X_0` is the descendants of the
-hybrid node, and `X_1, X_{m-1}` are its neighbors, etc.", lines 1484-1488). -/
-structure CycleOrder (h : V) (m : ℕ) [NeZero m] (b : Fin m → V) (P : Fin m → List (E × V)) (t : Fin m → E) :
-    Prop where
-  base : b 0 = h
-  walk : ∀ i, N.IsWalk (b i) (P i ++ [(t i, b (i + 1))]) (b (i + 1))
-  cover : ∀ f ∈ N.graph.blobArcs h, ∃ i, f = t i ∨ f ∈ (P i).map Prod.fst
-  arc_last : ∀ i, t i ∈ N.graph.blobArcs h
-  arc_mem : ∀ i, ∀ f ∈ (P i).map Prod.fst, f ∈ N.graph.blobArcs h
-  ne_of_mem : ∀ i j, ∀ c ∈ (P i).map Prod.snd, c ≠ b j
-  eq_of_mem : ∀ i j, ∀ c ∈ (P i).map Prod.snd, c ∈ (P j).map Prod.snd → i = j
-  inj : Function.Injective b
-  attach : ∀ u, (∃ x, IsAttachment N h x u) ↔ ∃ i, b i = u
-
 variable {N} in
 /-- `X_0 ∪ X_1 ∪ ⋯ ∪ X_i`, the side of the splits (eq:s1). -/
 def lowerUnion {m : ℕ} (B : Fin m → Finset X) (i : ℕ) : Finset X :=
@@ -122,16 +106,6 @@ section Bridge
 
 variable {N : RootedNetwork V E X} {h : V} {m : ℕ} [NeZero m] {b : Fin m → V} {P : Fin m → List (E × V)}
   {t : Fin m → E}
-
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- The order of the attachments, read on `Nanuq.GS.CycleOrder`. -/
-private theorem cycleOrder_of_gs (hO : GS.CycleOrder N h m b P t) : CycleOrder N h m b P t :=
-  ⟨hO.base, hO.walk, hO.cover, hO.arc_last, hO.arc_mem, hO.ne_of_mem, hO.eq_of_mem, hO.inj, hO.attach⟩
-
-omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
-/-- The order of the attachments, as `Nanuq.GS.CycleOrder`. -/
-private theorem CycleOrder.toGS (hO : CycleOrder N h m b P t) : GS.CycleOrder N h m b P t :=
-  ⟨hO.base, hO.walk, hO.cover, hO.arc_last, hO.arc_mem, hO.ne_of_mem, hO.eq_of_mem, hO.inj, hO.attach⟩
 
 omit [Fintype E] [DecidableEq X] in
 /-- The cycles of size at least `4`. -/
@@ -179,7 +153,7 @@ theorem exists_cycleOrder {h : V} (hC : IsMinusCycle N h) :
     ∃ (m : ℕ) (_ : NeZero m) (b : Fin m → V) (P : Fin m → List (E × V)) (t : Fin m → E),
       minusCycleSize N h = m ∧ CycleOrder N h m b P t := by
   obtain ⟨m, hm, b, P, t, hsize, hO⟩ := GS.exists_cycleOrder hN hBin hLevel hC
-  exact ⟨m, hm, b, P, t, hsize, cycleOrder_of_gs hO⟩
+  exact ⟨m, hm, b, P, t, hsize, hO⟩
 
 /-- **Two parent choices give the same tree exactly when they keep the same arcs at the cycles of size at least `4`.**
 The splits of a tree of the grove are the cut splits and the splits of the cycle edges (`mem_splitsOf_displayedSides_iff`),
@@ -248,7 +222,7 @@ theorem exists_inducesCycleEdge_iff {h : V} (hC : IsMinusCycle N h) {m : ℕ} [N
         (t (-1) ∉ N.deletedArcs c ∧
           ∃ j, 2 ≤ j ∧ j ≤ m - 2 ∧ upperUnion (fun l => cycleBlock N h (b l)) j ∈ s.val) := by
   simp only [lowerUnion_eq, upperUnion_eq]
-  rw [← GS.exists_cycleEdge_iff hN hBin hLevel hC h4 hO.toGS c s]
+  rw [← GS.exists_cycleEdge_iff hN hBin hLevel hC h4 hO c s]
   exact exists_congr fun e => and_congr_right fun _ => inducesCycleEdge_iff hN c e s
 
 end Nanuq

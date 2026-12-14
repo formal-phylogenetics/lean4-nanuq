@@ -272,7 +272,7 @@ theorem DartMap.isCutSplit_bridge {u v : DG.CV N} (huv : (DG.CG N).Adj u v) (hnb
   obtain ⟨s, hcut, hs⟩ := exists_isCutSplit_farSide hN hBin hLevel hX huv hnb
   have hbr := (isBridge_iff_not_chainAdj hN hBin hLevel hX huv).2 hnb
   have hswap := farSide_swap (connected_CG hN hBin hLevel hX) (contractedUnderlying hN hX).leaf hbr
-  have hs' : farSide (DG.CG N) (contractedUnderlying hN hX).leaf v u ∈ s.val := hswap ▸ compl_mem_val hs
+  have hs' : farSide (DG.CG N) (contractedUnderlying hN hX).leaf v u ∈ s.val := hswap ▸ Split.compl_mem hs
   obtain ⟨p₁, hp₁, hσ₁, hr₁⟩ := DartMap.bridge hN hBin hLevel hX cd hcd ψ hψ₁ hψ₂ huv hnb hs hcut
   obtain ⟨p₂, hp₂, hσ₂, hr₂⟩ := DartMap.bridge hN hBin hLevel hX cd hcd ψ hψ₁ hψ₂ huv.symm
     (fun h => hnb h.symm) hs' hcut
@@ -364,7 +364,7 @@ theorem DartMap.reachable_of_reachable {a b w : DG.CV N} (hab : (DG.CG N).Adj a 
       farSide (DG.CG N) (contractedUnderlying hN hX).leaf c v := fun x hx => by
     rw [mem_farSide, Sym2.eq_swap] at hx
     exact mem_farSide.2 (hsub _ hx)
-  have hR : farSide (DG.CG N) (contractedUnderlying hN hX).leaf b a ∈ s.val := hswap ▸ compl_mem_val hs
+  have hR : farSide (DG.CG N) (contractedUnderlying hN hX).leaf b a ∈ s.val := hswap ▸ Split.compl_mem hs
   have hsS : s ∈ (minusSplits N : Set (Split X)) :=
     mem_coe.2 (mem_minusSplits_of_isCycleSplit_or_isCutSplit (Or.inr hcut))
   have key := reachable_colour_of_subset hnet (G.mem_edgeSet.2 hpq) hbS' (hσ ▸ hsc) hy hry hsS hR hRA
@@ -389,7 +389,7 @@ theorem DartMap.chainReachable_of_eq {u w : DG.CV N} (heq : ψ (Sum.inl u) = ψ 
   have hsS : s ∈ (minusSplits N : Set (Split X)) :=
     mem_coe.2 (mem_minusSplits_of_isCycleSplit_or_isCutSplit (Or.inr hcut))
   obtain ⟨y, hy, hry⟩ := DartMap.reachable_of_reachable hN hBin hLevel hX hmin cd hcd ψ hψ₁ hψ₂ hab hnb hbw hs hcut
-  have hs' : farSide (DG.CG N) (contractedUnderlying hN hX).leaf b a ∈ s.val := hswap ▸ compl_mem_val hs
+  have hs' : farSide (DG.CG N) (contractedUnderlying hN hX).leaf b a ∈ s.val := hswap ▸ Split.compl_mem hs
   have hua' : ((DG.CG N).deleteEdges {s(b, a)}).Reachable a u := by
     rw [Sym2.eq_swap]
     exact hua.symm
