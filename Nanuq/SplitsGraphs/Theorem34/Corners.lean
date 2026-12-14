@@ -287,6 +287,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {V E : Type*} [Fintype V] [Fint
   {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t)
 include hN hBin hLevel hmin hC hm h4 hO
 
+omit hm in
 /-- **The bridge of a block**: the split with the side `X_k` is a cut split, the colour of a single edge, a bridge, and
 every split of the cycle has a side outside `X_k` (`Nanuq.T34.exists_isCutSplit_block`,
 `Nanuq.T34.exists_frontier_of_isCutSplit`). -/
@@ -321,7 +322,7 @@ theorem exists_reachable_of_isCycleSplitAt {u v : W} (huv : G.Adj u v) (hs : IsC
     (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) ∈ sc.val) :
     ∃ y ∉ cycleBlock N h (b k), (G.deleteEdges {e | σ e = sc}).Reachable u (lab y) := by
   have hnet := hmin.1.splitNetwork
-  obtain ⟨-, hsc, hside, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
+  obtain ⟨-, hsc, hside, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k hkc
   obtain ⟨A, hA, hAk⟩ := hside _ hs
   have hbS' : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => hbS e' he' (hσ.trans hebσ)
   have hne : σ s(u, v) ≠ σ eb := fun he =>
@@ -341,7 +342,7 @@ theorem reachable_deleteEdges_of_block (k : Fin m) {sc : Split X} (hkc : cycleBl
     {r : Split X} (hr : r ∈ (minusSplits N : Set (Split X))) (hrsc : r ≠ sc) {B : Finset X} (hB : B ∈ r.val)
     (hBk : B ⊆ (cycleBlock N h (b k))ᶜ) : (G.deleteEdges {e | σ e = r}).Reachable z (lab x) := by
   have hnet := hmin.1.splitNetwork
-  obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
+  obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k hkc
   have hbS' : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => hbS e' he' (hσ.trans hebσ)
   have hdel : G.deleteEdges {e | σ e = sc} = G.deleteEdges {eb} := by
     rw [← hebσ]
@@ -369,7 +370,7 @@ theorem exists_bridge_ends (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k
       (∀ x ∈ cycleBlock N h (b k), (G.deleteEdges {e | σ e = sc}).Reachable p (lab x)) ∧
       ∀ y ∉ cycleBlock N h (b k), (G.deleteEdges {e | σ e = sc}).Reachable q (lab y) := by
   have hnet := hmin.1.splitNetwork
-  obtain ⟨hscS, -, -, eb, hebG, hebσ, -, -⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
+  obtain ⟨hscS, -, -, eb, hebG, hebσ, -, -⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k hkc
   obtain ⟨hne, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   obtain ⟨x₀, hx₀⟩ := hne k
   obtain ⟨y₀, hy₀⟩ := (nonempty_of_mem hkc).2
@@ -429,7 +430,7 @@ theorem bridge_end_sides (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) 
     (∀ (k' : Fin m) (sc' : Split X), cycleBlock N h (b k') ∈ sc'.val →
       ∃ y ∉ cycleBlock N h (b k'), (G.deleteEdges {e | σ e = sc'}).Reachable q (lab y)) ∧
     ∀ s, IsCycleSplitAt N h s → ∀ x ∈ cycleBlock N h (b k), (G.deleteEdges {e | σ e = s}).Reachable q (lab x) := by
-  obtain ⟨hscS, hsc, hside, -⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
+  obtain ⟨hscS, hsc, hside, -⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k hkc
   obtain ⟨hne, hdisj, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   obtain ⟨x₀, hx₀⟩ := hne k
   -- across the bridge, without a colour other than the bridge's
@@ -443,7 +444,7 @@ theorem bridge_end_sides (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) 
       obtain rfl : sc' = sc := eq_of_mem_of_mem hkc' hkc
       obtain ⟨y₀, hy₀⟩ := (nonempty_of_mem hkc).2
       exact ⟨y₀, mem_compl.1 hy₀, hq y₀ (mem_compl.1 hy₀)⟩
-    · obtain ⟨hsc'S, -, -⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k' hkc'
+    · obtain ⟨hsc'S, -, -⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k' hkc'
       have hne' : sc' ≠ sc := by
         rintro rfl
         rcases (mem_val_iff hkc).1 hkc' with heq | heq
@@ -481,7 +482,7 @@ theorem eq_of_forall_reachable {z₁ z₂ : W}
   obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC h4 hO (s' := σ s(z₁, v))
     fun s hs' => (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.2 s _ hs' hrS hrC
   obtain ⟨sc, hkc, -, -⟩ := exists_isCutSplit_block hN hBin hLevel hC h4 hO k
-  obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
+  obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k hkc
   have hbS' : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => hbS e' he' (hσ.trans hebσ)
   have sep := reachable_iff hnet hscS hkc
   obtain ⟨y₁, hy₁, hr₁⟩ := hz₁ k sc hkc
@@ -671,7 +672,7 @@ theorem exists_isDartFrontier :
     obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC h4 hO (s' := σ s(z, v))
       fun s hs' => (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.2 s _ hs' hrS hr
     obtain ⟨sc, hkc, -, -⟩ := exists_isCutSplit_block hN hBin hLevel hC h4 hO k
-    obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
+    obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC h4 hO k hkc
     have hbS' : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => hbS e' he' (hσ.trans hebσ)
     have sep := reachable_iff hnet hscS hkc
     obtain ⟨y₁, hy₁, hr₁⟩ := hzaway k sc hkc

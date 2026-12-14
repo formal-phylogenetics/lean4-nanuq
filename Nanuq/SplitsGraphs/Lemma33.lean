@@ -912,10 +912,12 @@ variable (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) {h 
   {t : Fin m → E} (hO : CycleOrder N h m b P t)
 include hN hBin hLevel hC hm h4 hO
 
+omit hm in
 /-- The separation counts of Lemma 32 are the gaps of an `m`-dart. -/
 theorem cycleSepCount_eq_dartGap (i : Fin m) : cycleSepCount N h b i = dartGap m i :=
   lemma32_count hN hBin hLevel hC h4 hO i
 
+omit hm in
 /-- The cycle splits of one cycle form a circular split system: the taxa listed block by block, `X_0, X_1, …, X_{m-1}`,
 are a circular ordering for them (`lemma32_order`). -/
 theorem isCircular_setOf_isCycleSplitAt : IsCircular {s | IsCycleSplitAt N h s} := by
@@ -1233,7 +1235,7 @@ incompatible splits are in one blob (Proposition 30 (3)), and the incompatibilit
 private theorem L33.inSameBlob {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
     {D : G.PlaneDrawing} (hmin : IsFrontierMinimal {s | IsCycleSplitAt N h s} G σ lab D) :
     ∀ e ∈ G.edgeSet, ∀ f ∈ G.edgeSet, InSameBlob G e f := by
-  have hS := isCircular_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO
+  have hS := isCircular_setOf_isCycleSplitAt hN hBin hLevel hC h4 hO
   have hO' := hmin.1
   have hP := proposition30 hS hmin
   have hinc := fun {s} (hs : IsCycleSplitAt N h s) => L33.mem_incompatibleSplits hN hBin hLevel hC hm h4 hO hs
@@ -1333,7 +1335,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
           c.getVert (∑ j ∈ univ.filter (· < i), cycleSepCount N h b j) = lab x := by
   classical
   set S := {s | IsCycleSplitAt N h s} with hS_def
-  have hS : IsCircular S := isCircular_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO
+  have hS : IsCircular S := isCircular_setOf_isCycleSplitAt hN hBin hLevel hC h4 hO
   have hO' := hmin.1
   have hP := proposition30 hS hmin
   obtain ⟨hne, hdisj, hcov, -⟩ := lemma32_blocks hN hBin hLevel hC hO
@@ -1453,7 +1455,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
   refine ⟨lab (x₀ 0), c₂, hc₂, hedges₂, hlen₂, fun i x hx => ?_⟩
   have hsum : ∑ i, cycleSepCount N h b i = c₂.length := by
     rw [hlen₂, ← sum_dartGap h4, dartPos, ← Fin.sum_univ_eq_sum_range]
-    exact sum_congr rfl fun i _ => cycleSepCount_eq_dartGap hN hBin hLevel hC hm h4 hO i
+    exact sum_congr rfl fun i _ => cycleSepCount_eq_dartGap hN hBin hLevel hC h4 hO i
   have hv' : ∀ l, ∀ x ∈ cycleBlock N h (b l), c₂.getVert (q' l) = lab x := fun l x hx => by
     rw [hq'v, hsame l x hx]
   rw [← L33.eq_sum_of_le _ q' hsum hq' hq'0 hq'L
@@ -1475,7 +1477,7 @@ theorem lemma33_isDartFrontier {W : Type*} [Finite W] {G : SimpleGraph W} {σ : 
   rw [← hlab i x hx, L33.sum_filter_lt, dartPos]
   refine congrArg c.getVert (sum_congr rfl fun k hk => ?_)
   have hk' : k < m := lt_trans (mem_range.1 hk) i.isLt
-  rw [dite_eq_left hk', cycleSepCount_eq_dartGap hN hBin hLevel hC hm h4 hO]
+  rw [dite_eq_left hk', cycleSepCount_eq_dartGap hN hBin hLevel hC h4 hO]
 
 end Lemma33
 
