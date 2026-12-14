@@ -15,7 +15,9 @@ appropriate limits in the argument above, or by analyzing quartet concordance fa
 directly."
 
 The source gives no proof. The argument here is the second route it names, analyzing the quartet concordance factors
-of the pure hybridization model directly.
+of the pure hybridization model directly. The limit of the remark's second sentence, the distribution of gene trees
+under the network multispecies coalescent tending to that of the pure hybridization model as the branch lengths grow,
+is `tendsto_geneTreeDist_hybridDist` in `Nanuq/Algorithm/NoILSLimit.lean`.
 
 ## Main results
 
