@@ -141,7 +141,7 @@ omit [Fintype X] [DecidableEq X] in
 theorem DG.dartGap_neg_succ {m : ℕ} [NeZero m] (i : Fin m) : dartGap m (-(i + 1) : Fin m) = dartGap m i := by
   have key : (-(i + 1) : Fin m).val = m - 1 - i.val := by
     have := i.isLt
-    rw [DG.fin_val_neg, DG.fin_val_add_one]
+    rw [Fin.val_neg_of_neZero, Fin.val_add_one_of_neZero]
     split_ifs <;> first | omega | contradiction
   rw [key]
   have := i.isLt
@@ -225,15 +225,15 @@ theorem DG.dartGap_eq_gapRule {m : ℕ} [NeZero m] (h4 : 4 ≤ m) (i : Fin m) :
   have hi := i.isLt
   have e0 : i = 0 ↔ i.val = 0 := Fin.ext_iff
   have e1 : i + 1 = 0 ↔ i.val + 1 = m := by
-    rw [Fin.ext_iff, DG.fin_val_add_one, Fin.val_zero]
+    rw [Fin.ext_iff, Fin.val_add_one_of_neZero, Fin.val_zero]
     split_ifs <;> constructor <;> intro <;> first | omega | contradiction
   have e2 : i = 1 ↔ i.val = 1 := by rw [Fin.ext_iff, Fin.val_one', Nat.mod_eq_of_lt (show 1 < m by omega)]
-  have e3 : i = -1 ↔ i.val = m - 1 := by rw [Fin.ext_iff, GS.fin_val_neg_one]
+  have e3 : i = -1 ↔ i.val = m - 1 := by rw [Fin.ext_iff, Fin.val_neg_one_of_neZero]
   have e4 : i + 1 = 1 ↔ i.val = 0 := by
-    rw [Fin.ext_iff, DG.fin_val_add_one, Fin.val_one', Nat.mod_eq_of_lt (show 1 < m by omega)]
+    rw [Fin.ext_iff, Fin.val_add_one_of_neZero, Fin.val_one', Nat.mod_eq_of_lt (show 1 < m by omega)]
     split_ifs <;> constructor <;> intro <;> first | omega | contradiction
   have e5 : i + 1 = -1 ↔ i.val + 2 = m := by
-    rw [Fin.ext_iff, DG.fin_val_add_one, GS.fin_val_neg_one]
+    rw [Fin.ext_iff, Fin.val_add_one_of_neZero, Fin.val_neg_one_of_neZero]
     split_ifs <;> constructor <;> intro <;> omega
   rw [e0, e1, e2, e3, e4, e5]
   unfold DG.gapRule dartGap
@@ -379,7 +379,7 @@ theorem DG.mem_hybridMarks_iff (hX : Nontrivial X) (u : ContractedVertex N) :
     · have hu' : u.1.1 = Quot.mk _ (b (0 - 1 + 1)) := by rw [sub_add_cancel]; exact hu0
       rw [Sym2.eq_swap, dartLength_eq hN hBin hLevel hC hm h4 hO (0 - 1) hv' hu', zero_sub]
       unfold dartGap
-      rw [GS.fin_val_neg_one, ite_eq_left (Or.inr rfl)]
+      rw [Fin.val_neg_one_of_neZero, ite_eq_left (Or.inr rfl)]
   · rintro ⟨h5, hlen⟩
     obtain ⟨v, huv⟩ : ∃ v, (DG.CB N).Adj u v := by
       by_contra hno

@@ -172,12 +172,6 @@ private theorem reachable_of_mem_support {b : Sym2 W} {w : W} {c : G.Walk w w} (
     rw [Set.mem_singleton_iff] at hm
     exact hm ▸ c.edges_takeUntil_subset_edges hz he)⟩
 
-/-- An end of an edge of a walk is on the walk. -/
-private theorem mem_support_of_mem_edges {u v z : W} {c : G.Walk u v} {e : Sym2 W} (he : e ∈ c.edges) (hz : z ∈ e) :
-    z ∈ c.support := by
-  rw [← Sym2.other_spec hz] at he
-  exact c.fst_mem_support_of_mem_edges he
-
 /-- **Edges in one blob are on the same side of a bridge**: a bridge lies on no cycle, so the vertices of a cycle are
 joined to each other without it, and a chain of cycles sharing edges stays on one side. -/
 theorem reachable_of_inSameBlob {b : Sym2 W} (hb : G.IsBridge b) {r : W} {e f : Sym2 W} (hef : InSameBlob G e f)
@@ -186,8 +180,8 @@ theorem reachable_of_inSameBlob {b : Sym2 W} (hb : G.IsBridge b) {r : W} {e f : 
       ∀ z ∈ f, (G.deleteEdges {b}).Reachable r z := by
     rintro e f ⟨w, c, hc, hec, hfc⟩ ⟨z, hze, hz⟩ z' hz'
     have hbc : b ∉ c.edges := SimpleGraph.IsBridge.notMem_edges_of_isCycle hb hc
-    exact hz.trans ((reachable_of_mem_support hbc (mem_support_of_mem_edges hec hze)).symm.trans
-      (reachable_of_mem_support hbc (mem_support_of_mem_edges hfc hz')))
+    exact hz.trans ((reachable_of_mem_support hbc (SimpleGraph.Walk.mem_support_of_mem_edges hec hze)).symm.trans
+      (reachable_of_mem_support hbc (SimpleGraph.Walk.mem_support_of_mem_edges hfc hz')))
   induction hef with
   | single hef => exact step hef he
   | @tail g f' _ hgf ih =>

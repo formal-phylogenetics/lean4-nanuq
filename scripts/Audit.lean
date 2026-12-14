@@ -95,6 +95,8 @@ import all Nanuq.Algorithm.Step4
 import all Nanuq.Algorithm.Theorem36
 import all Nanuq.Algorithm.Theorem36Full
 import all Nanuq.Basic.Analysis.Convex.Topology
+import all Nanuq.Basic.Combinatorics.SimpleGraph.DeleteEdges
+import all Nanuq.Basic.Data.Fin.Basic
 import all Nanuq.Basic.Data.List.Basic
 import all Nanuq.Basic.Planar.Arc
 import all Nanuq.Basic.Planar.Arc.Chain

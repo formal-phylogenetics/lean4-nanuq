@@ -161,20 +161,11 @@ end Partition
 
 /-! ### Sets of positions around a circle -/
 
-/-- The successor of a position around the circle `Fin m`. -/
-private theorem CS.val_add_one {m : ℕ} [NeZero m] (hm : 2 ≤ m) (l : Fin m) :
-    (l + 1).val = if l.val + 1 < m then l.val + 1 else 0 := by
-  rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (by omega : 1 < m)]
-  split_ifs with h
-  · exact Nat.mod_eq_of_lt h
-  · have : l.val + 1 = m := by have := l.isLt; omega
-    rw [this, Nat.mod_self]
-
 /-- On a circle of at least two positions, a position is not its successor. -/
 private theorem CS.add_one_ne {m : ℕ} [NeZero m] (hm : 2 ≤ m) (l : Fin m) : l + 1 ≠ l := by
   intro h
   have := congrArg Fin.val h
-  rw [CS.val_add_one hm] at this
+  rw [Fin.val_add_one_of_neZero'] at this
   split_ifs at this <;> omega
 
 /-- The boundary of a set `S` of positions around the circle `Fin m`: the number of positions `l` with exactly one of
@@ -207,7 +198,7 @@ private theorem CS.bd_interval {m : ℕ} [NeZero m] {p q : ℕ} (hpq : p ≤ q) 
   refine (card_le_card fun l hl => ?_).trans (card_le_two (a := (⟨q, by omega⟩ : Fin m))
     (b := (⟨p, by omega⟩ : Fin m) - 1))
   simp only [mem_filter, mem_univ, true_and] at hl
-  have h1 := CS.val_add_one (by omega : 2 ≤ m) l
+  have h1 := Fin.val_add_one_of_neZero' l
   rw [mem_insert, mem_singleton]
   by_cases hl' : p ≤ l.val ∧ l.val ≤ q
   · left
@@ -956,7 +947,7 @@ theorem lemma32_order :
       exact ⟨hP.bd_posSet_le hτ hcs hs, hP.bd_posSet_le hτ hcs hs'⟩
     have hadj : ∀ i : Fin m, CS.bd {τ.symm i, τ.symm (i + 1)} ≤ 2 := by
       intro i
-      have hv := CS.val_add_one hm2 i
+      have hv := Fin.val_add_one_of_neZero' i
       have hi := i.isLt
       by_cases h0 : i.val = 0
       · rw [CS.pair_eq_posSet τ i (K := fun l => l.val ≤ 1) fun k => by
@@ -1095,7 +1086,7 @@ theorem lemma32_count (i : Fin m) :
         omega
       · exact absurd (he 0) (by simp)
   rw [hcard]
-  have hv := CS.val_add_one hm2 i
+  have hv := Fin.val_add_one_of_neZero' i
   have hi := i.isLt
   split_ifs at hv with hc
   · -- `i < m - 1`: the splits with index `i`

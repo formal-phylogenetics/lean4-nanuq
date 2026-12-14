@@ -180,7 +180,7 @@ theorem exists_deletion (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.
   -- an arc `g` of the segment from `b 2` to `b 3`, an edge of `N⁻`
   let i : Fin m := ⟨2, by omega⟩
   have hi1 : (i + 1).val = i.val + 1 := by
-    rcases GS.fin_add_one_cases i with ⟨-, h'⟩ | ⟨h', -⟩
+    rcases Fin.add_one_cases i with ⟨-, h'⟩ | ⟨h', -⟩
     · exact h'
     · simp only [i] at h'
       omega

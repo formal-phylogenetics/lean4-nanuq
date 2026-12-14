@@ -223,15 +223,6 @@ private theorem L33.reachable_getVert {k : K} {u v : W} (c : G.Walk u v) {i j : 
       (SimpleGraph.Adj.reachable (SimpleGraph.deleteEdges_adj.2 ⟨c.adj_getVert_succ (by omega), ?_⟩))
     exact h j hij (by omega)
 
-/-- An end of an edge of a walk is in its support. -/
-private theorem L33.mem_support_of_mem_edges {u v : W} {c : G.Walk u v} {e : Sym2 W} (he : e ∈ c.edges) {x : W}
-    (hx : x ∈ e) : x ∈ c.support := by
-  induction e using Sym2.ind with
-  | h a b =>
-    rcases Sym2.mem_iff.1 hx with rfl | rfl
-    · exact c.fst_mem_support_of_mem_edges he
-    · exact c.snd_mem_support_of_mem_edges he
-
 /-- Two vertices of a cycle other than `v` are joined in `G - v`: one of the two arcs of the cycle between them
 avoids `v`. -/
 private theorem L33.reachable_induce_of_isCycle [DecidableEq W] {u : W} {c : G.Walk u u} (hc : c.IsCycle) {v x y : W}
@@ -274,8 +265,8 @@ private theorem L33.reachable_induce_of_inSameBlob {e f : Sym2 W} (hef : InSameB
   induction hef with
   | single h =>
     obtain ⟨u, c, hc, he, hf⟩ := h
-    exact fun x hx y hy hxv hyv => L33.reachable_induce_of_isCycle hc (L33.mem_support_of_mem_edges he hx)
-      (L33.mem_support_of_mem_edges hf hy) hxv hyv
+    exact fun x hx y hy hxv hyv => L33.reachable_induce_of_isCycle hc (SimpleGraph.Walk.mem_support_of_mem_edges he hx)
+      (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hxv hyv
   | @tail g f _ hgf ih =>
     obtain ⟨u, c, hc, hg, hf⟩ := hgf
     intro x hx y hy hxv hyv
@@ -285,9 +276,9 @@ private theorem L33.reachable_induce_of_inSameBlob {e f : Sym2 W} (hef : InSameB
       by_cases hg₁ : g₁ = v
       · have hg₂ : g₂ ≠ v := fun h => hne (hg₁.trans h.symm)
         exact (ih x hx g₂ (Sym2.mem_mk_right _ _) hxv hg₂).trans (L33.reachable_induce_of_isCycle hc
-          (L33.mem_support_of_mem_edges hg (Sym2.mem_mk_right _ _)) (L33.mem_support_of_mem_edges hf hy) hg₂ hyv)
+          (SimpleGraph.Walk.mem_support_of_mem_edges hg (Sym2.mem_mk_right _ _)) (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hg₂ hyv)
       · exact (ih x hx g₁ (Sym2.mem_mk_left _ _) hxv hg₁).trans (L33.reachable_induce_of_isCycle hc
-          (L33.mem_support_of_mem_edges hg (Sym2.mem_mk_left _ _)) (L33.mem_support_of_mem_edges hf hy) hg₁ hyv)
+          (SimpleGraph.Walk.mem_support_of_mem_edges hg (Sym2.mem_mk_left _ _)) (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hg₁ hyv)
 
 /-- **A single blob is 2-connected**: a connected graph with a cycle, all of whose edges are in one blob, stays
 connected when a vertex `v` is removed, since every vertex is on an edge and edges in one blob are joined in `G - v`
@@ -571,18 +562,6 @@ end Arcs
 
 /-! ### Points on a circle -/
 
-/-- The value of `i + 1` in `Fin m`. -/
-private theorem L33.val_add_one {m : ℕ} [NeZero m] (i : Fin m) :
-    ((i + 1 : Fin m) : ℕ) = if i.val + 1 < m then i.val + 1 else 0 := by
-  have hi := i.isLt
-  rw [Fin.val_add, Fin.val_one']
-  split_ifs with h
-  · rw [Nat.mod_eq_of_lt (by omega : 1 < m), Nat.mod_eq_of_lt h]
-  · rcases Nat.lt_or_ge 1 m with hm | hm
-    · rw [Nat.mod_eq_of_lt hm, show i.val + 1 = m by omega, Nat.mod_self]
-    · obtain rfl : m = 1 := by omega
-      simp
-
 /-- The sum over the indices before `i` of `Fin m` is a sum over `range i`. -/
 private theorem L33.sum_filter_lt {m : ℕ} (f : Fin m → ℕ) (i : Fin m) :
     ∑ j ∈ univ.filter (· < i), f j = ∑ k ∈ range i, if hk : k < m then f ⟨k, hk⟩ else 0 := by
@@ -622,7 +601,7 @@ private theorem L33.eq_sum_of_le {m : ℕ} [NeZero m] (n q : Fin m → ℕ) {L :
     by_cases h₁ : k + 1 < m
     · rw [dite_eq_left h₁]
       rwa [ite_eq_left h₁, show (⟨k, hk⟩ + 1 : Fin m) = ⟨k + 1, h₁⟩ from
-        Fin.ext (by rw [L33.val_add_one, ite_eq_left h₁])] at this
+        Fin.ext (by rw [Fin.val_add_one_of_neZero', ite_eq_left h₁])] at this
     · rw [dite_eq_right h₁]
       rwa [ite_eq_right h₁] at this
   -- the gaps sum to `L`, so each is the count
@@ -1135,7 +1114,7 @@ private theorem L33.cycleSepCount_le {W : Type*} [Finite W] {G : SimpleGraph W} 
     rw [hnxt_def]
     split_ifs with h'
     · refine (hq (Fin.lt_def.2 ?_)).le
-      rw [L33.val_add_one, ite_eq_left h']
+      rw [Fin.val_add_one_of_neZero', ite_eq_left h']
       omega
     · exact (hqL i).le
   have hnxtL : nxt ≤ c.length := by
@@ -1147,7 +1126,7 @@ private theorem L33.cycleSepCount_le {W : Type*} [Finite W] {G : SimpleGraph W} 
     rw [hnxt_def]
     split_ifs with h'
     · exact hv _ x hx
-    · have hi0 : i + 1 = 0 := Fin.ext (by rw [L33.val_add_one, ite_eq_right h', Fin.val_zero])
+    · have hi0 : i + 1 = 0 := Fin.ext (by rw [Fin.val_add_one_of_neZero', ite_eq_right h', Fin.val_zero])
       rw [hi0] at hx
       rw [SimpleGraph.Walk.getVert_length, ← hv 0 x hx, hq0, SimpleGraph.Walk.getVert_zero]
   have hsub : (univ.filter fun s : Split X => IsCycleSplitAt N h s ∧

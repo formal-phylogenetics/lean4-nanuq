@@ -281,7 +281,7 @@ theorem source_last_val {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] (hm
     intro h'
     rw [← hO.base] at h'
     have := congrArg Fin.val (hO.inj h')
-    rw [GS.fin_val_neg_one] at this
+    rw [Fin.val_neg_one_of_neZero] at this
     simp at this
     omega
   have h0 : b (-1 + 1) = h := by rw [neg_add_cancel, hO.base]

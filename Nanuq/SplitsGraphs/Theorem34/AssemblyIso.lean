@@ -59,7 +59,7 @@ theorem farSide_swap (hH : H.Connected) (ℓ : X → U) {u v : U} (hb : H.IsBrid
   constructor
   · exact fun h₁ h₂ => not_reachable_and_reachable hb h₁ h₂
   · intro h
-    exact (reachable_or_deleteEdges hH u v (ℓ x)).resolve_right h
+    exact (hH.reachable_or_reachable_deleteEdges u v (ℓ x)).resolve_right h
 
 variable {W : Type*} {G : SimpleGraph W} {D : G.PlaneDrawing}
 

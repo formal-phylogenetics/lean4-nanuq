@@ -3,6 +3,7 @@ module
 public import Nanuq.SplitsGraphs.Proposition30
 public import Nanuq.SplitsGraphs.NetworkSplits
 public import Nanuq.SplitSystems.Circular
+public import Nanuq.Basic.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
 # The tree of blobs: Corollary 31
@@ -50,28 +51,6 @@ private theorem C31.nonempty {s : Split X} {A : Finset X} (hA : A ∈ s.val) : A
   · rw [mem_singleton.1 hA]
     exact h₂
 
-/-- Without the edge `uv`, every vertex of a connected graph is reachable from `u` or from `v`. -/
-private theorem C31.reachable_or {W : Type*} {G : SimpleGraph W} (hG : G.Connected) {u v : W} (w : W) :
-    (G.deleteEdges {s(u, v)}).Reachable u w ∨ (G.deleteEdges {s(u, v)}).Reachable v w := by
-  obtain ⟨q⟩ := hG.preconnected u w
-  suffices ∀ x (p : G.Walk x w), ((G.deleteEdges {s(u, v)}).Reachable u x ∨
-      (G.deleteEdges {s(u, v)}).Reachable v x) →
-      (G.deleteEdges {s(u, v)}).Reachable u w ∨ (G.deleteEdges {s(u, v)}).Reachable v w from
-    this u q (Or.inl .rfl)
-  intro x p
-  clear q
-  induction p with
-  | nil => exact id
-  | @cons x y z hxy p ih =>
-    intro hx
-    apply ih
-    by_cases he : s(x, y) = s(u, v)
-    · rcases Sym2.eq_iff.1 he with ⟨-, rfl⟩ | ⟨-, rfl⟩
-      · exact Or.inr .rfl
-      · exact Or.inl .rfl
-    · have hadj : (G.deleteEdges {s(u, v)}).Adj x y := SimpleGraph.deleteEdges_adj.2 ⟨hxy, he⟩
-      exact hx.imp (fun h => h.trans hadj.reachable) (fun h => h.trans hadj.reachable)
-
 /-- The colours of the edges of an outer-labelled planar splits graph on `S` are in `S`. -/
 private theorem C31.color_mem {W : Type*} [Finite W] {S : Set (Split X)} {G : SimpleGraph W}
     {σ : Sym2 W → Split X} {lab : X → W} {D : G.PlaneDrawing} (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D)
@@ -106,7 +85,7 @@ private theorem C31.mem_val_of_unique {W : Type*} [Finite W] {S : Set (Split X)}
   obtain ⟨A, hA, hsep⟩ := C31.separates h hs
   rw [hdel] at hsep
   set G' := G.deleteEdges {s(u, v)}
-  have hor := C31.reachable_or h.splitNetwork.connected (u := u) (v := v)
+  have hor := h.splitNetwork.connected.reachable_or_reachable_deleteEdges u v
   -- some label is reachable from `u`, else all labels would be reachable from `v`, on one side of `s`
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, G'.Reachable u (lab x₀) := by
     by_contra! hno
@@ -169,7 +148,7 @@ theorem graphTreeOfBlobs_eq_of_isFrontierMinimal {W : Type*} [Finite W] {S : Set
       rw [hvu]
       simp only [mem_compl, mem_filter, mem_univ, true_and]
       have hnr : ¬ (G.deleteEdges {s(u, v)}).Reachable u v := SimpleGraph.isBridge_iff.1 hbr
-      rcases C31.reachable_or hO.splitNetwork.connected (u := u) (v := v) (lab x) with h' | h'
+      rcases hO.splitNetwork.connected.reachable_or_reachable_deleteEdges u v (lab x) with h' | h'
       · exact ⟨fun hn => absurd h' hn, fun hv => absurd (h'.trans hv.symm) hnr⟩
       · exact ⟨fun _ => h', fun hv hu => hnr (hu.trans hv.symm)⟩
 

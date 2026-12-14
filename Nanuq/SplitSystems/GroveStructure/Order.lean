@@ -1,6 +1,7 @@
 module
 
 public import Nanuq.SplitSystems.GroveStructure.Clusters
+public import Nanuq.Basic.Data.Fin.Basic
 
 /-!
 # The vertices of a cycle in their order around it
@@ -48,26 +49,6 @@ structure _root_.Nanuq.CycleOrder (N : RootedNetwork V E X) (h : V) (m : ℕ) [N
   attach : ∀ u, (∃ x, IsAttachment N h x u) ↔ ∃ i, b i = u
 
 /-! ### Arithmetic of `Fin m` -/
-
-/-- The successor of an element of `Fin m` is the next number, or `0` after `-1 = m - 1`. -/
-theorem fin_add_one_cases {m : ℕ} [NeZero m] (l : Fin m) :
-    (l.val + 1 < m ∧ (l + 1).val = l.val + 1) ∨ (l.val + 1 = m ∧ l = -1) := by
-  rcases Nat.lt_or_ge (l.val + 1) m with h | h
-  · left
-    refine ⟨h, ?_⟩
-    rw [Fin.val_add, Fin.val_one', Nat.add_mod_mod, Nat.mod_eq_of_lt h]
-  · right
-    have hl : l.val + 1 = m := by have := l.isLt; omega
-    refine ⟨hl, ?_⟩
-    rw [eq_neg_iff_add_eq_zero, Fin.ext_iff, Fin.val_add, Fin.val_one', Nat.add_mod_mod, hl, Nat.mod_self]
-    rfl
-
-/-- `-1 = m - 1` in `Fin m`. -/
-theorem fin_val_neg_one {m : ℕ} [NeZero m] : (-1 : Fin m).val = m - 1 := by
-  rcases fin_add_one_cases (-1 : Fin m) with ⟨h, h'⟩ | ⟨h, -⟩
-  · rw [neg_add_cancel] at h'
-    simp at h'
-  · omega
 
 /-! ### Walks -/
 
@@ -369,12 +350,12 @@ theorem exists_cycleOrder (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : 
   have hb0 : b 0 = h := by simp [b, hEs]
   have hend : ∀ i : Fin m, (Ch[i.val]'i.isLt).2.2 = b (i + 1) := by
     intro i
-    rcases fin_add_one_cases i with ⟨hi, hi'⟩ | ⟨hi, rfl⟩
+    rcases Fin.add_one_cases i with ⟨hi, hi'⟩ | ⟨hi, rfl⟩
     · simp only [b, hi', hEs, List.getElem_cons_succ, List.getElem_map]
     · rw [neg_add_cancel, hb0]
       have : (Ch[((-1 : Fin m)).val]'(Fin.isLt _)) = Ch[m - 1]'(by omega) := by
         congr 1
-        rw [fin_val_neg_one]
+        rw [Fin.val_neg_one_of_neZero]
       rw [this, hlast, hcl]
   have hstep : ∀ i : Fin m, (Ch[i.val]'i.isLt).2 = (t i, b (i + 1)) := fun i => Prod.ext rfl (hend i)
   have hndC : (((Ch.map chunkSteps).flatten).map Prod.snd).Nodup := by rw [← hCh]; exact hndL
@@ -755,7 +736,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_lower (hO : CycleOrder N h m
     rcases hO.segment hN hBin hLevel hh₂ l with ⟨hP, hj⟩ | ⟨g, z, hP, hjg, hjt⟩
     · have hfl : f = t l := hl.resolve_right (by simp [hP])
       subst hfl
-      rcases fin_add_one_cases l with ⟨-, hl1⟩ | ⟨-, rfl⟩
+      rcases Fin.add_one_cases l with ⟨-, hl1⟩ | ⟨-, rfl⟩
       · by_cases hli : l = i
         · subst hli
           exact Or.inr (Or.inl (hi.resolve_right (by simp [hP])).symm)
@@ -765,7 +746,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_lower (hO : CycleOrder N h m
           omega
       · exact Or.inr (Or.inr hd)
     · rcases hl with rfl | hl
-      · rcases fin_add_one_cases l with ⟨-, hl1⟩ | ⟨-, rfl⟩
+      · rcases Fin.add_one_cases l with ⟨-, hl1⟩ | ⟨-, rfl⟩
         · by_cases hcase : l = i ∧ g ≠ e
           · obtain ⟨rfl, hge⟩ := hcase
             refine Or.inr (Or.inl (hi.resolve_right ?_).symm)
@@ -794,7 +775,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_lower (hO : CycleOrder N h m
   -- the ends of `e`
   have hsucc : e = t i → (i + 1).val = i.val + 1 := by
     intro hei
-    rcases fin_add_one_cases i with ⟨-, hi1⟩ | ⟨-, rfl⟩
+    rcases Fin.add_one_cases i with ⟨-, hi1⟩ | ⟨-, rfl⟩
     · exact hi1
     · exact absurd hei hne
   have hends : ∃ a a', N.Joins e a a' ∧ ¬ Q a ∧ Q a' := by
@@ -838,10 +819,10 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_upper (hO : CycleOrder N h m
   have he : e ∉ N.deletedArcs c := notMem_deletedArcs_of_indegree hN c het.le
   have hne := hO.ne_last_of_isTreeArc hN hBin hLevel hh₂ het
   obtain ⟨hfa₁, hfa₂⟩ := hO.first_mem_deletedArcs hN hBin hLevel hh₂ c hd
-  have hm1 := fin_val_neg_one (m := m)
+  have hm1 := Fin.val_neg_one_of_neZero (m := m)
   have him : i.val ≤ m - 1 := by have := i.isLt; omega
   have hneg : ∀ {l : Fin m}, l.val + 1 = m → l = -1 := fun {l} hl => by
-    rcases fin_add_one_cases l with ⟨h₁, -⟩ | ⟨-, h₂⟩
+    rcases Fin.add_one_cases l with ⟨h₁, -⟩ | ⟨-, h₂⟩
     · omega
     · exact h₂
   set Q : V → Prop := fun z => (∃ l, b l = z ∧ 1 ≤ l.val ∧ l.val ≤ i.val) ∨
@@ -879,7 +860,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_upper (hO : CycleOrder N h m
     rcases hO.segment hN hBin hLevel hh₂ l with ⟨hP, hj⟩ | ⟨g, z, hP, hjg, hjt⟩
     · have hfl : f = t l := hl.resolve_right (by simp [hP])
       subst hfl
-      rcases fin_add_one_cases l with ⟨-, hl1⟩ | ⟨hlm, rfl⟩
+      rcases Fin.add_one_cases l with ⟨-, hl1⟩ | ⟨hlm, rfl⟩
       · by_cases h0 : l.val = 0 ∧ 0 < i.val
         · obtain rfl := hb0 h0.1
           exact Or.inr (Or.inr (hfa₁ hP))
@@ -900,7 +881,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_upper (hO : CycleOrder N h m
         simp only [Fin.val_zero]
         omega
     · rcases hl with rfl | hl
-      · rcases fin_add_one_cases l with ⟨-, hl1⟩ | ⟨hlm, rfl⟩
+      · rcases Fin.add_one_cases l with ⟨-, hl1⟩ | ⟨hlm, rfl⟩
         · by_cases hcase : l = i ∧ e = t i
           · obtain ⟨rfl, hei⟩ := hcase
             exact Or.inr (Or.inl hei.symm)
@@ -942,7 +923,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_upper (hO : CycleOrder N h m
               omega
   have hsucc : e = t i → (i + 1).val = i.val + 1 := by
     intro hei
-    rcases fin_add_one_cases i with ⟨-, hi1⟩ | ⟨-, rfl⟩
+    rcases Fin.add_one_cases i with ⟨-, hi1⟩ | ⟨-, rfl⟩
     · exact hi1
     · exact absurd hei hne
   have hends : ∃ a a', N.Joins e a a' ∧ ¬ Q a ∧ Q a' := by
@@ -963,7 +944,7 @@ theorem _root_.Nanuq.CycleOrder.displayedCluster_eq_upper (hO : CycleOrder N h m
           obtain rfl := hb0 h0
           exact he (hfa₂ e z hP)
         have het' : e ≠ t i := by
-          rcases fin_add_one_cases i with ⟨-, hi1⟩ | ⟨-, rfl⟩
+          rcases Fin.add_one_cases i with ⟨-, hi1⟩ | ⟨-, rfl⟩
           · exact hO.ne_of_segment hi1 hP hjg hjt
           · exact hne
         refine ⟨z, b i, hjg.symm, ?_, by rw [Qb]; omega⟩

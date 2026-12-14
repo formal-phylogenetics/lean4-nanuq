@@ -77,7 +77,7 @@ theorem eq_of_block (h4 : 4 ≤ m) {i i' a : ℕ} (h₁ : dartPos m i ≤ a) (h�
 last one. -/
 theorem dartPos_add_dartGap_mod [NeZero m] (h4 : 4 ≤ m) (i : Fin m) :
     (dartPos m i + dartGap m i) % dartPos m m = dartPos m ((i + 1 : Fin m) : ℕ) := by
-  rw [← dartPos_succ, DG.fin_val_add_one]
+  rw [← dartPos_succ, Fin.val_add_one_of_neZero]
   have hi := i.isLt
   split_ifs with h
   · rw [h, Nat.mod_self]

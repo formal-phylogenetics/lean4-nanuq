@@ -419,7 +419,7 @@ theorem _root_.Nanuq.CycleOrder.isTreeArc_t {h : V} {m : ℕ} [NeZero m] {b : Fi
     rw [hO.inj hj]
     simp
   have hsucc : (i + 1).val = i.val + 1 := by
-    rcases fin_add_one_cases i with ⟨-, h'⟩ | ⟨h', -⟩
+    rcases Fin.add_one_cases i with ⟨-, h'⟩ | ⟨h', -⟩
     · exact h'
     · omega
   have hth : N.graph.target (t i) ≠ h := by

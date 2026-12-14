@@ -2,6 +2,7 @@ module
 
 public import Nanuq.SplitsGraphs.DartGraph
 public import Nanuq.SplitsGraphs.Theorem34.Classes
+public import Nanuq.Basic.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
 # Theorem 34: the sides of the edges of `N_c^u`
@@ -35,28 +36,6 @@ namespace Nanuq.T34
 section Graph
 
 variable {U : Type*} {H : SimpleGraph U}
-
-/-- Without the edge `ab`, every vertex of a connected graph is joined to `a` or to `b`. -/
-theorem reachable_or_deleteEdges (hH : H.Connected) (a b w : U) :
-    (H.deleteEdges {s(a, b)}).Reachable a w ∨ (H.deleteEdges {s(a, b)}).Reachable b w := by
-  obtain ⟨q⟩ := hH.preconnected a w
-  suffices ∀ x (p : H.Walk x w), ((H.deleteEdges {s(a, b)}).Reachable a x ∨
-      (H.deleteEdges {s(a, b)}).Reachable b x) →
-      (H.deleteEdges {s(a, b)}).Reachable a w ∨ (H.deleteEdges {s(a, b)}).Reachable b w from
-    this a q (Or.inl .rfl)
-  intro x p
-  clear q
-  induction p with
-  | nil => exact id
-  | @cons x y z hxy p ih =>
-    intro hx
-    apply ih
-    by_cases he : s(x, y) = s(a, b)
-    · rcases Sym2.eq_iff.1 he with ⟨-, rfl⟩ | ⟨-, rfl⟩
-      · exact Or.inr .rfl
-      · exact Or.inl .rfl
-    · have hadj : (H.deleteEdges {s(a, b)}).Adj x y := SimpleGraph.deleteEdges_adj.2 ⟨hxy, he⟩
-      exact hx.imp (fun h => h.trans hadj.reachable) (fun h => h.trans hadj.reachable)
 
 /-- No vertex is joined to both ends of a bridge without it. -/
 theorem not_reachable_and_reachable {a b w : U} (hb : H.IsBridge s(a, b))
@@ -304,7 +283,7 @@ theorem reachable_iff_mem_of_dart (hX : 2 ≤ Fintype.card X) {d : TildeE N univ
   · intro h
     exact (LO.mem_iff_of_reachable key h).1 hcS
   · intro hw
-    rcases reachable_or_deleteEdges (connected_CG hN hBin hLevel hX) u v w with h | h
+    rcases (connected_CG hN hBin hLevel hX).reachable_or_reachable_deleteEdges u v w with h | h
     · exact absurd ((LO.mem_iff_of_reachable key h).2 hw) htS
     · exact h
 

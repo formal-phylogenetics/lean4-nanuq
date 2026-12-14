@@ -119,12 +119,6 @@ section Lift
 
 variable {W W' : Type*} {G : SimpleGraph W} {G' : SimpleGraph W'}
 
-/-- An end of an edge of a walk is on the walk. -/
-private theorem mem_support_of_mem {u v z : W} {p : G.Walk u v} {e : Sym2 W} (he : e ∈ p.edges) (hz : z ∈ e) :
-    z ∈ p.support := by
-  rw [← Sym2.other_spec hz] at he
-  exact p.fst_mem_support_of_mem_edges he
-
 /-- **Lifting a cycle along a map injective on a cycle**: for a cycle `Z` of `G` and a map `π` of the vertices
 injective on `Z`, a cycle `c'` of `G'` each of whose edges is the image of an edge of `Z` lifts to a cycle `c` of `G`
 through the vertices of `Z`, along the edges of `Z`, with `π (c.getVert j) = c'.getVert j`. The inverse of `π` on `Z`
@@ -141,7 +135,7 @@ theorem exists_lift {π : W → W'} {z₀ : W} {Z : G.Walk z₀ z₀} (hinj : Se
     obtain ⟨e', he', hve'⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hc'.not_nil).1 hv'
     obtain ⟨e, he, rfl⟩ := hedge e' he'
     obtain ⟨z, hz, rfl⟩ := Sym2.mem_map.1 hve'
-    exact ⟨z, mem_support_of_mem he hz, rfl⟩
+    exact ⟨z, SimpleGraph.Walk.mem_support_of_mem_edges he hz, rfl⟩
   have hψ : ∀ v' ∈ c'.support, ψ v' ∈ Z.support ∧ π (ψ v') = v' := fun v' hv' =>
     ⟨Function.invFunOn_mem (hsupp v' hv'), Function.invFunOn_eq (hsupp v' hv')⟩
   have hψπ : ∀ z ∈ Z.support, ψ (π z) = z := fun z hz =>
@@ -152,8 +146,8 @@ theorem exists_lift {π : W → W'} {z₀ : W} {Z : G.Walk z₀ z₀} (hinj : Se
     obtain ⟨e, he, hee⟩ := hedge _ hab
     induction e using Sym2.ind with
     | _ z₁ z₂ =>
-      have hz₁ := mem_support_of_mem he (Sym2.mem_mk_left z₁ z₂)
-      have hz₂ := mem_support_of_mem he (Sym2.mem_mk_right z₁ z₂)
+      have hz₁ := SimpleGraph.Walk.mem_support_of_mem_edges he (Sym2.mem_mk_left z₁ z₂)
+      have hz₂ := SimpleGraph.Walk.mem_support_of_mem_edges he (Sym2.mem_mk_right z₁ z₂)
       rw [Sym2.map_mk, Sym2.eq_iff] at hee
       rcases hee with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rwa [hψπ z₁ hz₁, hψπ z₂ hz₂]
@@ -650,7 +644,7 @@ theorem exists_isDartFrontier :
       ∃ i : Fin m, z = c.getVert (dartPos m i) ∧ cycleBlock N h (b i) ∈ (σ s(z, v)).val := by
     intro z hz v hadj hr
     obtain ⟨e, he, hze⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hc.not_nil).1 hz
-    have hzaway := hZaway z (mem_support_of_mem ((hcZe e).1 he) hze)
+    have hzaway := hZaway z (SimpleGraph.Walk.mem_support_of_mem_edges ((hcZe e).1 he) hze)
     have hrS := color_mem hnet (G.mem_edgeSet.2 hadj)
     obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC h4 hO (s' := σ s(z, v))
       fun s hs' => (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.2 s _ hs' hrS hr

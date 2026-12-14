@@ -41,38 +41,12 @@ section Fin
 
 variable {m : ℕ} [NeZero m]
 
-/-- The successor in `Fin m`. -/
-theorem fin_val_add_one (i : Fin m) : (i + 1).val = if i.val + 1 = m then 0 else i.val + 1 := by
-  rw [Fin.val_add, Fin.val_one']
-  have := i.isLt
-  rcases Nat.lt_or_ge 1 m with hm | hm
-  · rw [Nat.mod_eq_of_lt hm]
-    split_ifs with h
-    · rw [h, Nat.mod_self]
-    · exact Nat.mod_eq_of_lt (by omega)
-  · have hm1 : m = 1 := by have := NeZero.pos m; omega
-    subst hm1
-    simp
-
-/-- The predecessor in `Fin m`. -/
-theorem fin_val_sub_one (i : Fin m) : (i - 1).val = if i.val = 0 then m - 1 else i.val - 1 := by
-  have h := fin_val_add_one (i - 1)
-  rw [sub_add_cancel] at h
-  have := (i - 1).isLt
-  have := i.isLt
-  split_ifs at h ⊢ with h₁ h₂ h₂ <;> omega
-
-/-- The opposite in `Fin m`. -/
-theorem fin_val_neg (i : Fin m) : (-i).val = if i.val = 0 then 0 else m - i.val := by
-  rw [Fin.val_neg]
-  simp only [Fin.ext_iff, Fin.val_zero]
-
 /-- Two indices that differ by `1` or `2` are distinct when `m ≥ 3`. -/
 theorem fin_ne_of_three_le (h3 : 3 ≤ m) {i j : Fin m}
     (h : i + 1 = j ∨ i + 1 + 1 = j ∨ j + 1 = i ∨ j + 1 + 1 = i) : i ≠ j := by
   rintro rfl
-  have h₁ := fin_val_add_one i
-  have h₂ := fin_val_add_one (i + 1)
+  have h₁ := Fin.val_add_one_of_neZero i
+  have h₂ := Fin.val_add_one_of_neZero (i + 1)
   have := i.isLt
   rcases h with h | h | h | h <;> rw [Fin.ext_iff] at h <;> split_ifs at h₁ h₂ <;> omega
 
