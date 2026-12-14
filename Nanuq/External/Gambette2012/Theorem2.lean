@@ -1,6 +1,5 @@
 module
 
-public import Nanuq.SplitSystems.Splits
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -19,6 +18,8 @@ all trees on `X` displayed on `N`."
 The source's terms (its Section 2):
 
 * "the graphs and directed graphs we consider do not have multiple edges or arcs": `SimpleGraph`.
+* `IsSplit`, `Split`: "a split `S = A|Ā` is a bipartition of `X` into two nonempty and complementary sets", as the
+  unordered pair `{A, Aᶜ}` of its sides.
 * `UnrootedNetwork`, `IsPhylogenetic` (Definition 2): "a loopless graph whose vertices have either degree 3 (internal
   vertices), or degree 1 (the leaves), and such that its set `L(N)` of leaves is bijectively labeled by `X`".
 * `SameBlob`: "the blobs of an undirected graph are its maximal bridgeless components"; `IsLevel` (Definition 2): "an
@@ -33,7 +34,7 @@ The source's terms (its Section 2):
   disconnects `A` and `Ā`"; `networkSplits` (Definition 5): "consistent with an unrooted phylogenetic tree contained in
   `N`", and `𝒮(N)` the set of them.
 * `IsCircularG`: "It is circular if there exists an order `σ` on `X` such that for any split `A|Ā` of `S`, `A` or `Ā` is
-  an interval of `σ`"; `isCircularG_iff` proves it is NANUQ's Definition 11.
+  an interval of `σ`", the intervals being the sets `orderInterval σ p q` of the `σ i` with `p ≤ i ≤ q`.
 
 `theorem2` is the source's Theorem 2, on at least two taxa. On a single taxon there is no unrooted level-1 network, while
 the empty split system is circular, so the statement needs `2 ≤ |X|` (`not_theorem2_of_card_eq_one`).
@@ -64,6 +65,24 @@ open scoped Classical
 namespace External.Gambette2012
 
 variable {W X : Type*}
+
+section Splits
+
+variable [Fintype X] [DecidableEq X]
+
+/-- A split `A|Ā` of `X`, the unordered pair of its sides: "a split `S = A|Ā` is a bipartition of `X` into two nonempty
+and complementary sets" (Section 2). -/
+def IsSplit (s : Finset (Finset X)) : Prop :=
+  ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ s = {A, Aᶜ}
+
+/-- The splits of `X`. -/
+abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
+
+/-- The interval `{σ p, …, σ q}` of an order `σ` of `X`, counted from `0`: the `σ i` with `p ≤ i ≤ q`. -/
+def orderInterval (σ : Fin (Fintype.card X) ≃ X) (p q : ℕ) : Finset X :=
+  univ.filter fun x => p ≤ (σ.symm x : ℕ) ∧ (σ.symm x : ℕ) ≤ q
+
+end Splits
 
 /-- A graph with taxa at some of its vertices. -/
 structure UnrootedNetwork (W X : Type*) where
@@ -117,7 +136,7 @@ def IsSplitOfTree (T : UnrootedNetwork W X) (A : Finset X) : Prop :=
 variable [Fintype X] [DecidableEq X]
 
 /-- **Definition 5**, `𝒮(N)`: the splits consistent with an unrooted phylogenetic tree contained in `N`. -/
-def networkSplits : Set (Nanuq.Split X) :=
+def networkSplits : Set (Split X) :=
   {s | ∃ A ∈ s.val, ∃ (n : ℕ) (T : UnrootedNetwork (Fin n) X), T.IsPhylogeneticTree ∧ N.IsContained T ∧
     IsSplitOfTree T A}
 
@@ -131,12 +150,12 @@ local macro "fin_omega" : tactic =>
 
 /-- The source's circular split systems: for an order `σ` of `X`, every split has a side that is an interval
 `{σ p, …, σ q}`. -/
-def IsCircularG (S : Set (Nanuq.Split X)) : Prop :=
+def IsCircularG (S : Set (Split X)) : Prop :=
   ∃ σ : Fin (Fintype.card X) ≃ X, ∀ s ∈ S, ∃ A ∈ s.val, ∃ p q : ℕ, p ≤ q ∧ q < Fintype.card X ∧
-    A = Nanuq.orderInterval σ p q
+    A = orderInterval σ p q
 
 /-- The two sides of a split are nonempty and complementary. -/
-theorem compl_mem_split {s : Nanuq.Split X} {A : Finset X} (hA : A ∈ s.val) :
+theorem compl_mem_split {s : Split X} {A : Finset X} (hA : A ∈ s.val) :
     Aᶜ ∈ s.val ∧ A.Nonempty ∧ Aᶜ.Nonempty := by
   obtain ⟨B, hB, hB', hs⟩ := s.property
   rw [hs] at hA ⊢
@@ -146,49 +165,18 @@ theorem compl_mem_split {s : Nanuq.Split X} {A : Finset X} (hA : A ∈ s.val) :
     subst h
     exact ⟨by simp, hB', by simpa using hB⟩
 
-/-- **The source's circular split systems are NANUQ's** (Definition 11): a side that is an interval may be taken to avoid
-the last element, by passing to the complement. -/
-theorem isCircularG_iff (S : Set (Nanuq.Split X)) : IsCircularG S ↔ Nanuq.IsCircular S := by
-  constructor
-  · rintro ⟨σ, h⟩
-    refine ⟨σ, fun s hs => ?_⟩
-    obtain ⟨A, hA, p, q, hpq, hq, rfl⟩ := h s hs
-    by_cases hq' : q + 1 < Fintype.card X
-    · exact ⟨p, q, hpq, hq', hA⟩
-    -- the interval ends at the last element: its complement is an interval avoiding it
-    obtain ⟨hAc, -, hne⟩ := compl_mem_split hA
-    have hp : 0 < p := by
-      obtain ⟨x, hx⟩ := hne
-      simp only [Nanuq.orderInterval, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and,
-        not_and, not_le] at hx
-      have := (σ.symm x).isLt
-      by_contra hp0
-      have := hx (by omega)
-      omega
-    refine ⟨0, p - 1, Nat.zero_le _, by omega, ?_⟩
-    convert hAc using 1
-    ext x
-    simp only [Nanuq.orderInterval, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and,
-      not_and, not_le]
-    have := (σ.symm x).isLt
-    omega
-  · rintro ⟨σ, h⟩
-    refine ⟨σ, fun s hs => ?_⟩
-    obtain ⟨p, q, hpq, hq, hmem⟩ := h s hs
-    exact ⟨_, hmem, p, q, hpq, by omega, rfl⟩
-
 omit [DecidableEq X] in
 /-- A nonempty set of taxa that holds every taxon between two of its taxa in the order `σ` is an interval of `σ`. -/
 theorem exists_eq_orderInterval (σ : Fin (Fintype.card X) ≃ X) {A : Finset X} (hA : A.Nonempty)
     (hconv : ∀ x y z, x ∈ A → z ∈ A → σ.symm x < σ.symm y → σ.symm y < σ.symm z → y ∈ A) :
-    ∃ p q : ℕ, p ≤ q ∧ q < Fintype.card X ∧ A = Nanuq.orderInterval σ p q := by
+    ∃ p q : ℕ, p ≤ q ∧ q < Fintype.card X ∧ A = orderInterval σ p q := by
   obtain ⟨a, ha, hpa⟩ := A.exists_mem_eq_inf' hA (fun x => (σ.symm x : ℕ))
   obtain ⟨b, hb, hqb⟩ := A.exists_mem_eq_sup' hA (fun x => (σ.symm x : ℕ))
   refine ⟨σ.symm a, σ.symm b, ?_, (σ.symm b).isLt, ?_⟩
   · rw [← hpa, ← hqb]
     exact (A.inf'_le _ ha).trans (A.le_sup' (fun x => (σ.symm x : ℕ)) ha)
   ext y
-  simp only [Nanuq.orderInterval, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [orderInterval, Finset.mem_filter, Finset.mem_univ, true_and]
   constructor
   · intro hy
     exact ⟨hpa ▸ A.inf'_le _ hy, hqb ▸ A.le_sup' (fun x => (σ.symm x : ℕ)) hy⟩
@@ -244,7 +232,7 @@ theorem isConnSet_preimage {W W' : Type*} {G : SimpleGraph W} {T : SimpleGraph W
 /-- **Definition 5 gives Definition 7** (one direction of Proposition 2 of the source): for a split consistent with a
 tree contained in `N`, the vertices of `N` sent to one side of the edge of the tree form a connected set, the others too,
 and the taxa at the first are a side of the split. -/
-theorem exists_isConnSet_of_mem_networkSplits {W : Type*} {N : UnrootedNetwork W X} {s : Nanuq.Split X}
+theorem exists_isConnSet_of_mem_networkSplits {W : Type*} {N : UnrootedNetwork W X} {s : Split X}
     (hs : s ∈ N.networkSplits) :
     ∃ A ∈ s.val, ∃ P : Set W, IsConnSet N.graph P ∧ IsConnSet N.graph Pᶜ ∧ ∀ x, x ∈ A ↔ N.leaf x ∈ P := by
   obtain ⟨A, hA, m, T, hT, ⟨φ, -, hfib, hleaf, hlift⟩, u, v, huv, hsplit⟩ := hs
@@ -274,7 +262,7 @@ the taxa are ordered by a traversal of the spanning tree left by the removal of 
 that goes around each cycle (`Frame.exists_order`): in this order the taxa on one side of each such bipartition are
 consecutive. -/
 theorem isCircularG_of_isLevelOneNetwork {W : Type*} [Fintype W] {N : UnrootedNetwork W X}
-    (hN : N.IsLevelOneNetwork) (x₀ : X) {S : Set (Nanuq.Split X)} (hS : S ⊆ N.networkSplits) : IsCircularG S := by
+    (hN : N.IsLevelOneNetwork) (x₀ : X) {S : Set (Split X)} (hS : S ⊆ N.networkSplits) : IsCircularG S := by
   obtain ⟨R, hRsub, hTree, hblob⟩ := hN.level
   set F : Frame W := ⟨N.graph, R, RootedTree.ofIsTree hTree (N.leaf x₀), rfl⟩
   have hU : F.UniqueCrossing := Frame.uniqueCrossing_of_blob (F := F) hRsub hblob
@@ -319,7 +307,7 @@ theorem isLevelOneNetwork_of_isTree {m : ℕ} {N : UnrootedNetwork (Fin m) X} (h
 
 /-- A split with a single taxon on one side is consistent with a phylogenetic tree: the edge of its leaf. -/
 theorem mem_networkSplits_of_singleton {m : ℕ} {N : UnrootedNetwork (Fin m) X} (hN : N.IsPhylogeneticTree)
-    {s : Nanuq.Split X} {x : X} (hx : {x} ∈ s.val) : s ∈ N.networkSplits := by
+    {s : Split X} {x : X} (hx : {x} ∈ s.val) : s ∈ N.networkSplits := by
   refine ⟨{x}, hx, m, N, hN, ⟨id, Function.surjective_id,
     fun t => connected_induce_of_star (c := t) rfl fun w hw => Or.inl hw, fun _ => rfl,
     fun t t' h => ⟨t, t', h, rfl, rfl⟩⟩, ?_⟩
@@ -338,7 +326,7 @@ theorem mem_networkSplits_of_singleton {m : ℕ} {N : UnrootedNetwork (Fin m) X}
     exact hN.phylogenetic.leaf_injective this
 
 /-- On at most three taxa, a split has a single taxon on one side. -/
-theorem exists_singleton_mem (hX : Fintype.card X ≤ 3) (s : Nanuq.Split X) : ∃ x, {x} ∈ s.val := by
+theorem exists_singleton_mem (hX : Fintype.card X ≤ 3) (s : Split X) : ∃ x, {x} ∈ s.val := by
   obtain ⟨B, hB, hB', hs⟩ := s.property
   have hc := Finset.card_add_card_compl B
   have h₁ := hB.card_pos
@@ -418,8 +406,8 @@ at `p` is contained in the network (`catMap`), and its edge after the first `q -
 others (`caterpillar_split`). -/
 theorem exists_cycleNetwork (hX : 4 ≤ Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) :
     ∃ (m : ℕ) (N : UnrootedNetwork (Fin m) X), N.IsLevelOneNetwork ∧
-      ∀ s : Nanuq.Split X, ∀ A ∈ s.val, ∀ p q : ℕ, p ≤ q → q < Fintype.card X →
-        A = Nanuq.orderInterval σ p q → s ∈ N.networkSplits := by
+      ∀ s : Split X, ∀ A ∈ s.val, ∀ p q : ℕ, p ≤ q → q < Fintype.card X →
+        A = orderInterval σ p q → s ∈ N.networkSplits := by
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card X = n := ⟨_, rfl⟩
   have hσ : ∀ x, (σ.symm x : ℕ) < n := fun x => hn ▸ (σ.symm x).isLt
   set N : UnrootedNetwork (Fin (n + n)) X := ⟨cycleNet n, fun x => ⟨σ.symm x + n, by have := hσ x; omega⟩⟩
@@ -472,7 +460,7 @@ theorem exists_cycleNetwork (hX : 4 ≤ Fintype.card X) (σ : Fin (Fintype.card 
   obtain ⟨-, -, ⟨y, hy⟩⟩ := compl_mem_split hA
   have hm : q - p + 1 + 1 ≤ n := by
     rw [hAeq] at hy
-    simp only [Nanuq.orderInterval, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [orderInterval, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and,
       not_and, not_le] at hy
     have := hσ y
     by_contra h
@@ -515,13 +503,13 @@ theorem exists_cycleNetwork (hX : 4 ≤ Fintype.card X) (σ : Fin (Fintype.card 
   obtain ⟨u, v, huv, hreach⟩ := caterpillar_split (n := n) (m := q - p + 1) (by omega) (by omega) hm
   refine ⟨A, hA, _, T, hT, hcont, u, v, huv, fun x => ?_⟩
   rw [hreach, hleafT, hAeq]
-  simp only [Nanuq.orderInterval, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [orderInterval, Finset.mem_filter, Finset.mem_univ, true_and]
   have := rot_spec (hσ x) hp
   omega
 
 /-- **The forward direction of Theorem 2**: a circular split system is consistent with an unrooted level-1 network:
 attach the taxa to a cycle in the circular order; on two or three taxa, to an edge or a star. -/
-theorem exists_isLevelOneNetwork_of_isCircularG (hX : 2 ≤ Fintype.card X) {S : Set (Nanuq.Split X)}
+theorem exists_isLevelOneNetwork_of_isCircularG (hX : 2 ≤ Fintype.card X) {S : Set (Split X)}
     (hS : IsCircularG S) :
     ∃ (n : ℕ) (N : UnrootedNetwork (Fin n) X), N.IsLevelOneNetwork ∧ S ⊆ N.networkSplits := by
   by_cases h4 : 4 ≤ Fintype.card X
@@ -539,7 +527,7 @@ that `S ⊆ 𝒮(N)`", on at least two taxa. The forward direction is the source
 circular order, or, on two or three taxa, to an edge or a star (`exists_isLevelOneNetwork_of_isCircularG`). The converse
 orders the taxa by a traversal of a spanning tree of `N` that goes around its cycles, where the source uses an
 outerplanar embedding (`isCircularG_of_isLevelOneNetwork`). -/
-theorem theorem2 (hX : 2 ≤ Fintype.card X) (S : Set (Nanuq.Split X)) :
+theorem theorem2 (hX : 2 ≤ Fintype.card X) (S : Set (Split X)) :
     IsCircularG S ↔
       ∃ (n : ℕ) (N : UnrootedNetwork (Fin n) X), N.IsLevelOneNetwork ∧ S ⊆ N.networkSplits := by
   refine ⟨exists_isLevelOneNetwork_of_isCircularG hX, fun ⟨n, N, hN, hS⟩ => ?_⟩
@@ -551,7 +539,7 @@ single taxon. A leaf of the spanning tree left by the removal of one edge per bl
 degree `3` with one edge in the tree has two removed edges, both in its blob. A tree with an edge has two leaves, and
 the leaf of the network has an edge. -/
 theorem not_theorem2_of_card_eq_one (hX : Fintype.card X = 1) :
-    IsCircularG (∅ : Set (Nanuq.Split X)) ∧
+    IsCircularG (∅ : Set (Split X)) ∧
       ¬ ∃ (n : ℕ) (N : UnrootedNetwork (Fin n) X), N.IsLevelOneNetwork := by
   refine ⟨⟨(Fintype.equivFin X).symm, fun s hs => absurd hs (Set.notMem_empty s)⟩, ?_⟩
   rintro ⟨n, N, hN⟩

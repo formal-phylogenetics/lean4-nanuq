@@ -1,6 +1,7 @@
 module
 
 public import Nanuq.SplitSystems.Circular.Defs
+public import Nanuq.SplitSystems.Circular.Gambette
 public import Nanuq.SplitSystems.Circular.LevelOne
 public import Nanuq.SplitSystems.Circular.GroveTrees
 public import Nanuq.SplitSystems.GroveBridge
@@ -21,7 +22,8 @@ one of them (`isLevelOneNetwork_contractedUnderlying`) and on which `𝒮(N⁻)`
 (`minusSplits_subset_contractedUnderlying`), by the argument of Lemma 25.
 
 * `minusSplits_subset_minusUnderlying` (`cl:minus-sub-u`): `𝒮(N⁻) ⊆ 𝒮(N^u)`, with `N^u` the network `minusUnderlying`
-  (`Nanuq/SplitSystems/Circular/Defs.lean`).
+  (`Nanuq/SplitSystems/Circular/Defs.lean`) and the splits of `𝒮(N⁻)` read as those of Gambette et al. through
+  `splitToGambette` (`Nanuq/SplitSystems/Circular/Gambette.lean`).
 * `minusSplits_subset_contractedUnderlying`: `𝒮(N⁻) ⊆ 𝒮(N_c^u)`; `N_c^u` (`contractedUnderlying`) is a level-1 network
   of Gambette et al. (`isLevelOneNetwork_contractedUnderlying`, `Nanuq/SplitSystems/Circular/LevelOne.lean`).
 * `corollary16`: **Corollary 16**, `𝒮(N⁻)` is circular.
@@ -46,10 +48,11 @@ variable {V E X : Type*} [Fintype V] [Fintype E] [Fintype X] [DecidableEq X]
 changing no tree (Lemma 25's argument). By Lemma 25 (`groveOf_contractedMinus`), each tree of the grove is displayed on
 `N_c⁻` by Definition 13 as printed, and each side of its splits is a side of a split of a tree contained in `N_c^u`
 (`CC.exists_contained_of_isDisplayedTree`), as for `N^u` in `minusSplits_subset_minusUnderlying`: the vertices of
-`N_c⁻` have degree at most three (`CC.nodeDegree_tildeGraph_le`). -/
+`N_c⁻` have degree at most three (`CC.nodeDegree_tildeGraph_le`). `𝒮(N_c^u)` is a set of splits of Gambette et al., and
+the splits of `𝒮(N⁻)` are read as theirs through `splitToGambette`. -/
 theorem minusSplits_subset_contractedUnderlying {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) (hX : 2 ≤ Fintype.card X) :
-    (minusSplits N : Set (Split X)) ⊆ (contractedUnderlying hN hX).networkSplits := by
+    splitToGambette '' (minusSplits N : Set (Split X)) ⊆ (contractedUnderlying hN hX).networkSplits := by
   set S := contractedMinus hN hX
   have hq : 2 ≤ #(univ : Finset X) := by rwa [card_univ]
   have hinj : Function.Injective S.leaf := fun x y h =>
@@ -57,7 +60,7 @@ theorem minusSplits_subset_contractedUnderlying {N : RootedNetwork V E X} (hN : 
       (hv := Quartet.isKept_leaf' hN hq (mem_univ x)) h)
   have hleaf : ∀ x, Allman2023.nodeDegree S.graph (S.leaf x) = 1 := fun x =>
     Quartet.nodeDegree_toV_leaf hN (Quartet.isKept_leaf' hN hq (mem_univ x))
-  intro s hs
+  rintro _ ⟨s, hs, rfl⟩
   simp only [minusSplits, coe_biUnion, Set.mem_iUnion, mem_coe] at hs
   obtain ⟨T, hT, hsT⟩ := hs
   simp only [splitsOf, mem_filter, mem_univ, true_and] at hsT
@@ -248,10 +251,11 @@ the unrooted network `N⁻`, then `𝒮(N⁻) ⊆ 𝒮(N^u)`". The paper gives n
 of a tree contained in `N^u` (`CC.exists_contained_of_isDisplayedTree`): the tree of the edges kept with taxa on both
 sides, its vertices of degree two suppressed, onto which the edges kept along a chain of vertices of degree two are
 contracted, and the other vertices go to the fiber of a neighbour. `N⁻` has no vertex of degree two
-(`CC.nodeDegree_semidirected_cases`), so suppressing them changes nothing. -/
+(`CC.nodeDegree_semidirected_cases`), so suppressing them changes nothing. `𝒮(N^u)` is a set of splits of Gambette et
+al., and the splits of `𝒮(N⁻)` are read as theirs through `splitToGambette`. -/
 theorem minusSplits_subset_minusUnderlying {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) (hX : Nontrivial X) :
-    (minusSplits N : Set (Split X)) ⊆ (minusUnderlying hN hBin hX).networkSplits := by
+    splitToGambette '' (minusSplits N : Set (Split X)) ⊆ (minusUnderlying hN hBin hX).networkSplits := by
   have hNB : Allman2023.IsBinaryNetwork N := Allman2023.isBinaryNetwork_iff.2 ⟨hN, hBin⟩
   set S := N.semidirected hN hBin hX
   have hcases := CC.nodeDegree_semidirected_cases hNB hX
@@ -268,7 +272,7 @@ theorem minusSplits_subset_minusUnderlying {N : RootedNetwork V E X} (hN : N.IsP
   have hconn : S.graph.IsConnected :=
     Allman2023.unrootAt_isConnected (lsaPlus_isPhylogenetic hN hX) (rootTreeArc_spec hN hBin hX).1
       (lsaPlus_outdegree_root hN hBin hX)
-  intro s hs
+  rintro _ ⟨s, hs, rfl⟩
   simp only [minusSplits, coe_biUnion, Set.mem_iUnion, mem_coe] at hs
   obtain ⟨T, hT, hsT⟩ := hs
   simp only [splitsOf, mem_filter, mem_univ, true_and] at hsT

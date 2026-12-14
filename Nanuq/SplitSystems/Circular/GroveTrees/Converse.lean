@@ -2,6 +2,7 @@ module
 
 public import Nanuq.SplitSystems.Circular.GroveTrees.Binary
 public import Nanuq.SplitSystems.Circular.GroveTrees.Bipartition
+public import Nanuq.SplitSystems.Circular.Gambette
 
 /-!
 # The trees of `N^u` are trees of the grove when the cycles have size at most `4`
@@ -172,7 +173,7 @@ theorem exists_grove_of_cutOrCycle {s : Split X} (hs : CutOrCycle N s) :
 theorem cutOrCycle_of_isSplitOfTree (h4 : ∀ h, IsMinusCycle N h → minusCycleSize N h ≤ 4) {n : ℕ}
     {T' : UnrootedNetwork (Fin n) X} (hT' : T'.IsPhylogeneticTree) (hcont : (minusUnderlying hN hBin hX).IsContained T')
     {s : Split X} {A : Finset X} (hAs : A ∈ s.val) (hA : UnrootedNetwork.IsSplitOfTree T' A) : CutOrCycle N s := by
-  have hs : s ∈ (minusUnderlying hN hBin hX).networkSplits := ⟨A, hAs, n, T', hT', hcont, hA⟩
+  have hs : splitToGambette s ∈ (minusUnderlying hN hBin hX).networkSplits := ⟨A, hAs, n, T', hT', hcont, hA⟩
   obtain ⟨A', hA's, Pv, hP, hP', hA'⟩ := exists_isConnSet_of_mem_networkSplits hs
   exact cut_or_cycle_of_isConnSet hN hBin hX hLevel h4 hP hP' hA's hA'
 
