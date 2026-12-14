@@ -23,9 +23,11 @@ Status of the formalization:
   the Circular Network Algorithm included, in a unit-cost model. Those of Mitchell, Allman, Rhodes 2019, Rhodes 2020 and
   Huber et al. 2025 are proved in the hub's library, lean4-phylo-network; those of Allman et al. 2023 and TINNiK in
   their repositories, lean4-allman2023 and lean4-tinnik, and restated in [`Nanuq/External/`](../../Nanuq/External).
-  Proposition 9, which the paper takes from Baños 2019, is proved by the formalization's own argument. Other facts that
-  the paper takes from Baños 2019 and Solís-Lemus, Ané 2016 are not proved in general, and no proof uses them: that
-  `CF_abcd` depends only on the quartet network `Q_abcd` (lines 631-633), and the formula of Figure 5 (lines 769-787).
+  Proposition 9, which the paper takes from Baños 2019, is proved by the formalization's own argument. The other facts
+  that the paper takes from Baños 2019 and Solís-Lemus, Ané 2016 are used by no proof: that `CF_abcd` depends only on
+  the quartet network `Q_abcd` (lines 631-633), which the root library proves at every inheritance correlation
+  ([`Phylogenetics.NMSC.nmscCF_inducedNetwork`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Induced.lean#L76)), and the formula of Figure 5 (lines 769-787), which is not proved in
+  general.
   Proposition 9 is stated on four taxa of the whole network (Section 6), Proposition 10 is proved on `N⁺` from the
   definition of the concordance factor (Section 7), and the formula of Figure 5 is derived only for the network of
   Figure 5 at independent inheritance.
@@ -125,8 +127,9 @@ formalization's count, and Step 5, which computes the map whose drawings are its
 `n²` splits of the ordering.
 
 The facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9 are not assumed, and
-not proved in general: that `CF_abcd` depends only on the quartet network `Q_abcd` (lines 631-633), and the formula of
-Figure 5 for a quartet network with a `3₂`-cycle (lines 769-787). No proof uses them. Proposition 9 is stated on four
+no proof uses them: that `CF_abcd` depends only on the quartet network `Q_abcd` (lines 631-633), which the root library
+proves at every inheritance correlation ([`Phylogenetics.NMSC.nmscCF_inducedNetwork`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Induced.lean#L76)), and the formula of Figure 5 for a
+quartet network with a `3₂`-cycle (lines 769-787), which is not proved in general. Proposition 9 is stated on four
 taxa of the whole network (Section 6), Proposition 10 is proved on `N⁺` from the definition of the concordance factor
 (Section 7), and the formula of Figure 5 is derived for the network of Figure 5 at independent inheritance
 ([`Nanuq.ThreeTwo.nmscCF_N₃_abcd`](../../Nanuq/ConcordanceFactors/ThreeTwoCycle.lean#L693)).
