@@ -60,9 +60,8 @@ the derivation of `FindOrdering`, which follows the recursion of the procedure.
   of a split compatible with an ordering as a combination of four distances,
   `2ω'(S') = d'(z₁, z_j) + d'(z_{j-1}, z_{n-1}) - d'(z₁, z_{j-1}) - d'(z_j, z_{n-1})`, in five cases, the third using
   `α + β > 0`. The characterization ([`BMS.compat_iff_kal`](Kalmanson.lean)), which the source cites with no proof, is
-  proved by the formalization's argument; the weights as second differences ([`BMS.rep_sw`](Kalmanson.lean)) follow
-  the argument of `sum_splitWeights_containing` of lean4-brooqs-k (`BrooqsK/Kalmanson/Circular/`), for one cyclic
-  order; and the uniqueness of the weights comes from Bandelt, Dress 1992
+  proved by the formalization's argument; the weights as second differences ([`BMS.rep_sw`](Kalmanson.lean)) by a
+  double telescoping sum, for one cyclic order; and the uniqueness of the weights comes from Bandelt, Dress 1992
   (`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`, through [`BMS.isRun_or_sdiff`](Kalmanson.lean)).
 * Selection (Section 4.2). Proposition 4.5: replacing two neighbours `x₁, x₂` of a compatible ordering by a node at the
   distances `λ d(x₁, ·) + (1 - λ) d(x₂, ·)` keeps the distance circular, and an ordering compatible with the new
