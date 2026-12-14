@@ -14,7 +14,7 @@ The source's Lemma 3, "Any splits graph produced by Algorithm 4 has the minimum 
 whose bounded faces are parallelograms", is proved there by counting the edges of the output only. This module gives
 the lower bound for the other plane splits graphs, which the source does not argue: a plane split network representing
 `K` whose bounded faces are parallelograms has at least `|K| + |incPairs K|` edges, one per split and two per pair of
-incompatible splits. The argument is ours.
+incompatible splits. The argument is the formalization's.
 
 ## The argument
 
@@ -568,8 +568,8 @@ private theorem eb_exists_sides (hS : IsSplitNetwork G col lab K) {c' : Split X}
 end Helpers
 
 /-- **The ends on one side of a colour class are connected through such ends**, in a plane split network whose bounded
-faces are parallelograms. The argument is ours (module docstring): a parity count over the faces inside a cycle
-through two edges of colour `c`. -/
+faces are parallelograms. The argument is the formalization's (module docstring): a parity count over the faces inside a
+cycle through two edges of colour `c`. -/
 theorem reachable_colorEnds (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFaces G col D) {c : Split X}
     {u v : W} (hu : u ∈ colorEnds G col c) (hv : v ∈ colorEnds G col c)
     (huv : (G.deleteEdges {e | col e = c}).Reachable u v) :
@@ -593,9 +593,9 @@ theorem reachable_colorEnds (hS : IsSplitNetwork G col lab K) (hP : Parallelogra
   have hv'T : v' ∉ T := fun h => eb_not_reachable hS hvv hcv (huv.symm.trans (hTr v' h))
   exact eb_core hS hP hTc huT huu hcu hvT hv'T hvv hcv huv
 
-/-- **A split colours at least one edge more than the splits incompatible with it.** The argument is ours (module
-docstring): the ends on one side of `c` are connected (`reachable_colorEnds`), and a spanning tree of them has an edge
-of each split incompatible with `c`. -/
+/-- **A split colours at least one edge more than the splits incompatible with it.** The argument is the formalization's
+(module docstring): the ends on one side of `c` are connected (`reachable_colorEnds`), and a spanning tree of them has
+an edge of each split incompatible with `c`. -/
 theorem card_colorClass_ge (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFaces G col D) {c : Split X}
     (hc : c ∈ K) : 1 + {c' | c' ∈ K ∧ ¬ c.Compatible c'}.ncard ≤ {e | e ∈ G.edgeSet ∧ col e = c}.ncard := by
   obtain ⟨A, hA, hsep⟩ := hS.separates c hc

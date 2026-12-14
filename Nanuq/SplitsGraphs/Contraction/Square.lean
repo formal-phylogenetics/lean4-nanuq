@@ -14,16 +14,16 @@ colour creates bound digons (`CombinatorialMap.sameFace_delete_of_digon`).
 
 ## The argument
 
-The argument is ours. Suppose a vertex lies inside the square. A walk from it to the square reaches the square along an
-edge `z'q` from a vertex `z'` inside to a vertex `q` of the square, since an edge from an inner vertex to a vertex off
-the square is drawn inside (its arc is connected and misses the square,
+The argument is the formalization's. Suppose a vertex lies inside the square. A walk from it to the square reaches the
+square along an edge `z'q` from a vertex `z'` inside to a vertex `q` of the square, since an edge from an inner vertex
+to a vertex off the square is drawn inside (its arc is connected and misses the square,
 `SimpleGraph.PlaneDrawing.pos_mem_or_exists_adj_of_walk`). The colour `r` of `z'q` is neither colour of the square,
 because a colour class is a matching (`External.HusonRuppScornavacca2010.color_ne_of_adj_adj`). Deleting the edges of
 colour `r` separates `z'` from `q` (`External.HusonRuppScornavacca2010.not_reachable_of_adj`) and leaves every vertex
-with one of them (`External.HusonRuppScornavacca2010.reachable_or_reachable`); the split `r` has taxa on both sides,
-so a labelled vertex stays with `z'`. A walk from `z'` to it without the colour `r` stays inside the square until it
-meets the square, which stays with `q`; and a labelled vertex lies on the frontier of the outer face, outside the
-square (`SimpleGraph.PlaneDrawing.pos_notMem_of_mem_frontierVerts`). Either way `z'` would be joined to `q`.
+with one of them (`External.HusonRuppScornavacca2010.reachable_or_reachable`); the split `r` has taxa on both sides, so
+a labelled vertex stays with `z'`. A walk from `z'` to it without the colour `r` stays inside the square until it meets
+the square, which stays with `q`; and a labelled vertex lies on the frontier of the outer face, outside the square
+(`SimpleGraph.PlaneDrawing.pos_notMem_of_mem_frontierVerts`). Either way `z'` would be joined to `q`.
 
 With no vertex inside, no edge is inside either (the square has no chord, the graph being bipartite), so the inside is
 a face (`SimpleGraph.PlaneDrawing.mem_faces_of_mem_regions`), the face on the right of one dart of each edge of the

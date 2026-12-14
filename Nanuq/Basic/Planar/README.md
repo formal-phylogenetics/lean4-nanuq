@@ -59,8 +59,8 @@ sorted cyclic order), [`Realization/`](Realization) (directions fixed in advance
 ray, the induction).
 
 Where Diestel states a fact without proof (Section 4.1: "All these facts have (by now) easy and well-known proofs; see
-the notes for sources"), the argument is ours, or a classical one named as such (the parity of ray crossings for the
-Jordan curve theorem); each docstring names its argument.
+the notes for sources"), the argument is the formalization's, or a classical one named as such (the parity of ray
+crossings for the Jordan curve theorem); each docstring names its argument.
 
 ## References
 

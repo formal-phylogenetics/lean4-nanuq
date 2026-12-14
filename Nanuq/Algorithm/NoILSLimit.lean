@@ -10,8 +10,9 @@ coalescent model by shrinking all population sizes on the species network. Equiv
 branch lengths, measured in coalescent units, go to `∞`, then the distribution of rooted topological gene trees
 approaches that of a hybridization model with no ILS."
 
-The source gives no proof; the argument here is ours. It is for the network multispecies coalescent with independent
-inheritance (`ρ = 0`), and the hybridization model with no ILS is `hybridDist` (`Nanuq/Algorithm/NoILS.lean`).
+The source gives no proof; the argument here is the formalization's. It is for the network multispecies coalescent with
+independent inheritance (`ρ = 0`), and the hybridization model with no ILS is `hybridDist`
+(`Nanuq/Algorithm/NoILS.lean`).
 
 ## Main results
 
@@ -651,8 +652,8 @@ inheritance probabilities kept (`NoILSLimit.scaleLengths`), the distribution of 
 multispecies coalescent with independent inheritance tends to the pure hybridization model `hybridDist N θ` as
 `t → ∞`.
 
-The source gives no proof; the argument is ours, in the module docstring: the limit of each history, the single
-limit history of each parent choice, and the limit at `ρ = 0` as the mixture over the parent choices
+The source gives no proof; the argument is the formalization's, in the module docstring: the limit of each history, the
+single limit history of each parent choice, and the limit at `ρ = 0` as the mixture over the parent choices
 (`NoILSLimit.limWeight_eq_sum_choice`, `NoILSLimit.sum_limWeight_choice_mul`).
 
 The hypotheses. `IsPhylogenetic` is the structure of the network that the histories use. `IsMetric` makes the

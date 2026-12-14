@@ -7,11 +7,11 @@ public import Nanuq.SplitsGraphs.Contraction
 # Theorem 34: the corners of the frontier of the blob of a cycle
 
 The step of the proof of Theorem 34 (lines 1602-1610): "Fixing a cycle `C` on `N⁻`, and contracting all edges of `G`
-not labeled by splits associated to `C` preserves the frontier of the blob of `G` corresponding to `C`. By Lemma 33, this
-frontier is either a 4-cycle (if `m = 4`) or an `m`-dart (if `m ≥ 5`). Moreover, the partition of `X` according to the
-connected components of `N⁻` with `C` deleted is the same as that from the labeled corners of the 4-cycle or `m`-dart,
-with the same circular ordering, and in the case `m ≥ 5` the descendants of the hybrid node of `C` label the dart's
-point."
+not labeled by splits associated to `C` preserves the frontier of the blob of `G` corresponding to `C`. By Lemma 33,
+this frontier is either a 4-cycle (if `m = 4`) or an `m`-dart (if `m ≥ 5`). Moreover, the partition of `X` according to
+the connected components of `N⁻` with `C` deleted is the same as that from the labeled corners of the 4-cycle or
+`m`-dart, with the same circular ordering, and in the case `m ≥ 5` the descendants of the hybrid node of `C` label the
+dart's point."
 
 * `Nanuq.T34.exists_adj_not_reachable`, `Nanuq.T34.eq_of_forall_reachable_colour`, `Nanuq.T34.exists_reachable_lab`:
   in a splits graph two distinct vertices are separated by the colour of the first edge of a shortest walk between
@@ -37,10 +37,10 @@ point."
 The contraction of the splits not of `C` (`Nanuq.SGC.exists_contract_refines`, with the map `π` of the vertices and the
 edges `ι` the new edges come from) is a splits graph `G'` for `𝒮(C)`. Its frontier edges come from frontier edges of
 `G` coloured by the splits of `C`, the edges of `Z_C`, so it has at most `4(m - 3)` of them, the least possible
-(`Nanuq.le_ncard_frontierEdges`): it is frontier-minimal, and its frontier is an `m`-dart (`Nanuq.lemma33_isDartFrontier`)
-with the corner `κ' i` labelled by `X_i`. The contraction keeps the sides of the splits of `C`, so two vertices of
-`Z_C` with the same image are on the same side of every split of `C`, and equal (`eq_of_forall_reachable`): the dart
-lifts to `Z_C` (`exists_lift`).
+(`Nanuq.le_ncard_frontierEdges`): it is frontier-minimal, and its frontier is an `m`-dart
+(`Nanuq.lemma33_isDartFrontier`) with the corner `κ' i` labelled by `X_i`. The contraction keeps the sides of the splits
+of `C`, so two vertices of `Z_C` with the same image are on the same side of every split of `C`, and equal
+(`eq_of_forall_reachable`): the dart lifts to `Z_C` (`exists_lift`).
 -/
 
 public section
@@ -314,8 +314,8 @@ theorem exists_reachable_of_isCycleSplitAt {u v : W} (huv : G.Adj u v) (hs : IsC
   exact hra.symm
 
 omit hm in
-/-- **The side of the bridge of a block holds no edge of a colour with a side away from the block**: a vertex joined to a
-taxon of `X_k` without the bridge of `X_k` is joined to it without the colour `r`, for a split `r` other than the
+/-- **The side of the bridge of a block holds no edge of a colour with a side away from the block**: a vertex joined to
+a taxon of `X_k` without the bridge of `X_k` is joined to it without the colour `r`, for a split `r` other than the
 colour of the bridge with a side outside `X_k`: the edges of the colour `r` lie on the other side of the bridge
 (`Nanuq.T34.exists_reachable_of_subset`). -/
 theorem reachable_deleteEdges_of_block (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) ∈ sc.val) {z : W}
@@ -444,13 +444,13 @@ theorem bridge_end_sides (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) 
     exact (hcross s hne').trans
       (reachable_deleteEdges_of_block hN hBin hLevel hmin hC h4 hO k hkc hx (hp x hx) hsS hne' hA hAk)
 
-/-- **A vertex is determined by its sides** (the argument is ours; the paper reads the corners off the picture): two
-vertices `z₁`, `z₂` that are, for each block `X_k`, joined to a taxon outside `X_k` without the bridge of `X_k`, and
-that no split of the cycle separates, are equal. Otherwise the colour `r` of an edge `z₁v` separating them
+/-- **A vertex is determined by its sides** (the argument is the formalization's; the paper reads the corners off the
+picture): two vertices `z₁`, `z₂` that are, for each block `X_k`, joined to a taxon outside `X_k` without the bridge of
+`X_k`, and that no split of the cycle separates, are equal. Otherwise the colour `r` of an edge `z₁v` separating them
 (`exists_adj_not_reachable`) is no split of the cycle, so it has a side inside a block `X_k` (Lemma 32,
 `Nanuq.T34.exists_subset_block`). If `r` is the colour of the bridge of `X_k`, both are on its side away from `X_k`;
-otherwise the edges of the colour `r` are on the side of the bridge holding `X_k` (`Nanuq.T34.exists_reachable_of_subset`),
-and `z₁` with them. -/
+otherwise the edges of the colour `r` are on the side of the bridge holding `X_k`
+(`Nanuq.T34.exists_reachable_of_subset`), and `z₁` with them. -/
 theorem eq_of_forall_reachable {z₁ z₂ : W}
     (hz₁ : ∀ (k : Fin m) (sc : Split X), cycleBlock N h (b k) ∈ sc.val →
       ∃ y ∉ cycleBlock N h (b k), (G.deleteEdges {e | σ e = sc}).Reachable z₁ (lab y))
@@ -533,14 +533,14 @@ theorem reachable_of_map_eq {n : ℕ} {G' : SimpleGraph (Fin n)} {σ' : Sym2 (Fi
   exact (ha.trans ((reachable_iff hnet hsS hAm a a').2 hside)).trans ha'.symm
 
 /-- **The frontier of the blob of a cycle is an `m`-dart** (lines 1602-1610), a 4-cycle for `m = 4`: the cycle `Z_C` of
-`exists_isCycle_frontier`, whose edges are the frontier edges coloured by the splits of the cycle `C`, is the frontier of
-an `m`-dart with the corners `κ 0, …, κ (m - 1)` in the order of `C` from the point `κ 0` (`Nanuq.IsDartFrontier`). The
-corner `κ i` is on the side of `X_i` of every split of `C`, and it is the end, away from `X_i`, of the bridge coloured by
-`X_i | X ∖ X_i`, whose other end is joined to the taxa of `X_i` without it; an edge at a vertex of `Z_C` coloured by a
-split not of `C` is such a bridge, at its corner: "the partition of `X` according to the
-connected components of `N⁻` with `C` deleted is the same as that from the labeled corners of the 4-cycle or `m`-dart,
-with the same circular ordering, and in the case `m ≥ 5` the descendants of the hybrid node of `C` label the dart's
-point" (`X_0`, `Nanuq.lemma32_blocks`).
+`exists_isCycle_frontier`, whose edges are the frontier edges coloured by the splits of the cycle `C`, is the frontier
+of an `m`-dart with the corners `κ 0, …, κ (m - 1)` in the order of `C` from the point `κ 0` (`Nanuq.IsDartFrontier`).
+The corner `κ i` is on the side of `X_i` of every split of `C`, and it is the end, away from `X_i`, of the bridge
+coloured by `X_i | X ∖ X_i`, whose other end is joined to the taxa of `X_i` without it; an edge at a vertex of `Z_C`
+coloured by a split not of `C` is such a bridge, at its corner: "the partition of `X` according to the connected
+components of `N⁻` with `C` deleted is the same as that from the labeled corners of the 4-cycle or `m`-dart, with the
+same circular ordering, and in the case `m ≥ 5` the descendants of the hybrid node of `C` label the dart's point"
+(`X_0`, `Nanuq.lemma32_blocks`).
 
 The paper's argument: "contracting all edges of `G` not labeled by splits associated to `C` preserves the frontier of
 the blob of `G` corresponding to `C`" (`Nanuq.SGC.exists_contract_refines`); the contraction is a splits graph for
