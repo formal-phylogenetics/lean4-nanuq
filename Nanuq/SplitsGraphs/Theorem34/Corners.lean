@@ -422,6 +422,7 @@ private theorem ne_compl_block {k k' : Fin m} :
   rw [← heq] at hzk
   exact disjoint_left.1 (hdisj _ _ h₂) hz hzk
 
+omit hm in
 /-- **The end of the bridge of a block away from it**: the end `q` of the bridge of `X_k` joined to the taxa outside
 `X_k` is, for every block `X_{k'}`, joined to a taxon outside `X_{k'}` without the bridge of `X_{k'}`, and it is on the
 side of `X_k` of every split of the cycle: across the bridge, the end `p` is joined to the taxa of `X_k` without the
@@ -659,7 +660,7 @@ theorem exists_isDartFrontier :
         ∀ x ∈ cycleBlock N h (b i), (G.deleteEdges {e | σ e = sc}).Reachable p (lab x) := by
     intro i sc hic
     obtain ⟨p, q, hpq, hσ, hp, hq⟩ := exists_bridge_ends hN hBin hLevel hmin hC h4 hO i hic
-    obtain ⟨hqaway, hqside⟩ := bridge_end_sides hN hBin hLevel hmin hC hm h4 hO i hic hpq hσ hp hq
+    obtain ⟨hqaway, hqside⟩ := bridge_end_sides hN hBin hLevel hmin hC h4 hO i hic hpq hσ hp hq
     obtain ⟨x₀, hx₀⟩ := (lemma32_blocks hN hBin hLevel hC hO).1 i
     have hqκ : q = c.getVert (dartPos m i) := eq_of_forall_reachable hN hBin hLevel hmin hC hm h4 hO hqaway
       (hZaway _ (hcZ _)) fun s hs => (hqside s hs x₀ hx₀).trans (hκside i x₀ hx₀ s hs).symm
