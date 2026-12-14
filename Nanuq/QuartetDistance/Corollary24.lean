@@ -66,7 +66,7 @@ theorem corollary24 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLe
 
 /-- On two taxa Corollary 24 fails: `d_{Q,N⁻}` is `0`, and `𝒮(N⁻)` is the one split of the two taxa, which a weighting
 with that support gives a positive distance. -/
-theorem not_corollary24_of_card_eq_two (hN : N.IsPhylogenetic)     (hX : Fintype.card X = 2) :
+theorem not_corollary24_of_card_eq_two (hN : N.IsPhylogenetic) (hX : Fintype.card X = 2) :
     ¬ ∃ ω : Split X → ℝ, IsMinusWeighting N ω ∧ Quartet.sourceDistance hN = splitDist ω := by
   rintro ⟨ω, ⟨hω, hsupp⟩, hd⟩
   obtain ⟨a, b, hab, huniv⟩ := card_eq_two.1 (show (univ : Finset X).card = 2 from hX)

@@ -176,8 +176,9 @@ omit [Fintype V] [Fintype E] in
 /-- At `CF`-detectable concordance factors satisfying Proposition 9, the rule gives the network's class of every set of
 four taxa: a cut-edge split `s` gives strictly `s`-cut factors, and a 4-cycle distinct factors with the smallest at the
 quartet tree it does not display (`Proposition9.cycle_min`). -/
-theorem genericClass_eq_networkClass {N : RootedNetwork V E X}     {p : QuartetTree X → ℝ} (hd : Allman2023.CFDetectable N p) (h9 : Proposition9 N p)
-    {q : Finset X} (hq : q.card = 4) : genericClass p q = networkClass N q := by
+theorem genericClass_eq_networkClass {N : RootedNetwork V E X} {p : QuartetTree X → ℝ}
+    (hd : Allman2023.CFDetectable N p) (h9 : Proposition9 N p) {q : Finset X} (hq : q.card = 4) :
+    genericClass p q = networkClass N q := by
   unfold genericClass networkClass
   by_cases ht : ∃ s ∈ treesOn q, InducedCutSplit N s
   · -- a cut-edge split `s`: the factors are strictly `s`-cut, and at no other quartet tree

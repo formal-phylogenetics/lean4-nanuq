@@ -265,8 +265,8 @@ private theorem L33.reachable_induce_of_inSameBlob {e f : Sym2 W} (hef : InSameB
   induction hef with
   | single h =>
     obtain ⟨u, c, hc, he, hf⟩ := h
-    exact fun x hx y hy hxv hyv => L33.reachable_induce_of_isCycle hc (SimpleGraph.Walk.mem_support_of_mem_edges he hx)
-      (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hxv hyv
+    exact fun x hx y hy hxv hyv => L33.reachable_induce_of_isCycle hc
+      (SimpleGraph.Walk.mem_support_of_mem_edges he hx) (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hxv hyv
   | @tail g f _ hgf ih =>
     obtain ⟨u, c, hc, hg, hf⟩ := hgf
     intro x hx y hy hxv hyv
@@ -276,9 +276,11 @@ private theorem L33.reachable_induce_of_inSameBlob {e f : Sym2 W} (hef : InSameB
       by_cases hg₁ : g₁ = v
       · have hg₂ : g₂ ≠ v := fun h => hne (hg₁.trans h.symm)
         exact (ih x hx g₂ (Sym2.mem_mk_right _ _) hxv hg₂).trans (L33.reachable_induce_of_isCycle hc
-          (SimpleGraph.Walk.mem_support_of_mem_edges hg (Sym2.mem_mk_right _ _)) (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hg₂ hyv)
+          (SimpleGraph.Walk.mem_support_of_mem_edges hg (Sym2.mem_mk_right _ _))
+          (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hg₂ hyv)
       · exact (ih x hx g₁ (Sym2.mem_mk_left _ _) hxv hg₁).trans (L33.reachable_induce_of_isCycle hc
-          (SimpleGraph.Walk.mem_support_of_mem_edges hg (Sym2.mem_mk_left _ _)) (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hg₁ hyv)
+          (SimpleGraph.Walk.mem_support_of_mem_edges hg (Sym2.mem_mk_left _ _))
+          (SimpleGraph.Walk.mem_support_of_mem_edges hf hy) hg₁ hyv)
 
 /-- **A single blob is 2-connected**: a connected graph with a cycle, all of whose edges are in one blob, stays
 connected when a vertex `v` is removed, since every vertex is on an edge and edges in one blob are joined in `G - v`
