@@ -58,23 +58,6 @@ private theorem S4.univ_not_mem_val (s : Split X) : (univ : Finset X) ∉ s.val 
     rw [← compl_compl B, ← h, compl_univ] at hB
     exact not_nonempty_empty hB
 
-omit [Fintype X] [DecidableEq X] in
-/-- In a list without repetition written `l₁ ++ l₂ ++ l₃`, the entry at position `i` is in `l₂` exactly when `i` is a
-position of the block `l₂`. -/
-private theorem S4.getElem_mem_iff {L l₁ l₂ l₃ : List X} (hL : L = l₁ ++ l₂ ++ l₃) (hnd : L.Nodup) {i : ℕ}
-    (hi : i < L.length) : L[i] ∈ l₂ ↔ l₁.length ≤ i ∧ i < l₁.length + l₂.length := by
-  subst hL
-  rw [List.nodup_append, List.nodup_append] at hnd
-  obtain ⟨⟨-, -, h₁₂⟩, -, h₁₂₃⟩ := hnd
-  by_cases h₁ : i < l₁.length
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left h₁]
-    refine iff_of_false (fun h => h₁₂ _ (List.getElem_mem h₁) _ h rfl) (by omega)
-  · by_cases h₂ : i < l₁.length + l₂.length
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
-      exact iff_of_true (List.getElem_mem _) ⟨by omega, h₂⟩
-    · rw [List.getElem_append_right (by simp; omega)]
-      refine iff_of_false (fun h => h₁₂₃ _ (List.mem_append_right _ h) _ (List.getElem_mem _) rfl) (by omega)
-
 omit [DecidableEq X] in
 /-- A block `l₂` of a listing `L = l₁ ++ l₂ ++ l₃` of the taxa without repetition, whose entries are those of the
 ordering `σ` (`L[i] = σ i`), is an interval of `σ`: the set of the taxa at the positions of the block. -/
@@ -83,7 +66,7 @@ private theorem S4.mem_block_iff {σ : Fin (Fintype.card X) ≃ X} {L l₁ l₂ 
     x ∈ l₂ ↔ l₁.length ≤ ((σ.symm x : Fin _) : ℕ) ∧ ((σ.symm x : Fin _) : ℕ) < l₁.length + l₂.length := by
   obtain ⟨h, hx⟩ := hσ x
   conv_lhs => rw [← hx]
-  exact S4.getElem_mem_iff hL hnd h
+  exact List.getElem_mem_iff_of_nodup_append hL hnd h
 
 /-- **A weighted split system is circular in the paper's sense (Definition 12) exactly when it is in the sense of
 Bryant, Moulton, Spillner 2007**: the support `ω ≠ 0` of the paper is the support `ω > 0` of the source, for `ω ≥ 0`;

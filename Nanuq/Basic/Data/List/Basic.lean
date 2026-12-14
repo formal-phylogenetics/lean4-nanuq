@@ -6,7 +6,9 @@ public import Mathlib.Data.List.Infix
 # Members of a list in the order they come
 
 Two or three distinct members of a list, given as values of a function, come in some order: the
-list splits around them. Mathlib has the version for one member (`List.append_of_mem`).
+list splits around them. Mathlib has the version for one member (`List.append_of_mem`). In a list without repetition
+split in three blocks, the entries of the middle block are those at its positions
+(`List.getElem_mem_iff_of_nodup_append`).
 -/
 
 @[expose] public section
@@ -70,5 +72,21 @@ theorem pair_sublist (X : List α) (u : α) (Y : List α) (w : α) (Z : List α)
     refine List.Sublist.cons_cons u ?_
     exact List.singleton_sublist.2 (by simp)
   | cons a X ih => exact List.Sublist.cons a ih
+
+/-- In a list without repetition written `l₁ ++ l₂ ++ l₃`, the entry at position `i` is in `l₂` exactly when `i` is a
+position of the block `l₂`. -/
+theorem getElem_mem_iff_of_nodup_append {L l₁ l₂ l₃ : List α} (hL : L = l₁ ++ l₂ ++ l₃) (hnd : L.Nodup) {i : ℕ}
+    (hi : i < L.length) : L[i] ∈ l₂ ↔ l₁.length ≤ i ∧ i < l₁.length + l₂.length := by
+  subst hL
+  rw [List.nodup_append, List.nodup_append] at hnd
+  obtain ⟨⟨-, -, h₁₂⟩, -, h₁₂₃⟩ := hnd
+  by_cases h₁ : i < l₁.length
+  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left h₁]
+    refine iff_of_false (fun h => h₁₂ _ (List.getElem_mem h₁) _ h rfl) (by omega)
+  · by_cases h₂ : i < l₁.length + l₂.length
+    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+      exact iff_of_true (List.getElem_mem _) ⟨by omega, h₂⟩
+    · rw [List.getElem_append_right (by simp; omega)]
+      refine iff_of_false (fun h => h₁₂₃ _ (List.mem_append_right _ h) _ (List.getElem_mem _) rfl) (by omega)
 
 end List

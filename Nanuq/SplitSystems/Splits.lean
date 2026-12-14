@@ -2,6 +2,7 @@ module
 
 public import Phylogenetics.Tree.Splits
 public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Nanuq.Basic.Data.List.Basic
 
 /-!
 # Split systems, circular split systems and the distances of weighted split systems
@@ -188,23 +189,6 @@ private theorem exists_list_blocks (F : Finset (Finset X))
       rw [hM]
       simp only [List.append_assoc]
 
-omit [Fintype X] [DecidableEq X] in
-/-- In a list without repetition written `l₁ ++ l₂ ++ l₃`, the entry at position `i` is in `l₂` exactly when `i` is a
-position of the block `l₂`. -/
-private theorem getElem_mem_iff {L l₁ l₂ l₃ : List X} (hL : L = l₁ ++ l₂ ++ l₃) (hnd : L.Nodup) {i : ℕ}
-    (hi : i < L.length) : L[i] ∈ l₂ ↔ l₁.length ≤ i ∧ i < l₁.length + l₂.length := by
-  subst hL
-  rw [List.nodup_append, List.nodup_append] at hnd
-  obtain ⟨⟨-, -, h₁₂⟩, -, h₁₂₃⟩ := hnd
-  by_cases h₁ : i < l₁.length
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left h₁]
-    refine iff_of_false (fun h => h₁₂ _ (List.getElem_mem h₁) _ h rfl) (by omega)
-  · by_cases h₂ : i < l₁.length + l₂.length
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
-      exact iff_of_true (List.getElem_mem _) ⟨by omega, h₂⟩
-    · rw [List.getElem_append_right (by simp; omega)]
-      refine iff_of_false (fun h => h₁₂₃ _ (List.mem_append_right _ h) _ (List.getElem_mem _) rfl) (by omega)
-
 /-! ### The claims of the subsection -/
 
 /-- **A cyclic permutation of a circular ordering** (`cl:circular-variants`): "A circular ordering for `𝒮` is not
@@ -293,7 +277,7 @@ theorem isCircular_splitsOf {T : Finset (Finset X)} (hT : Phylogenetics.IsUnroot
     · rw [← hlen, hL]
       simp only [List.length_append]
       omega
-    · rw [← hl₂, ← getElem_mem_iff hL hnd (hσlt x), hσ]
+    · rw [← hl₂, ← List.getElem_mem_iff_of_nodup_append hL hnd (hσlt x), hσ]
   refine ⟨σ, fun s hs => ?_⟩
   obtain ⟨A, hAs, hAT⟩ := (mem_filter.1 (mem_coe.1 hs)).2
   obtain ⟨C, hCH, hCu, hCs⟩ : ∃ C ∈ H, C ≠ univ ∧ C ∈ s.val := by
