@@ -19,8 +19,7 @@ what the theorems of `Correctness.lean` and NANUQ's Lemma 28 use.
   built from the map without darts by inserting its edges one by one, each with a new end at a leaf
   (`isPlanar_toFin_insertAt`).
 * `inv_step`, `inv_run`.
-* `compatible_of_isTrivialSplit`, `incPairs_withTrivial`: a trivial split is compatible with every split.
-* `awaySide_mem`: `S'(x₁)` is a side.
+* `incPairs_withTrivial`: adding the trivial splits adds no incompatible pair (`compatible_of_isTrivialSplit`).
 * `Inv.sameFace_leaf`: the edges `f_x` leave the labelled vertices on one face.
 * `Inv.exists_color`: every split of `Σ` colours an edge.
 * `Inv.outer_compatible`, `Inv.outer_incompatible`: on the outer face, a split compatible with all others has the two
@@ -44,108 +43,7 @@ open External.HusonRuppScornavacca2010 (Split)
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {σ : Fin (Fintype.card X) ≃ X} {T : Set (Split X)} {st : State X}
 
-/-! ### Splits and their sides -/
-
-/-- A split is the pair of any of its sides and its complement. -/
-private theorem val_eq_of_mem {c : Split X} {A : Finset X} (hA : A ∈ c.val) : c.val = {A, Aᶜ} := by
-  obtain ⟨B, -, -, hB⟩ := c.property
-  rw [hB] at hA ⊢
-  rcases mem_insert.1 hA with rfl | hA
-  · rfl
-  · rw [mem_singleton.1 hA, compl_compl, pair_comm]
-
-/-- The sides of a split are nonempty. -/
-private theorem nonempty_of_mem {c : Split X} {A : Finset X} (hA : A ∈ c.val) : A.Nonempty := by
-  obtain ⟨B, hB1, hB2, hB⟩ := c.property
-  rw [hB] at hA
-  rcases mem_insert.1 hA with rfl | hA
-  · exact hB1
-  · rw [mem_singleton.1 hA]
-    exact hB2
-
-/-- A split separates two taxa exactly when one of its sides holds one of them and not the other. -/
-private theorem sep_iff {c : Split X} {A : Finset X} (hA : A ∈ c.val) {x y : X} :
-    Sep c x y ↔ ¬ (x ∈ A ↔ y ∈ A) := by
-  rw [Sep, val_eq_of_mem hA]
-  simp only [mem_insert, mem_singleton, exists_eq_or_imp, exists_eq_left, mem_compl]
-  tauto
-
-/-- The split `{x}|X - {x}`. -/
-private theorem trivialSplit_val {x : X} {c : Split X} (h : trivialSplit x = some c) : c.val = {{x}, {x}ᶜ} := by
-  unfold trivialSplit at h
-  split_ifs at h
-  rw [← Option.some_injective _ h]
-
-/-- The split `{x}|X - {x}` is trivial. -/
-private theorem isTrivialSplit_of_eq {x : X} {c : Split X} (h : trivialSplit x = some c) : IsTrivialSplit c :=
-  ⟨{x}, by rw [trivialSplit_val h]; exact mem_insert_self _ _, card_singleton x⟩
-
-/-- A trivial split is `{x}|X - {x}` for a taxon `x`. -/
-private theorem exists_trivialSplit_eq {c : Split X} (hc : IsTrivialSplit c) : ∃ x, trivialSplit x = some c := by
-  obtain ⟨A, hA, hA1⟩ := hc
-  obtain ⟨x, rfl⟩ := card_eq_one.1 hA1
-  have hv := val_eq_of_mem hA
-  have hne : ({x}ᶜ : Finset X).Nonempty := nonempty_of_mem (c := c) (by rw [hv]; simp)
-  refine ⟨x, ?_⟩
-  rw [trivialSplit, dite_eq_left hne]
-  exact congrArg some (Subtype.ext hv.symm)
-
-/-- With three taxa or more, the trivial splits of two taxa differ. -/
-private theorem eq_of_trivialSplit_eq (h3 : 3 ≤ Fintype.card X) {x y : X} {c : Split X}
-    (hx : trivialSplit x = some c) (hy : trivialSplit y = some c) : x = y := by
-  have h : ({x} : Finset X) ∈ c.val := by rw [trivialSplit_val hx]; exact mem_insert_self _ _
-  rw [trivialSplit_val hy, mem_insert, mem_singleton] at h
-  rcases h with h | h
-  · exact singleton_injective h
-  · have := congrArg Finset.card h
-    rw [card_singleton, card_compl, card_singleton] at this
-    omega
-
-omit [DecidableEq X] in
-/-- A taxon has position `0` exactly when it is `x₁`. -/
-private theorem pos_eq_zero_iff (h : 0 < Fintype.card X) {x : X} :
-    External.DressHuson2004.pos σ x = 0 ↔ x = σ ⟨0, h⟩ := by
-  unfold External.DressHuson2004.pos
-  constructor
-  · intro hx
-    rw [← σ.apply_symm_apply x]
-    exact congrArg σ (Fin.ext hx)
-  · rintro rfl
-    simp
-
-/-- `S'(x₁)` is the side avoiding `x₁`. -/
-private theorem awaySide_eq (h : 0 < Fintype.card X) {c : Split X} {A : Finset X}
-    (hA : A ∈ c.val) (hx : σ ⟨0, h⟩ ∉ A) : awaySide σ c = A := by
-  unfold awaySide
-  rw [val_eq_of_mem hA, filter_insert, ite_eq_left, filter_singleton, ite_eq_right]
-  · simp
-  · push Not
-    exact ⟨σ ⟨0, h⟩, mem_compl.2 hx, (pos_eq_zero_iff h).2 rfl⟩
-  · intro x hxA hx0
-    exact hx ((pos_eq_zero_iff h).1 hx0 ▸ hxA)
-
-/-- The side avoiding `x₁` of a split, and that `x₁` avoids it. -/
-private theorem awaySide_spec (h : 0 < Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) (c : Split X) :
-    awaySide σ c ∈ c.val ∧ σ ⟨0, h⟩ ∉ awaySide σ c := by
-  obtain ⟨B, -, -, hB⟩ := c.property
-  by_cases hx : σ ⟨0, h⟩ ∈ B
-  · have hB' : Bᶜ ∈ c.val := by rw [hB]; simp
-    rw [awaySide_eq h hB' (by simpa using hx)]
-    exact ⟨hB', by simpa using hx⟩
-  · have hB' : B ∈ c.val := by rw [hB]; simp
-    rw [awaySide_eq h hB' hx]
-    exact ⟨hB', hx⟩
-
 /-! ### The outer face as a list of darts -/
-
-/-- The position after `i`, modulo `n`. -/
-private theorem val_finRotate {n : ℕ} (i : Fin n) : (finRotate n i : ℕ) = (i + 1) % n := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
-  rw [coe_finRotate]
-  split_ifs with h
-  · subst h
-    simp
-  · rw [Nat.mod_eq_of_lt (by have := Fin.val_lt_last h; omega)]
 
 /-- The pieces of the outer face cross a split of interval `[p, q]` from the positions `p - 1` and `q`. -/
 private theorem sep_interval_iff {c : Split X} {p q : ℕ} (hpq : p ≤ q)
@@ -155,7 +53,7 @@ private theorem sep_interval_iff {c : Split X} {p q : ℕ} (hpq : p ≤ q)
   have hmem : ∀ x, x ∈ (univ.filter fun x => p ≤ External.DressHuson2004.pos σ x ∧
       External.DressHuson2004.pos σ x ≤ q) ↔ p ≤ External.DressHuson2004.pos σ x ∧
       External.DressHuson2004.pos σ x ≤ q := fun x => by simp
-  rw [sep_iff hI, hmem, hmem]
+  rw [sep_iff_of_mem hI, hmem, hmem]
   simp only [External.DressHuson2004.pos, Equiv.symm_apply_apply]
   rw [val_finRotate]
   rcases Nat.lt_or_ge ((i : ℕ) + 1) (Fintype.card X) with h | h
@@ -507,7 +405,7 @@ theorem inv_star (h3 : 3 ≤ Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) :
   have hτ : ∀ x : X, ∃ c, trivialSplit x = some c := fun x =>
     ⟨_, dite_eq_left ⟨(exists_ne x).choose, by simpa using (exists_ne x).choose_spec⟩⟩
   choose τ hτ using hτ
-  have hτinj : ∀ x y, τ x = τ y → x = y := fun x y h => eq_of_trivialSplit_eq h3 (hτ x) (h ▸ hτ y)
+  have hτinj : ∀ x y, τ x = τ y → x = y := fun x y h => trivialSplit_inj h3 ((hτ x).trans (h ▸ hτ y).symm)
   -- the colour of the dart `k` is the trivial split of `x_{k/2}`; two darts of one colour are those of one edge
   have hcol : ∀ k (hk : k < 2 * Fintype.card X), (star σ).color k = some (τ (σ ⟨k / 2, by omega⟩)) :=
     fun k hk => (star_color_of_lt σ hk).trans (hτ _)
@@ -569,7 +467,7 @@ theorem inv_star (h3 : 3 ≤ Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) :
   { nontrivial := fun t ht => ht.elim
     realizable := fun t ht => ht.elim
     lt_next := fun k hk => (hdarts k).1 hk
-    color_mem := fun k hk => ⟨_, hcol k ((hdarts k).1 hk), Or.inr (isTrivialSplit_of_eq (hτ _))⟩
+    color_mem := fun k hk => ⟨_, hcol k ((hdarts k).1 hk), Or.inr (isTrivialSplit_of_trivialSplit_eq (hτ _))⟩
     color_rev := fun k hk => by
       have hk := (hdarts k).1 hk
       have hk' : (star σ).map.rev k < 2 * Fintype.card X := by rw [hrev k hk]; split_ifs <;> omega
@@ -615,7 +513,7 @@ theorem inv_star (h3 : 3 ≤ Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) :
           obtain ⟨x, hx⟩ := exists_trivialSplit_eq hc
           exact ⟨x, Option.some_injective _ ((hτ x).symm.trans hx)⟩
         · rintro ⟨x, rfl⟩
-          exact isTrivialSplit_of_eq (hτ x)
+          exact isTrivialSplit_of_trivialSplit_eq (hτ x)
       have hp : incPairs (∅ : Set (Split X)) = ∅ := by
         ext p
         simp [incPairs]
@@ -695,7 +593,7 @@ theorem inv_star (h3 : 3 ≤ Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) :
             · rintro (⟨rfl, h⟩ | ⟨h, rfl⟩)
               exacts [Or.inr ⟨rfl, fun e => h e.symm⟩, Or.inl ⟨rfl, h⟩]
           · simp only [hc, false_and, iff_false]
-            rintro (⟨rfl, -⟩ | ⟨rfl, -⟩) <;> exact hc (isTrivialSplit_of_eq (hτ _))
+            rintro (⟨rfl, -⟩ | ⟨rfl, -⟩) <;> exact hc (isTrivialSplit_of_trivialSplit_eq (hτ _))
         walk := fun k hk k' hk' => by
           have hk := (hdarts k).1 hk
           have hk' := (hdarts k').1 hk'
@@ -802,23 +700,6 @@ theorem inv_run (h3 : 3 ≤ Fintype.card X) {S : Set (Split X)} {L : List (Split
 
 /-! ### Trivial splits -/
 
-/-- A trivial split is compatible with every split. -/
-theorem compatible_of_isTrivialSplit {t : Split X} (ht : IsTrivialSplit t) (c : Split X) :
-    c.Compatible t ∧ t.Compatible c := by
-  obtain ⟨A, hA, hA1⟩ := ht
-  obtain ⟨x, rfl⟩ := card_eq_one.1 hA1
-  obtain ⟨B, -, -, hB⟩ := c.property
-  -- the side of `c` avoiding `x`
-  obtain ⟨B', hB', hx⟩ : ∃ B' ∈ c.val, x ∉ B' := by
-    by_cases hx : x ∈ B
-    · exact ⟨Bᶜ, by rw [hB]; simp, by simpa using hx⟩
-    · exact ⟨B, by rw [hB]; simp, hx⟩
-  exact ⟨⟨B', hB', {x}, hA, disjoint_singleton_right.2 hx⟩, ⟨{x}, hA, B', hB', disjoint_singleton_left.2 hx⟩⟩
-
-/-- The side `S'(x₁)` of a split avoiding `x₁` is one of its sides. -/
-theorem awaySide_mem (h : 0 < Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) (c : Split X) : awaySide σ c ∈ c.val :=
-  (awaySide_spec h σ c).1
-
 /-- Adding the trivial splits adds no incompatible pair. -/
 theorem incPairs_withTrivial (T : Set (Split X)) : incPairs (withTrivial T) = incPairs T := by
   ext ⟨a, b⟩
@@ -904,7 +785,7 @@ theorem Inv.outer_incompatible (hI : Inv σ T st) {c : Split X} (hc : c ∈ with
     simp only [outerPiece, List.mem_cons, List.mem_append, List.mem_nil_iff, or_false] at hk''
     rcases hk'' with rfl | hk'' | rfl
     · rw [leafAt_of_lt hi, hI.leaf_color] at hc''
-      exact absurd (isTrivialSplit_of_eq hc'') hntriv
+      exact absurd (isTrivialSplit_of_trivialSplit_eq hc'') hntriv
     · -- an inner dart of colour `c` is one of the two crossings of its interval
       have hsep := ((hseg.color_iff ⟨i, hi⟩ c).1 (List.mem_map.2 ⟨k'', hk'', hc''⟩)).2
       rw [sep_interval_iff hpq hp hq hI'] at hsep
@@ -916,7 +797,7 @@ theorem Inv.outer_incompatible (hI : Inv σ T st) {c : Split X} (hc : c ∈ with
         exact Or.inl (hinj hk'' hk (hc''.trans hkc.symm))
     · have hi' : (i + 1) % Fintype.card X < Fintype.card X := Nat.mod_lt _ (by omega)
       rw [leafAt_of_lt hi', hI.color_rev _ (hI.leaf_mem _), hI.leaf_color] at hc''
-      exact absurd (isTrivialSplit_of_eq hc'') hntriv
+      exact absurd (isTrivialSplit_of_trivialSplit_eq hc'') hntriv
   · rintro (rfl | rfl)
     · exact ⟨hkO, hkc⟩
     · exact ⟨hk'O, hk'c⟩

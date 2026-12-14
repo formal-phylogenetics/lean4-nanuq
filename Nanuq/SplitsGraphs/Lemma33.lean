@@ -228,77 +228,6 @@ private theorem L33.reachable_getVert {k : K} {u v : W} (c : G.Walk u v) {i j : 
       (SimpleGraph.Adj.reachable (SimpleGraph.deleteEdges_adj.2 ⟨c.adj_getVert_succ (by omega), ?_⟩))
     exact h j hij (by omega)
 
-/-- In a connected bipartite graph, the ends of an edge are at different distances from every vertex. -/
-private theorem L33.dist_ne_of_adj (hconn : G.Connected) (hbip : G.IsBipartite) {a a' : W} (hadj : G.Adj a a')
-    (w : W) : G.dist w a ≠ G.dist w a' := by
-  intro heq
-  obtain ⟨p, hp⟩ := hconn.exists_walk_length_eq_dist w a
-  obtain ⟨q, hq⟩ := hconn.exists_walk_length_eq_dist w a'
-  have := SimpleGraph.isBipartite_iff_forall_walk_even_length.1 hbip w ((p.concat hadj).append q.reverse)
-  rw [SimpleGraph.Walk.length_append, SimpleGraph.Walk.length_concat, SimpleGraph.Walk.length_reverse, hp, hq,
-    heq] at this
-  exact (Nat.not_even_iff_odd.2 ⟨G.dist w a', by ring⟩) this
-
-/-- **An edge of a colour class joins its two sides**: in a connected bipartite graph with an isometric colouring, the
-ends of an edge are not joined without the edges of its colour. A path `P` from `u` to `v` avoiding the colour `k` of
-`uv` has consecutive vertices `a`, `a'` with `a` closer to `u` than to `v` and `a'` closer to `v`; then `d(u, a') =
-d(v, a) = d(u, a) + 1 = d(v, a') + 1`, a shortest walk `Q` from `v` to `a'` followed by `a'a` and the edge `vu`
-followed by a shortest walk from `u` to `a` are shortest walks from `v` to `a` with the same colours, so `Q` has the
-colour `k`, and `uv` followed by `Q` is a shortest walk from `u` to `a'` with the colour `k` twice. -/
-private theorem L33.not_reachable_of_adj (hconn : G.Connected) (hbip : G.IsBipartite) (hiso : IsIsometricColoring G τ)
-    {u v : W} (huv : G.Adj u v) : ¬ (G.deleteEdges {e | τ e = τ s(u, v)}).Reachable u v := by
-  have huv1 : G.dist u v = 1 := SimpleGraph.dist_eq_one_iff_adj.2 huv
-  have hvu1 : G.dist v u = 1 := SimpleGraph.dist_eq_one_iff_adj.2 huv.symm
-  -- a step along an edge not of the colour of `uv` keeps a vertex closer to `u` than to `v`
-  have hstep : ∀ a a', G.Adj a a' → τ s(a, a') ≠ τ s(u, v) → G.dist u a < G.dist v a →
-      G.dist u a' < G.dist v a' := fun a a' hadj hne ha => by
-    have h1 : G.dist v a ≤ G.dist v u + G.dist u a := hconn.dist_triangle
-    have h2 := L33.dist_ne_of_adj hconn hbip hadj u
-    have h3 := L33.dist_ne_of_adj hconn hbip hadj v
-    have h4 : G.dist u a' ≠ G.dist v a' := by
-      rw [SimpleGraph.dist_comm, SimpleGraph.dist_comm (u := v)]
-      exact L33.dist_ne_of_adj hconn hbip huv a'
-    have h5 := hadj.diff_dist_adj (u := u)
-    have h6 := hadj.diff_dist_adj (u := v)
-    by_contra hlt
-    -- `d(u, a') = d(u, a) + 1` and `d(v, a') = d(u, a)`
-    have hua' : G.dist u a' = G.dist u a + 1 := by omega
-    have hva' : G.dist v a' = G.dist u a := by omega
-    obtain ⟨R, hR⟩ := hconn.exists_walk_length_eq_dist u a
-    obtain ⟨Q, hQ⟩ := hconn.exists_walk_length_eq_dist v a'
-    have hW1 : (SimpleGraph.Walk.cons huv.symm R).length = G.dist v a := by
-      rw [SimpleGraph.Walk.length_cons]; omega
-    have hW2 : (Q.concat hadj.symm).length = G.dist v a := by
-      rw [SimpleGraph.Walk.length_concat]; omega
-    have hsame := (hiso v a _ _ hW1 hW2).2
-    have hkQ : τ s(u, v) ∈ Q.edges.map τ := by
-      have hmem : τ s(u, v) ∈ walkColors τ (SimpleGraph.Walk.cons huv.symm R) := by
-        simp [walkColors, Sym2.eq_swap]
-      rw [← List.mem_toFinset, hsame, List.mem_toFinset] at hmem
-      simp only [walkColors, SimpleGraph.Walk.edges_concat, List.concat_eq_append, List.map_append,
-        List.map_cons, List.map_nil, List.mem_append, List.mem_singleton] at hmem
-      rcases hmem with hmem | hmem
-      · exact hmem
-      · exact absurd (by rw [Sym2.eq_swap]; exact hmem.symm) hne
-    have hW3 : (SimpleGraph.Walk.cons huv Q).length = G.dist u a' := by
-      rw [SimpleGraph.Walk.length_cons]; omega
-    have hnd := (hiso u a' _ _ hW3 hW3).1
-    simp only [walkColors, SimpleGraph.Walk.edges_cons, List.map_cons, List.nodup_cons] at hnd
-    exact hnd.1 hkQ
-  have hwalk : ∀ a b (p : (G.deleteEdges {e | τ e = τ s(u, v)}).Walk a b), G.dist u a < G.dist v a →
-      G.dist u b < G.dist v b := by
-    intro a b p
-    induction p with
-    | nil => exact id
-    | @cons a a' b hadj p ih =>
-      intro ha
-      obtain ⟨hadj', hne⟩ := SimpleGraph.deleteEdges_adj.1 hadj
-      exact ih (hstep a a' hadj' hne ha)
-  rintro ⟨p⟩
-  have := hwalk u v p (by rw [SimpleGraph.dist_self, hvu1]; exact Nat.one_pos)
-  rw [SimpleGraph.dist_self, huv1] at this
-  omega
-
 /-- An end of an edge of a walk is in its support. -/
 private theorem L33.mem_support_of_mem_edges {u v : W} {c : G.Walk u v} {e : Sym2 W} (he : e ∈ c.edges) {x : W}
     (hx : x ∈ e) : x ∈ c.support := by
@@ -402,11 +331,6 @@ private theorem L33.isTwoConnected (hconn : G.Connected) {u : W} {c : G.Walk u u
 
 end Graphs
 
-/-- Membership in `List.toFinset`, for any decidable equality. -/
-private theorem L33.mem_toFinset {α : Type*} {inst : DecidableEq α} {l : List α} {a : α} :
-    a ∈ @List.toFinset α inst l ↔ a ∈ l :=
-  List.mem_toFinset
-
 section SplitsGraph
 
 variable {W : Type*} [Finite W] {S : Set (Split X)} {G : SimpleGraph W}
@@ -427,12 +351,6 @@ private theorem L33.separates (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D
   rw [← hsep x y]
   simp only [Function.comp_apply, EmbeddingLike.apply_eq_iff_eq]
 
-/-- The ends of an edge are not joined without the edges of its colour (`L33.not_reachable_of_adj`). -/
-private theorem L33.not_reachable (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {u v : W} (huv : G.Adj u v) :
-    ¬ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable u v := by
-  have := L33.not_reachable_of_adj h.splitNetwork.connected h.splitNetwork.bipartite h.splitNetwork.isometric huv
-  simpa only [Function.comp_apply, EmbeddingLike.apply_eq_iff_eq] using this
-
 /-- **Taxa on the same sides of all splits have the same label**: a shortest walk between their labels has the colour
 `s` of its first edge once, so without the edges of the colour `s` the first edge would join its ends. -/
 private theorem L33.lab_eq (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {x y : X}
@@ -449,61 +367,10 @@ private theorem L33.lab_eq (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {
   simp only [walkColors, SimpleGraph.Walk.edges_cons, List.map_cons, List.nodup_cons, List.mem_map,
     Function.comp_apply, not_exists, not_and] at hnd
   have hp' : ∀ e ∈ p.tail.edges, σ e ≠ σ s(lab x, p.snd) := fun e he heq => hnd.1 e he (by rw [heq])
-  exact L33.not_reachable h hadj (hreach.trans (L33.reachable_of_walk p.tail hp').symm)
+  exact not_reachable_colour h.splitNetwork hadj (hreach.trans (L33.reachable_of_walk p.tail hp').symm)
 
-/-- **A colour class is a bond**: without the edges of the colour of an edge `ab`, every vertex is joined to `a` or
-to `b` (Huson, Rupp, Scornavacca, Theorem 5.5.2, `External.HusonRuppScornavacca2010.theorem5_5_2`, on the colours
-`S`), and not to both (`L33.not_reachable`). -/
-private theorem L33.reachable_or (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {a b : W} (hab : G.Adj a b)
-    (z : W) : (G.deleteEdges {e | σ e = σ s(a, b)}).Reachable z a ∨
-      (G.deleteEdges {e | σ e = σ s(a, b)}).Reachable z b := by
-  have := Fintype.ofFinite W
-  have hN := h.splitNetwork
-  have hs := L33.color_mem h (e := s(a, b)) hab
-  set T := splitToHRS '' S
-  -- the colouring by the splits of `S`
-  let σ' : Sym2 W → T := fun e =>
-    if he : splitToHRS (σ e) ∈ T then ⟨_, he⟩ else ⟨splitToHRS (σ s(a, b)), σ s(a, b), hs, rfl⟩
-  have hσ' : ∀ e ∈ G.edgeSet, (σ' e).val = splitToHRS (σ e) := fun e he => by
-    have hc : splitToHRS (σ e) ∈ T := hN.colors e he
-    simp [σ', hc]
-  have hwalk : ∀ {u v : W} (p : G.Walk u v), (walkColors σ' p).map Subtype.val =
-      walkColors (splitToHRS ∘ σ) p := fun p => by
-    simp only [walkColors, List.map_map]
-    exact List.map_congr_left fun e he => hσ' e (p.edges_subset_edgeSet he)
-  have hmem : ∀ {u v : W} (p : G.Walk u v) (k : T), k ∈ walkColors σ' p ↔
-      k.val ∈ walkColors (splitToHRS ∘ σ) p := fun p k => by
-    rw [← hwalk, List.mem_map]
-    exact ⟨fun hk => ⟨k, hk, rfl⟩, fun ⟨k', hk', hkk'⟩ => Subtype.ext hkk' ▸ hk'⟩
-  have hG : External.HusonRuppScornavacca2010.IsSplitGraph G σ' := by
-    refine ⟨hN.connected, hN.bipartite, fun ⟨k, hk⟩ => ?_, fun u v p q hp hq => ?_⟩
-    · obtain ⟨e, he, hek⟩ := hN.onto k hk
-      exact ⟨e, he, Subtype.ext ((hσ' e he).trans hek)⟩
-    · obtain ⟨hnd, heq⟩ := hN.isometric u v p q hp hq
-      refine ⟨List.Nodup.of_map Subtype.val (by rw [hwalk]; exact hnd), ?_⟩
-      ext k
-      rw [L33.mem_toFinset, L33.mem_toFinset, hmem, hmem, ← L33.mem_toFinset, heq, L33.mem_toFinset]
-  obtain ⟨v₀, w₀, hvw, hall⟩ := External.HusonRuppScornavacca2010.theorem5_5_2 hG ⟨_, σ s(a, b), hs, rfl⟩
-  have hdel : G.deleteEdges {e | σ' e = ⟨_, σ s(a, b), hs, rfl⟩} = G.deleteEdges {e | σ e = σ s(a, b)} := by
-    rw [SimpleGraph.deleteEdges_eq_inter_edgeSet, SimpleGraph.deleteEdges_eq_inter_edgeSet {e | σ e = _}]
-    congr 1
-    ext e
-    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
-    refine ⟨fun ⟨h1, h2⟩ => ⟨?_, h2⟩, fun ⟨h1, h2⟩ => ⟨Subtype.ext ?_, h2⟩⟩
-    · have := congrArg Subtype.val h1
-      rw [hσ' e h2] at this
-      exact splitToHRS.injective this
-    · rw [hσ' e h2, h1]
-  rw [hdel] at hvw hall
-  have hab' := L33.not_reachable h hab
-  rcases hall a with ha | ha <;> rcases hall b with hb | hb
-  · exact absurd (ha.trans hb.symm) hab'
-  · exact (hall z).imp (fun hz => hz.trans ha.symm) (fun hz => hz.trans hb.symm)
-  · exact (hall z).imp (fun hz => hz.trans hb.symm) (fun hz => hz.trans ha.symm) |>.symm
-  · exact absurd (ha.trans hb.symm) hab'
-
-/-- **Two edges of one colour lie on a common cycle**: the colour class is a bond (`L33.reachable_or`), so the
-ends of the two edges on one side are joined by a path avoiding the colour, and so are the ends on the other side;
+/-- **Two edges of one colour lie on a common cycle**: the colour class is a bond (`Nanuq.reachable_colour_or`), so
+the ends of the two edges on one side are joined by a path avoiding the colour, and so are the ends on the other side;
 the two paths and the two edges form a cycle. -/
 private theorem L33.onCommonCycle (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {e f : Sym2 W}
     (he : e ∈ G.edgeSet) (hf : f ∈ G.edgeSet) (hef : σ e = σ f) (hne : e ≠ f) : OnCommonCycle G e f := by
@@ -551,11 +418,11 @@ private theorem L33.onCommonCycle (h : IsOuterLabelledPlanarSplitsGraph S G σ l
     · rw [SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_cons]
       simp [Sym2.eq_swap]
   have hσ₂ : σ s(a₂, b₂) = σ s(a₁, b₁) := hef.symm
-  have hnr₁ : ¬ G'.Reachable a₁ b₁ := L33.not_reachable h he
+  have hnr₁ : ¬ G'.Reachable a₁ b₁ := not_reachable_colour h.splitNetwork he
   have hnr₂ : ¬ G'.Reachable a₂ b₂ := by
-    have := L33.not_reachable h hf
+    have := not_reachable_colour h.splitNetwork hf
     rwa [hσ₂] at this
-  have hor := L33.reachable_or h (a := a₁) (b := b₁) he
+  have hor := reachable_colour_or h.splitNetwork (u := a₁) (v := b₁) he
   rcases hor a₂ with ha | ha
   · -- `a₂` is on the side of `a₁`, so `b₂` on the side of `b₁`
     have hb : G'.Reachable b₁ b₂ := by

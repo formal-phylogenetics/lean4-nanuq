@@ -177,76 +177,6 @@ private theorem reachable_or_of_two {H : SimpleGraph W}
   exact not_three h2 huv (fun h => hc.1 h.symm) (fun h => hc.2 h.symm)
 
 omit [Finite W] in
-/-- A walk in a graph coloured by `Bool` has even length exactly when its ends have the same colour. -/
-private theorem even_length_iff_congr (c : G.Coloring Bool) {u v : W} (p : G.Walk u v) :
-    Even p.length ↔ (c u ↔ c v) := by
-  induction p <;> grind [c.valid, Walk.length_cons]
-
-omit [Finite W] in
-/-- **The ends of an edge are apart once its colour class is deleted**, in a connected bipartite graph with an
-isometric colouring: the shortest walks from `u` to a vertex all use the colour `k` of `uv` or none does, this does not
-change along an edge of another colour (the distances from `u` of its ends differ by one, by bipartiteness), and the
-shortest walk from `u` to `v` is the edge `uv`. -/
-private theorem not_reachable_deleteEdges_color {K : Type*} {κ : Sym2 W → K} (hc : G.Connected)
-    (hb : G.IsBipartite) (hi : External.HusonRuppScornavacca2010.IsIsometricColoring G κ) {u v : W}
-    (huv : G.Adj u v) : ¬ (G.deleteEdges {e | κ e = κ s(u, v)}).Reachable u v := by
-  set k := κ s(u, v)
-  obtain ⟨c₀⟩ := hb
-  let c : G.Coloring Bool := G.recolorOfEquiv finTwoEquiv c₀
-  have key : ∀ w (p q : G.Walk u w), p.length = G.dist u w → q.length = G.dist u w →
-      (k ∈ p.edges.map κ ↔ k ∈ q.edges.map κ) := by
-    intro w p q hp hq
-    have := (hi u w p q hp hq).2
-    unfold External.HusonRuppScornavacca2010.walkColors at this
-    rw [← List.mem_toFinset, ← List.mem_toFinset, this]
-  have step : ∀ w w', G.Adj w w' → κ s(w, w') ≠ k → ∀ (p : G.Walk u w) (p' : G.Walk u w'),
-      p.length = G.dist u w → p'.length = G.dist u w' → (k ∈ p.edges.map κ ↔ k ∈ p'.edges.map κ) := by
-    intro w w' hww' hk p p' hp hp'
-    have hpar : Even (G.dist u w) ↔ ¬ Even (G.dist u w') := by
-      rw [← hp, ← hp', even_length_iff_congr c p, even_length_iff_congr c p']
-      have hb : ∀ a b d : Bool, b ≠ d → (((a = true) ↔ (b = true)) ↔ ¬ ((a = true) ↔ (d = true))) := by
-        decide
-      exact hb _ _ _ (Coloring.valid c hww')
-    rcases hww'.diff_dist_adj (u := u) with h | h | h
-    · exact absurd (h ▸ hpar) (by tauto)
-    · have hq : (p.concat hww').length = G.dist u w' := by rw [Walk.length_concat, hp, h]
-      rw [key w' p' (p.concat hww') hp' hq, Walk.edges_concat, List.concat_eq_append, List.map_append,
-        List.mem_append]
-      exact ⟨Or.inl, fun h' => h'.resolve_right (by simpa [eq_comm] using hk)⟩
-    · have h' : G.dist u w = G.dist u w' + 1 := by
-        rcases Nat.eq_zero_or_pos (G.dist u w) with h0 | h0
-        · rw [h0] at h hpar
-          rw [h] at hpar
-          exact absurd hpar (by simp)
-        · omega
-      have hq : (p'.concat hww'.symm).length = G.dist u w := by rw [Walk.length_concat, hp', h']
-      rw [key w p (p'.concat hww'.symm) hp hq, Walk.edges_concat, List.concat_eq_append, List.map_append,
-        List.mem_append, Sym2.eq_swap]
-      exact ⟨fun h' => h'.resolve_right (by simpa [eq_comm] using hk), Or.inl⟩
-  have hinv : ∀ a b (r : (G.deleteEdges {e | κ e = k}).Walk a b), b = u → ∀ p : G.Walk u a,
-      p.length = G.dist u a → k ∉ p.edges.map κ := by
-    intro a b r
-    induction r with
-    | nil =>
-      intro hb p hp
-      subst hb
-      rw [SimpleGraph.dist_self] at hp
-      cases p with
-      | nil => simp
-      | cons _ _ => simp at hp
-    | @cons a b _ hab r ih =>
-      intro hb p hp
-      rw [deleteEdges_adj] at hab
-      obtain ⟨pb, hpb⟩ := hc.exists_walk_length_eq_dist u b
-      rw [step a b hab.1 hab.2 p pb hp hpb]
-      exact ih hb pb hpb
-  intro hr
-  obtain ⟨r⟩ := hr.symm
-  have h1 : (Walk.cons huv Walk.nil : G.Walk u v).length = G.dist u v := by
-    rw [Walk.length_cons, Walk.length_nil, dist_eq_one_iff_adj.2 huv]
-  exact hinv v u r rfl _ h1 (by simp [k])
-
-omit [Finite W] in
 /-- Adding an edge `uv` back joins at most the two components of its ends: a walk of `H` is a walk of `H - uv`, or
 passes through `uv`. -/
 private theorem reachable_or_of_reachable {H : SimpleGraph W} {u v a b : W} (h : H.Reachable a b) :
@@ -367,7 +297,7 @@ private theorem length_eq_count_add_count {k k' : Split X} (hkk : k ≠ k') (l :
 
 /-- **The side of `k`** of a vertex in a splits graph, for `k ∈ S`: a property of the vertices that holds on the labels
 of a side `A` of `k` and only there, and changes across the edges of the colour `k` and only across them (the ends of
-an edge of the colour `k` are apart in `G - k`, `not_reachable_deleteEdges_color`, which has two components,
+an edge of the colour `k` are apart in `G - k`, `not_reachable_colour`, which has two components,
 `twoComponents`). -/
 private theorem exists_side (h : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {k : Split X}
     (hk : k ∈ S) : ∃ A ∈ k.val, ∃ P : W → Prop, (∀ x, P (lab x) ↔ x ∈ A) ∧
@@ -377,8 +307,8 @@ private theorem exists_side (h : IsSplitNetwork G (splitToHRS ∘ σ) lab (split
   obtain ⟨x₀, hx₀⟩ := (side_spec hA).1
   refine ⟨A, hA, fun w => (G.deleteEdges {e | σ e = k}).Reachable (lab x₀) w,
     fun x => (hsep x₀ x).trans (iff_true_left hx₀), fun a b hab habk => ?_, fun a b hab habk => ?_⟩
-  · have hapart := not_reachable_deleteEdges_color (κ := splitToHRS ∘ σ) h.connected h.bipartite h.isometric hab
-    rw [Function.comp_apply, setOf_comp_splitToHRS, habk] at hapart
+  · have hapart := not_reachable_colour h hab
+    rw [habk] at hapart
     have h2 := reachable_or_of_two (twoComponents h hk) hapart (lab x₀)
     exact ⟨fun ha hb => hapart (ha.symm.trans hb), h2.resolve_right⟩
   · have hadj : (G.deleteEdges {e | σ e = k}).Adj a b := (deleteEdges_adj ..).2 ⟨hab, habk⟩
@@ -596,13 +526,11 @@ theorem isBridge_of_frontier_eq_singleton (h : IsOuterLabelledPlanarSplitsGraph 
       rintro _ rfl
       exact heF.2)
     have huv : ¬ H.Reachable u v := by
-      have := not_reachable_deleteEdges_color (κ := splitToHRS ∘ σ) h.splitNetwork.connected
-        h.splitNetwork.bipartite h.splitNetwork.isometric (G.mem_edgeSet.1 heF.1.1)
-      rwa [Function.comp_apply, setOf_comp_splitToHRS, heF.2] at this
+      have := not_reachable_colour h.splitNetwork (G.mem_edgeSet.1 heF.1.1)
+      rwa [heF.2] at this
     have hab : ¬ H.Reachable a b := by
-      have := not_reachable_deleteEdges_color (κ := splitToHRS ∘ σ) h.splitNetwork.connected
-        h.splitNetwork.bipartite h.splitNetwork.isometric (G.mem_edgeSet.1 hf)
-      rwa [Function.comp_apply, setOf_comp_splitToHRS, hfs] at this
+      have := not_reachable_colour h.splitNetwork (G.mem_edgeSet.1 hf)
+      rwa [hfs] at this
     have hab' : (G.deleteEdges {s(u, v)}).Adj a b := (deleteEdges_adj ..).2 ⟨hf, hfe⟩
     rw [isBridge_iff] at hbr
     rcases reachable_or_of_two h2 huv a with ha | ha <;>
@@ -939,7 +867,7 @@ nonempty frontier, which lies in the drawing. -/
 private theorem mem_frontierVerts_pointDrawing (v : Fin 1) : v ∈ pointDrawing.frontierVerts := by
   set D := pointDrawing
   have hO := D.outerFace_mem_faces
-  have hOc : D.outerFace ⊆ D.pointsᶜ := PlaneGraphAux.subset_compl_of_mem_regions hO
+  have hOc : D.outerFace ⊆ D.pointsᶜ := Set.subset_of_mem_regions hO
   have hpts : D.points = {0} := by
     ext z
     simp [SimpleGraph.PlaneDrawing.points, D, pointDrawing]

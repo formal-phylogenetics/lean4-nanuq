@@ -19,8 +19,10 @@ in the text of Section 5.10 before its Lemma 5.10.1, which is the consequence th
 split encoding of a tree contained in the network gives the tree. The paper's library contracts splits in
 `Nanuq.exists_contract` ([`../../SplitsGraphs/Contraction.lean`](../../SplitsGraphs/Contraction.lean)), used in the
 proofs of Proposition 30, Lemma 33 and Theorem 34, and uses Theorem 5.5.2 in the proof of Proposition 30
-([`../../SplitsGraphs/Proposition30.lean`](../../SplitsGraphs/Proposition30.lean)). The statements of Dress and Huson
-2004 ([`../DressHuson2004/`](../DressHuson2004)) are on these definitions.
+([`../../SplitsGraphs/Proposition30.lean`](../../SplitsGraphs/Proposition30.lean)). The two parts of the proof of
+Theorem 5.5.2 and the colour classes being matchings are public lemmas, which the paper's library reads on its splits
+graphs (`Nanuq.not_reachable_colour`, `Nanuq.reachable_colour_or`) and Dress and Huson 2004 use. The statements of
+Dress and Huson 2004 ([`../DressHuson2004/`](../DressHuson2004)) are on these definitions.
 
 The statements are in the namespace `External.HusonRuppScornavacca2010`, in [`SplitNetwork.lean`](SplitNetwork.lean),
 and proved.
@@ -33,6 +35,10 @@ and proved.
 | `IsSplitGraph` | **Definition 5.5.1**, split graphs | definition |
 | `IsSplitNetwork` | **Definition 5.5.3**, split networks | definition |
 | `theorem5_5_2` | **Theorem 5.5.2** (Deletion of split produces two components; Dress-Huson 2004, Theorem 1) | the book's proof |
+| `not_reachable_of_adj` | the first part of the proof of Theorem 5.5.2: deleting the edges of the colour of an edge separates its ends | the book's proof |
+| `reachable_or_reachable` | the second part of the proof of Theorem 5.5.2: after deleting the edges of the colour of an edge, every vertex is joined to one of its ends | the book's proof |
+| `eq_of_adj_adj_color`, `color_ne_of_adj_adj` | a colour class is a matching: two edges at a vertex have different colours | two such edges would make a shortest walk that is not properly coloured |
+| `color_eq_of_square` | the opposite edges of a square with two edges of one colour have one colour | the two walks around the square are shortest |
 | `contractSetoid`, `contractSplit` | the contraction of a split (Section 5.10) | definitions |
 | `isSplitNetwork_contractSplit` | "It follows from the definition of a split network that `N'` is a split network representing `𝒮 - {S}`" (Section 5.10) | the book gives none; the argument below |
 
@@ -112,8 +118,8 @@ definition of a split network". The proof here:
    colour are both joined to `a` or both not. A 2-colouring of `G`, switched on the vertices joined to `a`, is constant
    on the classes and is a 2-colouring of the contraction.
 
-The hypothesis `s ∈ S` of `isSplitNetwork_contractSplit` is not used: without an edge of colour `s` the contraction
-changes nothing.
+`isSplitNetwork_contractSplit` holds for every split `s`, in `S` or not: without an edge of colour `s` the
+contraction changes nothing.
 
 ## Modules
 

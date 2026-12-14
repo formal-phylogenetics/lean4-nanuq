@@ -78,21 +78,15 @@ private theorem not_sameVertex_of_le (h : LadderHyp M P nx) {k k' : ℕ} (hk : k
   have := Equiv.Perm.SameCycle.eq_of_right hv (M.rot_eq_self k' (h.free k' hk'))
   omega
 
-/-- A point strictly between `x` and `y` on the cycle of `f` through `x` is on that cycle. -/
-private theorem sameCycle_of_mem_between {f : Equiv.Perm ℕ} {x y z : ℕ} (hz : z ∈ f.between x y) :
-    f.SameCycle x z := by
-  obtain ⟨i, -, -, rfl⟩ := hz
-  exact ⟨i, by rw [zpow_natCast]⟩
-
 /-- The darts strictly between `rev d_j` and `d_{j+1}` are at `u_{j+1}`. -/
 private theorem sameVertex_of_mem_betweenA (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.length) {k : ℕ}
     (hk : k ∈ M.rot.between (M.rev (P.getD j 0)) (P.getD (j + 1) 0)) : M.SameVertex (P.getD (j + 1) 0) k :=
-  Equiv.Perm.SameCycle.trans (Equiv.Perm.SameCycle.symm (h.step j hj)) (sameCycle_of_mem_between hk)
+  Equiv.Perm.SameCycle.trans (Equiv.Perm.SameCycle.symm (h.step j hj)) (Equiv.Perm.mem_between hk).1
 
 /-- The darts strictly between `d_{j+1}` and `rev d_j` are at `u_{j+1}`. -/
 private theorem sameVertex_of_mem_betweenB {j : ℕ} {k : ℕ}
     (hk : k ∈ M.rot.between (P.getD (j + 1) 0) (M.rev (P.getD j 0))) : M.SameVertex (P.getD (j + 1) 0) k :=
-  sameCycle_of_mem_between hk
+  (Equiv.Perm.mem_between hk).1
 
 /-- The darts strictly between `rev d_j` and `d_{j+1}` are darts of `M`. -/
 private theorem lt_of_mem_betweenA (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.length) {k : ℕ}
@@ -250,20 +244,6 @@ end Ladder
 section Splits
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
-
-/-- Compatibility of splits is symmetric. -/
-private theorem compatible_comm {a b : Split X} (h : a.Compatible b) : b.Compatible a := by
-  obtain ⟨A, hA, B, hB, hAB⟩ := h
-  exact ⟨B, hB, A, hA, hAB.symm⟩
-
-/-- A split is compatible with itself. -/
-private theorem compatible_self (a : Split X) : a.Compatible a := by
-  obtain ⟨A, -, -, hA⟩ := a.2
-  refine ⟨A, ?_, Aᶜ, ?_, disjoint_compl_right⟩
-  · rw [hA]
-    exact Finset.mem_insert_self _ _
-  · rw [hA]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
 
 /-- A split of `withTrivial T` is one of `withTrivial (insert s T)`. -/
 private theorem mem_withTrivial_insert {T : Set (Split X)} {s c : Split X} (hc : c ∈ withTrivial T) :

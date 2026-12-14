@@ -184,8 +184,8 @@ theorem eq_of_mem_support {h h' : V} {hh : h ∈ bigCycles N} {hh' : h' ∈ bigC
     (hz : z ∈ (cd h hh).c.support) (hz' : z ∈ (cd h' hh').c.support) : h = h' := by
   have hd := (hcd h hh).dart
   have hd' := (hcd h' hh').dart
-  obtain ⟨e, he, hze⟩ := exists_mem_edges_of_mem_support' hd.1 hz
-  obtain ⟨f, hf, hzf⟩ := exists_mem_edges_of_mem_support' hd'.1 hz'
+  obtain ⟨e, he, hze⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hd.1.not_nil).1 hz
+  obtain ⟨f, hf, hzf⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hd'.1.not_nil).1 hz'
   have he' := ((hcd h hh).edges e).1 he
   have hf' := ((hcd h' hh').edges f).1 hf
   by_contra hne
@@ -218,7 +218,7 @@ omit [Finite W] [Fintype E] in
 theorem exists_adj_of_mem_support {h : V} {hh : h ∈ bigCycles N} (hs : (cd h hh).Spec σ lab D h) {z : W}
     (hz : z ∈ (cd h hh).c.support) :
     ∃ z', G.Adj z z' ∧ IsCycleSplitAt N h (σ s(z, z')) ∧ s(z, z') ∈ D.frontierEdges := by
-  obtain ⟨e, he, hze⟩ := exists_mem_edges_of_mem_support' hs.dart.1 hz
+  obtain ⟨e, he, hze⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hs.dart.1.not_nil).1 hz
   obtain ⟨z', rfl⟩ := Sym2.mem_iff_exists.1 hze
   have he' := (hs.edges _).1 he
   exact ⟨z', he'.1.1, he'.2, he'.1⟩

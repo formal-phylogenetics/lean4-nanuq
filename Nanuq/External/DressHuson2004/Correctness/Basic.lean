@@ -17,6 +17,9 @@ The proofs of `Nanuq/External/DressHuson2004/Correctness.lean` follow the source
 * `DartWalk`, `DartCycle`, `OnDartCycle`, `DartBlob`: walks, cycles and blobs of a map, as lists of darts.
 * `Sep`: a split separates two taxa. `withTrivial T`: the splits `T` with the trivial ones, the splits `Σ` represented
   after the splits `T` (`outputSplits` of `Correctness.lean`). `incPairs T`: the ordered pairs of incompatible splits.
+  The facts on splits that the proofs share follow them: a split is `{A, Aᶜ}` for each of its sides
+  (`split_val_eq`), compatibility (`compatible_comm`, `compatible_self`, `compatible_of_isTrivialSplit`), the trivial
+  splits `trivialSplit x` (`trivialSplit_inj`) and the side `S'(x₁)` (`awaySide_eq`, `awaySide_spec`).
 * `outerPiece`, `outerList`, `OuterFace`: the outer face, read from `λ(x₁)` round to `λ(x₁)`, as pieces from each
   labelled vertex to the next ("By construction, the path `P` runs anticlockwise along the frontier of `G`, skipping
   intermediate leaf edges", proof of Lemma 1). Between `λ(x_{i+1})` and `λ(x_{i+2})` it crosses once each split of
@@ -95,6 +98,136 @@ def withTrivial (T : Set (Split X)) : Set (Split X) := T ∪ {s | IsTrivialSplit
 
 /-- The ordered pairs of incompatible splits of `T`. -/
 def incPairs (T : Set (Split X)) : Set (Split X × Split X) := {p | p.1 ∈ T ∧ p.2 ∈ T ∧ ¬ p.1.Compatible p.2}
+
+/-- A split is the pair of any of its sides and its complement. -/
+theorem split_val_eq {c : Split X} {A : Finset X} (hA : A ∈ c.val) : c.val = {A, Aᶜ} := by
+  obtain ⟨B, -, -, hB⟩ := c.property
+  rw [hB] at hA ⊢
+  rcases mem_insert.1 hA with rfl | hA
+  · rfl
+  · rw [mem_singleton.1 hA, compl_compl, pair_comm]
+
+/-- The sides of a split are nonempty. -/
+theorem split_side_nonempty {c : Split X} {A : Finset X} (hA : A ∈ c.val) : A.Nonempty := by
+  obtain ⟨B, hB1, hB2, hB⟩ := c.property
+  rw [hB] at hA
+  rcases mem_insert.1 hA with rfl | hA
+  · exact hB1
+  · rw [mem_singleton.1 hA]
+    exact hB2
+
+/-- A split separates two taxa exactly when one of its sides holds one of them and not the other. -/
+theorem sep_iff_of_mem {c : Split X} {A : Finset X} (hA : A ∈ c.val) {x y : X} :
+    Sep c x y ↔ ¬ (x ∈ A ↔ y ∈ A) := by
+  rw [Sep, split_val_eq hA]
+  simp only [mem_insert, mem_singleton, exists_eq_or_imp, exists_eq_left, mem_compl]
+  tauto
+
+/-- Compatibility is symmetric. -/
+theorem compatible_comm {c t : Split X} (h : c.Compatible t) : t.Compatible c := by
+  obtain ⟨A, hA, B, hB, hAB⟩ := h
+  exact ⟨B, hB, A, hA, hAB.symm⟩
+
+/-- A split is compatible with itself. -/
+theorem compatible_self (c : Split X) : c.Compatible c := by
+  obtain ⟨A, -, -, hA⟩ := c.property
+  exact ⟨A, by rw [hA]; simp, Aᶜ, by rw [hA]; simp, disjoint_compl_right⟩
+
+/-- A trivial split is compatible with every split. -/
+theorem compatible_of_isTrivialSplit {t : Split X} (ht : IsTrivialSplit t) (c : Split X) :
+    c.Compatible t ∧ t.Compatible c := by
+  obtain ⟨A, hA, hA1⟩ := ht
+  obtain ⟨x, rfl⟩ := card_eq_one.1 hA1
+  obtain ⟨B, -, -, hB⟩ := c.property
+  -- the side of `c` avoiding `x`
+  obtain ⟨B', hB', hx⟩ : ∃ B' ∈ c.val, x ∉ B' := by
+    by_cases hx : x ∈ B
+    · exact ⟨Bᶜ, by rw [hB]; simp, by simpa using hx⟩
+    · exact ⟨B, by rw [hB]; simp, hx⟩
+  exact ⟨⟨B', hB', {x}, hA, disjoint_singleton_right.2 hx⟩, ⟨{x}, hA, B', hB', disjoint_singleton_left.2 hx⟩⟩
+
+/-- The split `{x}|X - {x}`. -/
+theorem trivialSplit_val {x : X} {c : Split X} (h : trivialSplit x = some c) : c.val = {{x}, {x}ᶜ} := by
+  unfold trivialSplit at h
+  split_ifs at h
+  rw [← Option.some_injective _ h]
+
+/-- The split `{x}|X - {x}` is trivial. -/
+theorem isTrivialSplit_of_trivialSplit_eq {x : X} {c : Split X} (h : trivialSplit x = some c) :
+    IsTrivialSplit c :=
+  ⟨{x}, by rw [trivialSplit_val h]; exact mem_insert_self _ _, card_singleton x⟩
+
+/-- A trivial split is `{x}|X - {x}` for a taxon `x`. -/
+theorem exists_trivialSplit_eq {c : Split X} (hc : IsTrivialSplit c) : ∃ x, trivialSplit x = some c := by
+  obtain ⟨A, hA, hA1⟩ := hc
+  obtain ⟨x, rfl⟩ := card_eq_one.1 hA1
+  have hv := split_val_eq hA
+  have hne : ({x}ᶜ : Finset X).Nonempty := split_side_nonempty (c := c) (by rw [hv]; simp)
+  refine ⟨x, ?_⟩
+  rw [trivialSplit, dite_eq_left hne]
+  exact congrArg some (Subtype.ext hv.symm)
+
+/-- With at least three taxa, the trivial splits of distinct taxa are distinct. -/
+theorem trivialSplit_inj (h3 : 3 ≤ Fintype.card X) {x y : X} (h : trivialSplit x = trivialSplit y) : x = y := by
+  have hne : ∀ z : X, ({z}ᶜ : Finset X).Nonempty := fun z => by
+    rw [← card_pos, card_compl, card_singleton]
+    omega
+  simp only [trivialSplit, hne, ↓reduceDIte, Option.some.injEq] at h
+  have h' : ({{x}, {x}ᶜ} : Finset (Finset X)) = {{y}, {y}ᶜ} := congrArg Subtype.val h
+  have hx : ({x} : Finset X) ∈ ({{y}, {y}ᶜ} : Finset (Finset X)) := h' ▸ mem_insert_self _ _
+  rcases mem_insert.1 hx with h1 | h1
+  · exact singleton_inj.1 h1
+  · have h2 := congrArg card (mem_singleton.1 h1)
+    rw [card_singleton, card_compl, card_singleton] at h2
+    omega
+
+omit [DecidableEq X] in
+/-- A taxon has position `0` exactly when it is `x₁`. -/
+theorem pos_eq_zero_iff {σ : Fin (Fintype.card X) ≃ X} (h : 0 < Fintype.card X) {x : X} :
+    External.DressHuson2004.pos σ x = 0 ↔ x = σ ⟨0, h⟩ := by
+  unfold External.DressHuson2004.pos
+  constructor
+  · intro hx
+    rw [← σ.apply_symm_apply x]
+    exact congrArg σ (Fin.ext hx)
+  · rintro rfl
+    simp
+
+/-- `S'(x₁)` is the side avoiding `x₁`. -/
+theorem awaySide_eq {σ : Fin (Fintype.card X) ≃ X} (h : 0 < Fintype.card X) {c : Split X} {A : Finset X}
+    (hA : A ∈ c.val) (hx : σ ⟨0, h⟩ ∉ A) : awaySide σ c = A := by
+  unfold awaySide
+  rw [split_val_eq hA, filter_insert, ite_eq_left, filter_singleton, ite_eq_right]
+  · simp
+  · push Not
+    exact ⟨σ ⟨0, h⟩, mem_compl.2 hx, (pos_eq_zero_iff h).2 rfl⟩
+  · intro x hxA hx0
+    exact hx ((pos_eq_zero_iff h).1 hx0 ▸ hxA)
+
+/-- The side `S'(x₁)` of a split avoiding `x₁` is one of its sides, and `x₁` avoids it. -/
+theorem awaySide_spec (h : 0 < Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) (c : Split X) :
+    awaySide σ c ∈ c.val ∧ σ ⟨0, h⟩ ∉ awaySide σ c := by
+  obtain ⟨B, -, -, hB⟩ := c.property
+  by_cases hx : σ ⟨0, h⟩ ∈ B
+  · have hB' : Bᶜ ∈ c.val := by rw [hB]; simp
+    rw [awaySide_eq h hB' (by simpa using hx)]
+    exact ⟨hB', by simpa using hx⟩
+  · have hB' : B ∈ c.val := by rw [hB]; simp
+    rw [awaySide_eq h hB' hx]
+    exact ⟨hB', hx⟩
+
+/-- The side `S'(x₁)` of a split avoiding `x₁` is one of its sides. -/
+theorem awaySide_mem (h : 0 < Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) (c : Split X) : awaySide σ c ∈ c.val :=
+  (awaySide_spec h σ c).1
+
+/-- The position after `i`, modulo `n`. -/
+theorem val_finRotate {n : ℕ} (i : Fin n) : (finRotate n i : ℕ) = (i + 1) % n := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
+  rw [coe_finRotate]
+  split_ifs with h
+  · subst h
+    simp
+  · rw [Nat.mod_eq_of_lt (by have := Fin.val_lt_last h; omega)]
 
 /-! ### The outer face -/
 

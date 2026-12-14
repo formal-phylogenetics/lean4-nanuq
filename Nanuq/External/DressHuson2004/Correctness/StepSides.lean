@@ -82,62 +82,6 @@ private theorem rev_mem_darts' {M : CombinatorialMap ℕ} {x : ℕ} (hx : x ∈ 
   rw [M.rev_rev] at h
   exact hx h.symm
 
-/-- A positive return time is the least positive return to the set, on any type of points. -/
-private theorem returnTime_spec_of_pos {f : Equiv.Perm ℕ} {s : Set ℕ} {x : ℕ}
-    (h : 0 < Equiv.Perm.returnTime f s x) :
-    (f ^ Equiv.Perm.returnTime f s x) x ∈ s ∧
-      ∀ k, 0 < k → k < Equiv.Perm.returnTime f s x → (f ^ k) x ∉ s := by
-  have hex : ∃ k, 0 < k ∧ (f ^ k) x ∈ s := by
-    by_contra hne
-    simp [Equiv.Perm.returnTime, hne] at h
-  exact (Equiv.Perm.returnTime_spec_of_exists f hex).2
-
-/-- A point strictly between `q` and `p` on a cycle is on the cycle of `q`, and is neither `p` nor `q`. -/
-private theorem mem_between' {f : Equiv.Perm ℕ} {q p z : ℕ} (hz : z ∈ f.between q p) :
-    f.SameCycle q z ∧ z ≠ p ∧ z ≠ q := by
-  obtain ⟨i, hi, hlt, rfl⟩ := hz
-  obtain ⟨hret, hmin⟩ := returnTime_spec_of_pos (s := {p}) (f := f) (x := q) (by omega)
-  refine ⟨⟨i, by simp⟩, fun h => hmin i hi hlt h, fun h => ?_⟩
-  apply hmin (Equiv.Perm.returnTime f {p} q - i) (by omega) (by omega)
-  have e : (f ^ (Equiv.Perm.returnTime f {p} q - i)) ((f ^ i) q) = (f ^ Equiv.Perm.returnTime f {p} q) q := by
-    rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.sub_add_cancel hlt.le]
-  rw [h] at e
-  rw [e]
-  exact hret
-
-/-- No point lies both strictly between `p` and `q` and strictly between `q` and `p`. -/
-private theorem not_mem_between_of_mem_between {f : Equiv.Perm ℕ} {p q z : ℕ} (hne : p ≠ q)
-    (hz : z ∈ f.between p q) : z ∉ f.between q p := by
-  rintro ⟨k, hk, hkb, hkz⟩
-  obtain ⟨i, hi, hia, hiz⟩ := hz
-  obtain ⟨ha, hamin⟩ := returnTime_spec_of_pos (s := {q}) (f := f) (x := p) (by omega)
-  obtain ⟨hb, hbmin⟩ := returnTime_spec_of_pos (s := {p}) (f := f) (x := q) (by omega)
-  set a := Equiv.Perm.returnTime f {q} p
-  set b := Equiv.Perm.returnTime f {p} q
-  have ha' : (f ^ a) p = q := ha
-  have hb' : (f ^ b) q = p := hb
-  -- `z = f^k q = f^(k + a) p = f^i p`
-  have e : (f ^ (k + a)) p = (f ^ i) p := by
-    rw [pow_add, Equiv.Perm.mul_apply, ha', hkz, hiz]
-  rcases lt_or_ge i k with hik | hik
-  · apply hbmin (k - i) (by omega) (by omega)
-    show (f ^ (k - i)) q = p
-    have e2 : (f ^ i) ((f ^ (k - i + a)) p) = (f ^ i) p := by
-      rw [← Equiv.Perm.mul_apply, ← pow_add, show i + (k - i + a) = k + a by omega, e]
-    have e3 := (f ^ i).injective e2
-    rw [pow_add, Equiv.Perm.mul_apply, ha'] at e3
-    exact e3
-  · have e2 : (f ^ k) ((f ^ a) p) = (f ^ k) ((f ^ (i - k)) p) := by
-      rw [← Equiv.Perm.mul_apply, ← pow_add, ← Equiv.Perm.mul_apply, ← pow_add,
-        show k + (i - k) = i by omega, show k + a = k + a from rfl, add_comm k a, ← e, add_comm]
-    have e3 := (f ^ k).injective e2
-    rw [ha'] at e3
-    rcases Nat.eq_zero_or_pos (i - k) with h0 | hpos
-    · rw [h0, pow_zero, Equiv.Perm.one_apply] at e3
-      exact hne e3.symm
-    · exact hamin (i - k) hpos (by omega) (by rw [← e3]; rfl)
-
-
 section Ladder
 
 variable {M : CombinatorialMap ℕ} {P : List ℕ} {nx : ℕ}
@@ -244,7 +188,7 @@ private theorem LadderHyp.lt_of_mem_between (h : LadderHyp M P nx) {j k : ℕ} (
     rcases ha with rfl | rfl
     · exact rev_mem_darts' (h.getD_mem (by omega))
     · exact h.getD_mem hj
-  exact h.lt_of_mem (mem_darts_of_sameVertex' (mem_between' hk).1 ha')
+  exact h.lt_of_mem (mem_darts_of_sameVertex' (Equiv.Perm.mem_between hk).1 ha')
 
 /-- The new dart of `u_{j+1}` after the ladder is `α_j`. -/
 private theorem LadderHyp.mem_ladA_of_ge (h : LadderHyp M P nx) {j k : ℕ} (hj : j + 1 < P.length)
@@ -287,7 +231,7 @@ private theorem LadderHyp.below_ladA (h : LadderHyp M P nx) {j k : ℕ} (hj : j 
     rcases (mem_ladA_of_lt hlt).1 hk with rfl | rfl | hb
     · exact h.step j hj
     · exact Equiv.Perm.SameCycle.refl _ _
-    · exact (mem_between' hb).1.symm.trans (h.step j hj)
+    · exact (Equiv.Perm.mem_between hb).1.symm.trans (h.step j hj)
   · rw [(h.mem_ladA_of_ge hj hge).1 hk, below_alpha]
     exact Equiv.Perm.SameCycle.refl _ _
 
@@ -296,7 +240,7 @@ private theorem LadderHyp.below_ladB (h : LadderHyp M P nx) {j k : ℕ} (hj : j 
     (hk : k ∈ ladB M P nx j) : M.SameVertex (below P nx k) (P.getD (j + 1) 0) := by
   rcases lt_or_ge k nx with hlt | hge
   · rw [below_of_lt hlt]
-    exact (mem_between' ((mem_ladB_of_lt hlt).1 hk)).1.symm
+    exact (Equiv.Perm.mem_between ((mem_ladB_of_lt hlt).1 hk)).1.symm
   · rcases (h.mem_ladB_of_ge hj hge).1 hk with rfl | ⟨hj0, rfl⟩ | ⟨-, rfl⟩
     · rw [below_beta]
       exact Equiv.Perm.SameCycle.refl _ _
@@ -313,9 +257,9 @@ private theorem LadderHyp.not_mem_ladA_ladB (h : LadderHyp M P nx) {j j' k : ℕ
   rcases lt_or_ge k nx with hlt | hge
   · have hB' := (mem_ladB_of_lt hlt).1 hB
     rcases (mem_ladA_of_lt hlt).1 hA with rfl | rfl | hb
-    · exact (mem_between' hB').2.1 rfl
-    · exact (mem_between' hB').2.2 rfl
-    · exact not_mem_between_of_mem_between (h.ne j hj) hb hB'
+    · exact (Equiv.Perm.mem_between hB').2.1 rfl
+    · exact (Equiv.Perm.mem_between hB').2.2 rfl
+    · exact Equiv.Perm.notMem_between_of_mem_between (h.ne j hj) hb hB'
   · have := (h.mem_ladA_of_ge hj hge).1 hA
     rcases (h.mem_ladB_of_ge hj hge).1 hB with h' | h' | h' <;> omega
 
@@ -791,27 +735,6 @@ private theorem not_mem_withTrivial (hS : StepHyp σ T s) : s ∉ withTrivial T 
   rintro (h | h)
   · exact hS.not_mem h
   · exact hS.nontrivial h
-
-/-- The trivial splits are determined by their taxon. -/
-private theorem trivialSplit_inj (h3 : 3 ≤ Fintype.card X) {x y : X} (h : trivialSplit x = trivialSplit y) :
-    x = y := by
-  have hx : ({x}ᶜ : Finset X).Nonempty := by
-    rw [← Finset.card_pos, Finset.card_compl, Finset.card_singleton]
-    omega
-  have hy : ({y}ᶜ : Finset X).Nonempty := by
-    rw [← Finset.card_pos, Finset.card_compl, Finset.card_singleton]
-    omega
-  simp only [trivialSplit, hx, hy, ↓reduceDIte, Option.some.injEq] at h
-  have h' : ({{x}, {x}ᶜ} : Finset (Finset X)) = {{y}, {y}ᶜ} := congrArg Subtype.val h
-  have hmem : ({x} : Finset X) ∈ ({{y}, {y}ᶜ} : Finset (Finset X)) := by
-    rw [← h']
-    exact Finset.mem_insert_self _ _
-  rcases Finset.mem_insert.1 hmem with h1 | h1
-  · exact Finset.singleton_inj.1 h1
-  · rw [Finset.mem_singleton] at h1
-    have := congrArg Finset.card h1
-    rw [Finset.card_singleton, Finset.card_compl, Finset.card_singleton] at this
-    omega
 
 /-- The edges `f_x` of different taxa are different. -/
 private theorem leaf_inj (h3 : 3 ≤ Fintype.card X) (hI : Inv σ T st) {x y : X} (h : st.leaf x = st.leaf y) :
@@ -1757,27 +1680,6 @@ private theorem dartBlob_lift (hI : Inv σ T st) (hP : PathFacts σ T st s seg) 
 
 /-! ### Splits -/
 
-/-- A split is compatible with itself. -/
-private theorem compatible_refl (c : Split X) : c.Compatible c := by
-  obtain ⟨A, -, -, hA⟩ := c.2
-  refine ⟨A, ?_, Aᶜ, ?_, disjoint_compl_right⟩ <;> rw [hA] <;> simp
-
-/-- Compatibility is symmetric. -/
-private theorem compatible_symm {c t : Split X} (h : c.Compatible t) : t.Compatible c := by
-  obtain ⟨A, hA, B, hB, hd⟩ := h
-  exact ⟨B, hB, A, hA, hd.symm⟩
-
-/-- A trivial split is compatible with every split. -/
-private theorem compatible_of_trivial {c : Split X} (hc : IsTrivialSplit c) (t : Split X) : c.Compatible t := by
-  obtain ⟨A, hA, hcard⟩ := hc
-  obtain ⟨x, rfl⟩ := Finset.card_eq_one.1 hcard
-  obtain ⟨B, -, -, hB⟩ := t.2
-  by_cases hx : x ∈ B
-  · refine ⟨{x}, hA, Bᶜ, by rw [hB]; simp, ?_⟩
-    rw [Finset.disjoint_singleton_left, Finset.mem_compl, not_not]
-    exact hx
-  · exact ⟨{x}, hA, B, by rw [hB]; simp, Finset.disjoint_singleton_left.2 hx⟩
-
 /-- The colours after the step are `s` and the splits represented before it. -/
 private theorem step_color_mem (hI : Inv σ T st) (hP : PathFacts σ T st s seg) {k : ℕ}
     (hk : k ∈ (step σ st s).map.darts) {c : Split X} (hc : (step σ st s).color k = some c) :
@@ -1961,9 +1863,9 @@ private theorem blob_step' (hI : Inv σ T st) (hS : StepHyp σ T s)
     -- `s` is incompatible with a split of `T`, which colours an inner edge of the path: `g ≥ 2`
     have htT : t ∈ T := by
       rcases Set.mem_insert_iff.1 ht with rfl | h
-      · exact absurd (compatible_refl _) hct
+      · exact absurd (compatible_self _) hct
       · exact h
-    obtain ⟨j₀, hj₀, hj₀', -⟩ := hP.color_mem t htT (fun h => hct (compatible_symm h))
+    obtain ⟨j₀, hj₀, hj₀', -⟩ := hP.color_mem t htT (fun h => hct (compatible_comm h))
     have hg : 3 ≤ (pathDarts σ st s).length := by omega
     obtain ⟨j, hj, hkj⟩ := eq_rung_of_color hI hS hP hk hc
     obtain ⟨j', hj', hkj'⟩ := eq_rung_of_color hI hS hP hk' hc'
@@ -1984,7 +1886,7 @@ private theorem blob_step' (hI : Inv σ T st) (hS : StepHyp σ T s)
       · exact absurd h hcs
       · rcases h with h | h
         · exact h
-        · exact absurd (compatible_of_trivial h t) hct
+        · exact absurd (compatible_of_isTrivialSplit h t).2 hct
     by_cases hinc : ∃ t ∈ T, ¬ c.Compatible t
     · obtain ⟨k₀, hk₀, hc₀, hl₀⟩ := exists_old_of_color hI hP hk hc hcs
       obtain ⟨k₀', hk₀', hc₀', hl₀'⟩ := exists_old_of_color hI hP hk' hc' hcs
@@ -2029,8 +1931,8 @@ private theorem blob_pair_step' (hI : Inv σ T st) (hS : StepHyp σ T s)
     simp
   intro c hc c' hc' hcc
   rcases Set.mem_insert_iff.1 hc with rfl | hcT <;> rcases Set.mem_insert_iff.1 hc' with rfl | hcT'
-  · exact absurd (compatible_refl _) hcc
-  · obtain ⟨j, hj0, hj, hcj, hon⟩ := key c' hcT' (fun h => hcc (compatible_symm h))
+  · exact absurd (compatible_self _) hcc
+  · obtain ⟨j, hj0, hj, hcj, hon⟩ := key c' hcT' (fun h => hcc (compatible_comm h))
     exact ⟨_, hL.alpha_mem (j := j - 1) (by omega), _, hL.mem_darts_ladder (hL.getD_mem (i := j) (by omega)),
       step_color_alpha (j := j - 1) (by omega), by rw [step_color_of_lt (hL.getD_lt (i := j) (by omega)), hcj],
       .single hon⟩

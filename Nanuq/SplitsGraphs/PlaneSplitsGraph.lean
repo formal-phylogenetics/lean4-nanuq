@@ -11,7 +11,8 @@ The definitions of the second half of the section "Splits graphs from the networ
 
 * `splitToHRS`: the splits of `X` (lines 899-900) are the splits of Huson, Rupp, Scornavacca 2010 (their Definition
   5.2.1), both being the unordered pairs `{A, Aᶜ}` of two nonempty complementary sets, and compatible for both in the
-  same cases (`compatible_splitToHRS`).
+  same cases (`compatible_splitToHRS`). An edge of a split network joins the two parts of its colour class
+  (`not_reachable_colour`), which hold every vertex (`reachable_colour_or`).
 * `IsOuterLabelledPlanarSplitsGraph`: a splits graph (lines 1319-1322, the split networks of Huson, Rupp, Scornavacca
   2010, `External.HusonRuppScornavacca2010.IsSplitNetwork`, read through `splitToHRS`) drawn in the plane, with its
   labelled vertices in the frontier (lines 1332-1336).
@@ -74,6 +75,22 @@ and Scornavacca (Definition 5.3.1). -/
 @[simp]
 theorem compatible_splitToHRS {s t : Split X} : (splitToHRS s).Compatible (splitToHRS t) ↔ s.Compatible t :=
   Iff.rfl
+
+/-- An edge `uv` of a split network coloured by splits of `X` joins the two parts left by deleting its colour class
+(`External.HusonRuppScornavacca2010.not_reachable_of_adj`). -/
+theorem not_reachable_colour [Finite W] {S : Set (Split X)} {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
+    (hG : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {u v : W} (huv : G.Adj u v) :
+    ¬ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable u v := by
+  have := External.HusonRuppScornavacca2010.not_reachable_of_adj hG.bipartite hG.isometric huv
+  simpa only [Function.comp_apply, EmbeddingLike.apply_eq_iff_eq] using this
+
+/-- In a split network coloured by splits of `X`, every vertex is joined to an end of an edge `uv` after deleting the
+colour class of `uv` (`External.HusonRuppScornavacca2010.reachable_or_reachable`). -/
+theorem reachable_colour_or [Finite W] {S : Set (Split X)} {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
+    (hG : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {u v : W} (huv : G.Adj u v) (z : W) :
+    (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z u ∨ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z v := by
+  have := External.HusonRuppScornavacca2010.reachable_or_reachable hG.connected hG.bipartite hG.isometric huv z
+  simpa only [Function.comp_apply, EmbeddingLike.apply_eq_iff_eq] using this
 
 /-! ### Outer-labelled planar splits graphs -/
 

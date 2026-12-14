@@ -158,12 +158,6 @@ theorem carrier_inter_subgraphPoints_subset (K : G.Subgraph) {e : Sym2 V} (he : 
     obtain ⟨w, hw, rfl⟩ := exists_pos_eq_of_notMem_inner D he hz hzi
     exact ⟨w, ⟨hw, K.mem_verts_of_mem_edge he' ((pos_mem_carrier_iff D (K.edgeSet_subset he')).1 hz')⟩, rfl⟩
 
-/-- A vertex of a walk with an edge lies on one of its edges
-(`SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil`). -/
-theorem Blocks.exists_mem_edges_of_mem_support {u v w : V} (p : G.Walk u v) (hp : ¬ p.Nil)
-    (hw : w ∈ p.support) : ∃ e ∈ p.edges, w ∈ e :=
-  (Walk.mem_support_iff_exists_mem_edges_of_not_nil hp).1 hw
-
 /-- The point set of a walk with an edge is the union of the arcs of its edges. -/
 theorem subgraphPoints_toSubgraph_eq {u v : V} (p : G.Walk u v) (hp : ¬ p.Nil) :
     D.subgraphPoints p.toSubgraph = ⋃ e ∈ p.edgeSet, (D.arc e).carrier := by

@@ -77,7 +77,7 @@ theorem eq_of_forall_away (hG : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitT
 /-- **The far end of a bridge is on the other side**: if `p` is joined to the taxa of a side `A` of the colour `s` of
 the edge `pz` without the edges of that colour, then `z` is joined to the taxa of `X ∖ A` without them: `z` is joined
 to some taxon (`Nanuq.T34.exists_reachable_lab`), not in `A` since the edge joins two parts
-(`Nanuq.T34.not_reachable_colour`). -/
+(`Nanuq.not_reachable_colour`). -/
 theorem reachable_compl_of_bridge (hG : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {p z : W}
     (hpz : G.Adj p z) {A : Finset X} (hA : A ∈ (σ s(p, z)).val)
     (hp : ∀ x ∈ A, (G.deleteEdges {e | σ e = σ s(p, z)}).Reachable p (lab x)) :
@@ -102,7 +102,7 @@ include hN hBin hLevel hmin
 
 /-- **The ends of the bridge of a cut split**: the bridge of `A | X ∖ A`, the only edge of its colour
 (`Nanuq.T34.exists_frontier_of_isCutSplit`), joins a vertex `p` joined to the taxa of `A` and a vertex `q` joined to
-the other taxa, without the bridge (`Nanuq.T34.reachable_colour_or`). -/
+the other taxa, without the bridge (`Nanuq.reachable_colour_or`). -/
 theorem exists_bridge_ends_of_isCutSplit {s : Split X} (hs : IsCutSplit N s) {A : Finset X} (hA : A ∈ s.val) :
     ∃ p q, G.Adj p q ∧ σ s(p, q) = s ∧ (∀ e ∈ G.edgeSet, σ e = s → e = s(p, q)) ∧
       (∀ x ∈ A, (G.deleteEdges {e | σ e = s}).Reachable p (lab x)) ∧

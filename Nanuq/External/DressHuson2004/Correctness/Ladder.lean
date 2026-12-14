@@ -234,38 +234,20 @@ private theorem lad_insertAt {M' : CombinatorialMap ℕ} {a b y z : ℕ} (ha : M
   unfold insertAt
   rw [dite_eq_left ⟨ha, hb, hab, Or.inl hy, Or.inl hz⟩]
 
-/-- `Equiv.swap a b a = b`, for any decidability instance (the operations of `CombinatorialMap` use the classical
-one). -/
-private theorem lad_sw_left {inst : DecidableEq ℕ} (a b : ℕ) : @Equiv.swap ℕ inst a b a = b :=
-  @Equiv.swap_apply_left ℕ inst a b
-
-/-- `Equiv.swap a b b = a`, for any decidability instance. -/
-private theorem lad_sw_right {inst : DecidableEq ℕ} (a b : ℕ) : @Equiv.swap ℕ inst a b b = a :=
-  @Equiv.swap_apply_right ℕ inst a b
-
-/-- `Equiv.swap a b` fixes the other points, for any decidability instance. -/
-private theorem lad_sw_ne {inst : DecidableEq ℕ} {a b x : ℕ} (ha : x ≠ a) (hb : x ≠ b) :
-    @Equiv.swap ℕ inst a b x = x :=
-  @Equiv.swap_apply_of_ne_of_ne ℕ inst a b x ha hb
-
-/-- `Equiv.swap a a` is the identity, for any decidability instance. -/
-private theorem lad_sw_self {inst : DecidableEq ℕ} (a x : ℕ) : @Equiv.swap ℕ inst a a x = x := by
-  rw [@Equiv.swap_self ℕ inst]
-  rfl
-
 /-- Pairing two fixed points `a` and `b` of the reversal. -/
 private theorem lad_swap_rev {M' : CombinatorialMap ℕ} {a b : ℕ} (ha : M'.rev a = a)
     (hb : M'.rev b = b) (k : ℕ) :
-    (@Equiv.swap ℕ (fun a b => Classical.propDecidable (a = b)) a b * M'.rev) k = if k = a then b else if k = b then a else M'.rev k := by
+    (@Equiv.swap ℕ (fun a b => Classical.propDecidable (a = b)) a b * M'.rev) k =
+      if k = a then b else if k = b then a else M'.rev k := by
   rw [Equiv.Perm.mul_apply]
   by_cases hka : k = a
   · subst hka
-    rw [ha, lad_sw_left, ite_eq_left rfl]
+    rw [ha, swap_apply_left', ite_eq_left rfl]
   · by_cases hkb : k = b
     · subst hkb
-      rw [hb, lad_sw_right, ite_eq_right hka, ite_eq_left rfl]
+      rw [hb, swap_apply_right', ite_eq_right hka, ite_eq_left rfl]
     · rw [ite_eq_right hka, ite_eq_right hkb]
-      apply lad_sw_ne
+      apply swap_apply_of_ne_of_ne'
       · intro e
         apply hka
         rw [← M'.rev_rev k, e, ha]
@@ -303,18 +285,20 @@ private theorem lad_rot_splitAt {M' : CombinatorialMap ℕ} {a b y z : ℕ} (ha 
     rw [lad_splitAt_eq ha hb hab hz]
     simp only [CombinatorialMap.insertEdge, Equiv.Perm.mul_apply, ne_eq, not_true_eq_false, ite_false,
       IsEmpty.forall_iff, true_and]
-    refine ⟨by rw [lad_sw_self, lad_sw_left, hra], by rw [lad_sw_self, lad_sw_right],
-      by rw [lad_sw_self, lad_sw_ne (Ne.symm hyb) (Ne.symm hab), hrb], fun x h1 _ h3 h4 => ?_⟩
-    rw [lad_sw_self, lad_sw_ne h1 h3]
+    refine ⟨by rw [swap_self_apply', swap_apply_left', hra], by rw [swap_self_apply', swap_apply_right'],
+      by rw [swap_self_apply', swap_apply_of_ne_of_ne' (Ne.symm hyb) (Ne.symm hab), hrb], fun x h1 _ h3 h4 => ?_⟩
+    rw [swap_self_apply', swap_apply_of_ne_of_ne' h1 h3]
   · rw [lad_splitAt_ne hyz ha hb hab hy hz]
     simp only [CombinatorialMap.splitVertex, Equiv.Perm.mul_apply, ne_eq, hyz, not_false_eq_true, ite_true,
       forall_const]
     refine ⟨?_, ?_, ?_, ?_, fun x h1 h2 h3 h4 => ?_⟩
-    · rw [lad_sw_ne (Ne.symm hyz) hzb, lad_sw_left, lad_sw_ne (Ne.symm hya) (Ne.symm hza), hra]
-    · rw [lad_sw_ne (Ne.symm hya) hab, lad_sw_right, lad_sw_right]
-    · rw [lad_sw_left, lad_sw_ne (Ne.symm hzb) hab.symm, lad_sw_ne (Ne.symm hyb) (Ne.symm hzb), hrb]
-    · rw [lad_sw_right, lad_sw_ne hyz hya, lad_sw_left]
-    · rw [lad_sw_ne h1 h4, lad_sw_ne h2 h3, lad_sw_ne h1 h2]
+    · rw [swap_apply_of_ne_of_ne' (Ne.symm hyz) hzb, swap_apply_left',
+        swap_apply_of_ne_of_ne' (Ne.symm hya) (Ne.symm hza), hra]
+    · rw [swap_apply_of_ne_of_ne' (Ne.symm hya) hab, swap_apply_right', swap_apply_right']
+    · rw [swap_apply_left', swap_apply_of_ne_of_ne' (Ne.symm hzb) hab.symm,
+        swap_apply_of_ne_of_ne' (Ne.symm hyb) (Ne.symm hzb), hrb]
+    · rw [swap_apply_right', swap_apply_of_ne_of_ne' hyz hya, swap_apply_left']
+    · rw [swap_apply_of_ne_of_ne' h1 h4, swap_apply_of_ne_of_ne' h2 h3, swap_apply_of_ne_of_ne' h1 h2]
 
 /-- The rotation after `insertAt M' a b y z` at two distinct darts: `a` after `y`, then the dart after `y`; `b` after
 `z`, then the dart after `z`. -/
@@ -332,11 +316,11 @@ private theorem lad_rot_insertAt {M' : CombinatorialMap ℕ} {a b y z : ℕ} (ha
   rw [lad_insertAt ha hb hab hy hz]
   simp only [CombinatorialMap.insertEdge, Equiv.Perm.mul_apply]
   refine ⟨?_, ?_, ?_, ?_, fun x h1 h2 h3 h4 => ?_⟩
-  · rw [lad_sw_ne hyz hyb, lad_sw_left, hra]
-  · rw [lad_sw_ne (Ne.symm hza) hab, lad_sw_right]
-  · rw [lad_sw_left, lad_sw_ne (Ne.symm hyb) hab.symm, hrb]
-  · rw [lad_sw_right, lad_sw_ne (Ne.symm hyz) hza]
-  · rw [lad_sw_ne h2 h4, lad_sw_ne h1 h3]
+  · rw [swap_apply_of_ne_of_ne' hyz hyb, swap_apply_left', hra]
+  · rw [swap_apply_of_ne_of_ne' (Ne.symm hza) hab, swap_apply_right']
+  · rw [swap_apply_left', swap_apply_of_ne_of_ne' (Ne.symm hyb) hab.symm, hrb]
+  · rw [swap_apply_right', swap_apply_of_ne_of_ne' (Ne.symm hyz) hza]
+  · rw [swap_apply_of_ne_of_ne' h2 h4, swap_apply_of_ne_of_ne' h1 h3]
 
 /-- The reversal after `insertAt` at two darts. -/
 private theorem lad_rev_insertAt {M' : CombinatorialMap ℕ} {a b y z : ℕ} (ha : M'.rev a = a) (hb : M'.rev b = b)
@@ -871,11 +855,6 @@ private theorem lad_powB (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.length
       rw [pow_succ, Equiv.Perm.mul_apply]
     rw [e, lad_innerB h hj (by omega) (by omega), pow_succ', Equiv.Perm.mul_apply]
 
-/-- A point strictly between `x` and `y`. -/
-private theorem lad_mem_between {σ : Equiv.Perm ℕ} {x y i : ℕ} (hi0 : 0 < i) (hi : i < σ.returnTime {y} x) :
-    (σ ^ i) x ∈ σ.between x y :=
-  ⟨i, hi0, hi, rfl⟩
-
 /-- `rev d_j` stays at `u_{j+1}`. -/
 private theorem lad_memA_q {j : ℕ} : M.rev (P.getD j 0) ∈ ladA M P nx j := Or.inl (Or.inl rfl)
 
@@ -914,7 +893,7 @@ private theorem lad_svA (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.length)
       (ladder M P nx).rot.SameCycle (M.rev (P.getD j 0)) ((M.rot ^ i) (M.rev (P.getD j 0))) := by
     intro i hi
     rw [← lad_powA h hj hi]
-    exact Equiv.Perm.sameCycle_pow_apply _ _ _
+    exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
   have hp := hpow _ le_rfl
   rw [hT] at hp
   rcases hx with (rfl | rfl | rfl) | ⟨i, -, hi, rfl⟩
@@ -942,7 +921,7 @@ private theorem lad_svB (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.length)
       · rw [ite_eq_right hj2, hnext] at e1
         rw [← e1]
         exact Equiv.Perm.sameCycle_apply_right.2 (Equiv.Perm.SameCycle.refl _ _)
-    have h2 := Equiv.Perm.sameCycle_pow_apply (ladder M P nx).rot (M.rot (P.getD (j + 1) 0)) (i - 1)
+    have h2 := (Equiv.Perm.sameCycle_pow_right (n := i - 1)).2 (.refl (ladder M P nx).rot (M.rot (P.getD (j + 1) 0)))
     rw [lad_powB h hj (by omega), Nat.sub_add_cancel hi0] at h2
     exact h1.trans h2
   · exact Equiv.Perm.SameCycle.refl _ _
@@ -960,8 +939,8 @@ private theorem lad_ladNext_mem (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P
     ladNext M P nx j ∈ ladB M P nx j := by
   unfold ladNext
   split_ifs with hy hj0
-  · have := lad_mem_between (σ := M.rot) (x := P.getD (j + 1) 0) (y := M.rev (P.getD j 0)) one_pos
-      ((lad_y_ne_iff h hj).1 hy)
+  · have : (M.rot ^ 1) (P.getD (j + 1) 0) ∈ M.rot.between (P.getD (j + 1) 0) (M.rev (P.getD j 0)) :=
+      ⟨1, one_pos, (lad_y_ne_iff h hj).1 hy, rfl⟩
     rw [pow_one] at this
     exact lad_memB_between this
   · subst hj0
@@ -977,7 +956,7 @@ private theorem lad_mapsA (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.lengt
     intro i hi
     rw [lad_innerA h hj hi]
     rcases Nat.lt_or_ge (i + 1) (M.rot.returnTime {P.getD (j + 1) 0} (M.rev (P.getD j 0))) with hlt | hge
-    · exact lad_memA_between (lad_mem_between (by omega) hlt)
+    · exact lad_memA_between ⟨_, by omega, hlt, rfl⟩
     · rw [show i + 1 = M.rot.returnTime {P.getD (j + 1) 0} (M.rev (P.getD j 0)) by omega, hT]
       exact lad_memA_p
   rcases hx with (rfl | rfl | rfl) | ⟨i, -, hi, rfl⟩
@@ -995,7 +974,7 @@ private theorem lad_mapsB (h : LadderHyp M P nx) {j : ℕ} (hj : j + 1 < P.lengt
   rcases hx with ((⟨i, hi0, hi, rfl⟩ | rfl) | ⟨hj0, rfl⟩) | ⟨hj2, rfl⟩
   · rcases Nat.lt_or_ge (i + 1) (M.rot.returnTime {M.rev (P.getD j 0)} (P.getD (j + 1) 0)) with hlt | hge
     · rw [lad_innerB h hj hi0 hlt]
-      exact lad_memB_between (lad_mem_between (by omega) hlt)
+      exact lad_memB_between ⟨_, by omega, hlt, rfl⟩
     · have hy : ladY M P j ≠ P.getD (j + 1) 0 := (lad_y_ne_iff h hj).2 (by omega)
       rw [show i = M.rot.returnTime {M.rev (P.getD j 0)} (P.getD (j + 1) 0) - 1 by omega, lad_lastB h hj,
         ladder_rot_y h hj hy]
@@ -1106,7 +1085,7 @@ theorem sameVertex_ladder_iff (h : LadderHyp M P nx) {k k' : ℕ} (hk : k ∈ (l
             (lad_notSpecial' h fun j hj hsv => hnot j hj (Equiv.Perm.sameCycle_pow_left.1 hsv))
       show (ladder M P nx).rot.SameCycle _ _
       rw [← e]
-      exact Equiv.Perm.sameCycle_pow_apply _ _ _
+      exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
     · exact (lad_svA h hj hA).symm.trans (lad_svA h hj hA')
     · exact (lad_svB h hj hB).symm.trans (lad_svB h hj hB')
 
@@ -1137,7 +1116,7 @@ theorem isPlanar_toFin_ladder (h : LadderHyp M P nx) {N : ℕ} (hN : nx + 4 * (P
                 (Equiv.Perm.sameCycle_pow_left.2 (lad_sv_y h (by omega)))
         show (ladS M P nx m).rot.SameCycle _ _
         rw [← hn, ← e]
-        exact Equiv.Perm.sameCycle_pow_apply _ _ _
+        exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
   have hI : ∀ m, m ≤ P.length - 2 → (toFin (ladI M P nx m) N).IsPlanar := by
     intro m
     induction m with

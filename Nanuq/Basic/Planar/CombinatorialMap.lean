@@ -222,7 +222,7 @@ theorem sameCycle_firstReturn_iff (f : Perm α) {s : Set α} {x y : α} (hx : x 
     obtain ⟨j, rfl⟩ := h.exists_nat_pow_eq
     obtain ⟨m, hm, -⟩ := exists_pow_firstReturn f hx j
     rw [hm]
-    exact sameCycle_pow_apply f x m
+    exact sameCycle_pow_right.2 (.refl f x)
   · intro h
     obtain ⟨m, rfl⟩ := h.exists_nat_pow_eq
     suffices H : ∀ m, ∀ z ∈ s, (f ^ m) z ∈ s → (f.firstReturn s).SameCycle z ((f ^ m) z) from H m x hx hy
@@ -349,12 +349,93 @@ private theorem returnTime_singleton_spec (h : σ.SameCycle q p) :
   rw [heq] at e
   exact hmin (returnTime σ {p} q - i) (by omega) (by omega) (by rw [e]; exact hmem)
 
+omit [Finite α] in
+/-- A positive return time is the least positive `k` with `f ^ k x ∈ s`. -/
+theorem returnTime_spec_of_pos (f : Perm α) {s : Set α} {x : α} (h : 0 < returnTime f s x) :
+    (f ^ returnTime f s x) x ∈ s ∧ ∀ k, 0 < k → k < returnTime f s x → (f ^ k) x ∉ s := by
+  classical
+  have hex : ∃ k, 0 < k ∧ (f ^ k) x ∈ s := by
+    by_contra hn
+    simp [returnTime, hn] at h
+  exact (returnTime_spec_of_exists f hex).2
+
+omit [Finite α] in
 /-- The points of `between q p` are on the cycle of `q`, and are neither `p` nor `q`. -/
-theorem mem_between (h : σ.SameCycle q p) {u : α} (hu : u ∈ σ.between q p) :
-    σ.SameCycle q u ∧ u ≠ p ∧ u ≠ q := by
-  obtain ⟨-, -, hminp, hminq⟩ := returnTime_singleton_spec h
+theorem mem_between {u : α} (hu : u ∈ σ.between q p) : σ.SameCycle q u ∧ u ≠ p ∧ u ≠ q := by
   obtain ⟨i, hi, hlt, rfl⟩ := hu
-  exact ⟨sameCycle_pow_apply σ q i, hminp i hi hlt, hminq i hi hlt⟩
+  obtain ⟨hret, hmin⟩ := returnTime_spec_of_pos σ (s := {p}) (x := q) (by omega)
+  refine ⟨sameCycle_pow_right.2 (.refl σ q), fun h => hmin i hi hlt h, fun h => ?_⟩
+  apply hmin (returnTime σ {p} q - i) (by omega) (by omega)
+  have e : (σ ^ (returnTime σ {p} q - i)) ((σ ^ i) q) = (σ ^ returnTime σ {p} q) q := by
+    rw [← mul_apply, ← pow_add, Nat.sub_add_cancel hlt.le]
+  rw [h] at e
+  rw [Set.mem_singleton_iff, e]
+  exact hret
+
+omit [Finite α] in
+/-- When `p = σ ^ K q` with `K > 0`, the points strictly between `q` and `p` are the iterates `σ ^ i q` with
+`0 < i < K`. -/
+theorem exists_lt_of_mem_between {K : ℕ} (hK : 0 < K) (hKp : (σ ^ K) q = p) {u : α} (hu : u ∈ σ.between q p) :
+    ∃ i, 0 < i ∧ i < K ∧ (σ ^ i) q = u := by
+  obtain ⟨i, hi, hlt, rfl⟩ := hu
+  obtain ⟨-, -, hmin⟩ := returnTime_spec_of_exists σ (s := {p}) ⟨K, hK, hKp⟩
+  refine ⟨i, hi, ?_, rfl⟩
+  by_contra h
+  exact hmin K hK (by omega) hKp
+
+omit [Finite α] in
+/-- When `p = σ ^ K q` with `K > 0`, the point `σ q` lies strictly between `q` and `p` unless it is `p`. -/
+theorem apply_mem_between {K : ℕ} (hK : 0 < K) (hKp : (σ ^ K) q = p) (hne : σ q ≠ p) : σ q ∈ σ.between q p := by
+  obtain ⟨h0, hmem, -⟩ := returnTime_spec_of_exists σ (s := {p}) ⟨K, hK, hKp⟩
+  refine ⟨1, one_pos, ?_, by rw [pow_one]⟩
+  by_contra h
+  have h1 : returnTime σ {p} q = 1 := by omega
+  rw [h1, pow_one] at hmem
+  exact hne hmem
+
+omit [Finite α] in
+/-- The point after a point strictly between `q` and `p` lies strictly between them unless it is `p`. -/
+theorem apply_mem_between_of_mem {u : α} (hu : u ∈ σ.between q p) (hne : σ u ≠ p) : σ u ∈ σ.between q p := by
+  obtain ⟨i, hi, hlt, rfl⟩ := hu
+  obtain ⟨hmem, -⟩ := returnTime_spec_of_pos σ (s := {p}) (x := q) (by omega)
+  refine ⟨i + 1, by omega, ?_, by rw [pow_succ', mul_apply]⟩
+  by_contra h
+  have e : i + 1 = returnTime σ {p} q := by omega
+  apply hne
+  rw [← mul_apply, ← pow_succ', e]
+  exact hmem
+
+omit [Finite α] in
+/-- No point lies both strictly between `p` and `q` and strictly between `q` and `p`. -/
+theorem notMem_between_of_mem_between (hne : p ≠ q) {u : α} (hu : u ∈ σ.between p q) : u ∉ σ.between q p := by
+  rintro ⟨k, hk, hkb, hku⟩
+  obtain ⟨i, hi, hia, hiu⟩ := hu
+  obtain ⟨ha, hamin⟩ := returnTime_spec_of_pos σ (s := {q}) (x := p) (by omega)
+  obtain ⟨hb, hbmin⟩ := returnTime_spec_of_pos σ (s := {p}) (x := q) (by omega)
+  set a := returnTime σ {q} p
+  set b := returnTime σ {p} q
+  have ha' : (σ ^ a) p = q := ha
+  have hb' : (σ ^ b) q = p := hb
+  -- `u = σ^k q = σ^(k + a) p = σ^i p`
+  have e : (σ ^ (k + a)) p = (σ ^ i) p := by
+    rw [pow_add, mul_apply, ha', hku, hiu]
+  rcases lt_or_ge i k with hik | hik
+  · apply hbmin (k - i) (by omega) (by omega)
+    show (σ ^ (k - i)) q = p
+    have e2 : (σ ^ i) ((σ ^ (k - i + a)) p) = (σ ^ i) p := by
+      rw [← mul_apply, ← pow_add, show i + (k - i + a) = k + a by omega, e]
+    have e3 := (σ ^ i).injective e2
+    rw [pow_add, mul_apply, ha'] at e3
+    exact e3
+  · have e2 : (σ ^ k) ((σ ^ a) p) = (σ ^ k) ((σ ^ (i - k)) p) := by
+      rw [← mul_apply, ← pow_add, ← mul_apply, ← pow_add, show k + (i - k) = i by omega, add_comm k a, ← e,
+        add_comm]
+    have e3 := (σ ^ k).injective e2
+    rw [ha'] at e3
+    rcases Nat.eq_zero_or_pos (i - k) with h0 | hpos
+    · rw [h0, pow_zero, one_apply] at e3
+      exact hne e3.symm
+    · exact hamin (i - k) hpos (by omega) (by rw [← e3]; rfl)
 
 /-- No point lies strictly between `q` and `p` iff `p` follows `q`. -/
 theorem between_eq_empty_iff (h : σ.SameCycle q p) : σ.between q p = ∅ ↔ σ q = p := by
@@ -443,7 +524,7 @@ theorem sameCycle_mul_swap_left_iff (hne : p ≠ q) (h : σ.SameCycle p q) (u : 
   · rintro (rfl | ⟨i, hi, hlt, rfl⟩)
     · exact SameCycle.refl _ _
     · rw [← pow_mul_swap_apply_left h' hi hlt.le]
-      exact sameCycle_pow_apply _ _ _
+      exact sameCycle_pow_right.2 (.refl _ _)
 
 open scoped Classical in
 /-- In `σ * swap p q`, with `p ≠ q` on one cycle of `σ`, the points `p` and `q` are on different cycles. -/
@@ -451,7 +532,7 @@ theorem not_sameCycle_mul_swap (hne : p ≠ q) (h : σ.SameCycle p q) : ¬ (σ *
   rw [sameCycle_mul_swap_left_iff hne h]
   rintro (h' | h')
   · exact hne h'.symm
-  · exact (mem_between h.symm h').2.2 rfl
+  · exact (mem_between h').2.2 rfl
 
 open scoped Classical in
 /-- In `σ * swap p q`, with `p ≠ q` on one cycle of `σ`, each point of that cycle follows `p` or `q`. -/
@@ -1110,7 +1191,7 @@ private theorem sameVertex_rot_delete (T : Set D) (b : D) : M.SameVertex b ((M.d
   show M.rot.SameCycle b (M.rot.firstReturn (M.keep T) b)
   by_cases hb : b ∈ M.keep T
   · rw [Equiv.Perm.firstReturn_apply _ hb]
-    exact Equiv.Perm.sameCycle_pow_apply _ _ _
+    exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
   · rw [Equiv.Perm.firstReturn_apply_of_notMem _ hb]
 
 private theorem linked_of_linked_delete {T : Set D} {u v : D} (h : (M.delete T).Linked u v) : M.Linked u v := by
@@ -1166,7 +1247,7 @@ private theorem avoid_of_sameVertex {u v : D} (h : M.SameVertex u v) :
   induction n with
   | zero => exact Relation.ReflTransGen.refl
   | succ n ih =>
-    exact (ih (Equiv.Perm.sameCycle_pow_apply _ _ _)).tail
+    exact (ih (Equiv.Perm.sameCycle_pow_right.2 (.refl _ _))).tail
       (Or.inl (by rw [pow_succ', Equiv.Perm.mul_apply]))
 
 /-- A loop is not a bridge. -/
@@ -1226,7 +1307,7 @@ private theorem sameFace_of_isBridge (h : M.IsBridge x) : M.SameFace x (M.rev x)
         have hw1 : (M.face ^ i) (M.rev x) ≠ M.rev x := hmin i hi' (by omega)
         have hw2 : (M.face ^ i) (M.rev x) ≠ x := by
           intro hwx
-          have := Equiv.Perm.sameCycle_pow_apply M.face (M.rev x) i
+          have := (Equiv.Perm.sameCycle_pow_right (n := i)).2 (Equiv.Perm.SameCycle.refl M.face (M.rev x))
           rw [hwx] at this
           exact hf this.symm
         refine (h1.tail (Or.inr ⟨rfl, hw2, hw1⟩)).tail (Or.inl ?_)
@@ -1527,11 +1608,11 @@ private theorem faces_delete_one_of_sameFace (hx : x ∈ M.darts) (hxf : M.SameF
     exact Equiv.Perm.sameCycle_mul_swap_left_iff hne.symm hxf.symm w
   have hmemA : ∀ u ∈ M.face.between (M.rev x) x, u ∈ M.darts ∩ M.keep {x} := by
     intro u hu
-    obtain ⟨h1, h2, h3⟩ := Equiv.Perm.mem_between hxf.symm hu
+    obtain ⟨h1, h2, h3⟩ := Equiv.Perm.mem_between hu
     exact ⟨(mem_darts_of_sameFace h1).1 (rev_mem_darts_iff.2 hx), mem_keep_singleton.2 ⟨h2, h3⟩⟩
   have hmemB : ∀ u ∈ M.face.between x (M.rev x), u ∈ M.darts ∩ M.keep {x} := by
     intro u hu
-    obtain ⟨h1, h2, h3⟩ := Equiv.Perm.mem_between hxf hu
+    obtain ⟨h1, h2, h3⟩ := Equiv.Perm.mem_between hu
     exact ⟨(mem_darts_of_sameFace h1).1 hx, mem_keep_singleton.2 ⟨h3, h2⟩⟩
   have e2 : M.darts ∩ M.keep {x} ∩ {u | M.SameFace x u ∨ M.SameFace (M.rev x) u} =
       M.face.between (M.rev x) x ∪ M.face.between x (M.rev x) := by
@@ -1545,8 +1626,8 @@ private theorem faces_delete_one_of_sameFace (hx : x ∈ M.darts) (hxf : M.SameF
       · exact Or.inl (((hp u).1 h1).resolve_left hk'.1)
       · exact Or.inr (((hq u).1 h1).resolve_left hk'.2)
     · rintro (hu | hu)
-      · exact ⟨hmemA u hu, Or.inr (Equiv.Perm.mem_between hxf.symm hu).1⟩
-      · exact ⟨hmemB u hu, Or.inl (Equiv.Perm.mem_between hxf hu).1⟩
+      · exact ⟨hmemA u hu, Or.inr (Equiv.Perm.mem_between hu).1⟩
+      · exact ⟨hmemB u hu, Or.inl (Equiv.Perm.mem_between hu).1⟩
   have h2 := Set.ncard_image_setOf_union_add (sameFace_equivalence (M.delete {x}))
     (A := M.face.between (M.rev x) x) (B := M.face.between x (M.rev x))
     (fun u hu w hw => (sameFace_delete_singleton_iff (hmemA u hu).2 (hmemA w hw).2).2
@@ -2159,12 +2240,12 @@ private theorem sameCycle_comap_aux (hf' : Function.Injective f) {σ : Equiv.Per
   · intro hxy
     obtain ⟨n, rfl⟩ := hxy.exists_nat_pow_eq
     rw [hpow]
-    exact Equiv.Perm.sameCycle_pow_apply _ _ _
+    exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
   · intro hxy
     obtain ⟨n, hn⟩ := hxy.exists_nat_pow_eq
     rw [← hpow] at hn
     rw [← hf' hn]
-    exact Equiv.Perm.sameCycle_pow_apply _ _ _
+    exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
 
 theorem sameVertex_comap_iff {x y : D'} : (M.comap f hf h).SameVertex x y ↔ M.SameVertex (f x) (f y) :=
   sameCycle_comap_aux hf apply_rot_comap

@@ -107,69 +107,6 @@ theorem walkDarts_eq {M : CombinatorialMap ℕ} {skip : Set ℕ} {target : ℕ} 
         List.map_map]
       rfl
 
-/-! ### Points between two points of a cycle, for a permutation of any type -/
-
-section Between
-
-variable {α : Type*} {f : Equiv.Perm α} {x y u : α}
-
-/-- A positive return time is attained: some positive iterate of `x` lies in `s`. -/
-private theorem path_returnTime_exists {s : Set α} (h : 0 < Equiv.Perm.returnTime f s x) :
-    ∃ k, 0 < k ∧ (f ^ k) x ∈ s := by
-  by_contra hn
-  rw [Equiv.Perm.returnTime, dite_eq_right hn] at h
-  exact lt_irrefl 0 h
-
-/-- A point strictly between `x` and `y` on the cycle of `f` is a positive iterate of `x`, and is neither
-`y` nor `x` (`Equiv.Perm.mem_between`, for a permutation of any type). -/
-private theorem path_mem_between (hu : u ∈ f.between x y) :
-    (∃ i : ℕ, 0 < i ∧ (f ^ i) x = u) ∧ u ≠ y ∧ u ≠ x := by
-  obtain ⟨i, hi, hlt, rfl⟩ := hu
-  have h0 : 0 < Equiv.Perm.returnTime f {y} x := by omega
-  obtain ⟨-, hmem, hmin⟩ := Equiv.Perm.returnTime_spec_of_exists f (path_returnTime_exists h0)
-  refine ⟨⟨i, hi, rfl⟩, fun h => hmin i hi hlt h, fun h => ?_⟩
-  apply hmin (Equiv.Perm.returnTime f {y} x - i) (by omega) (by omega)
-  have e : (f ^ (Equiv.Perm.returnTime f {y} x - i)) ((f ^ i) x) = (f ^ Equiv.Perm.returnTime f {y} x) x := by
-    rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.sub_add_cancel hlt.le]
-  rw [h] at e
-  rw [e]
-  exact hmem
-
-/-- When `y = f ^ K x` with `K > 0`, the points strictly between `x` and `y` are iterates `f ^ i x` with
-`0 < i < K`. -/
-private theorem path_between_lt {K : ℕ} (hK : 0 < K) (hKy : (f ^ K) x = y) (hu : u ∈ f.between x y) :
-    ∃ i, 0 < i ∧ i < K ∧ (f ^ i) x = u := by
-  obtain ⟨i, hi, hlt, rfl⟩ := hu
-  obtain ⟨-, -, hmin⟩ := Equiv.Perm.returnTime_spec_of_exists f (s := {y}) ⟨K, hK, hKy⟩
-  refine ⟨i, hi, ?_, rfl⟩
-  by_contra h
-  exact hmin K hK (by omega) hKy
-
-/-- When `y = f ^ K x` with `K > 0`, the point `f x` lies strictly between `x` and `y` unless it is `y`. -/
-private theorem path_apply_mem_between {K : ℕ} (hK : 0 < K) (hKy : (f ^ K) x = y) (hne : f x ≠ y) :
-    f x ∈ f.between x y := by
-  obtain ⟨h0, hmem, -⟩ := Equiv.Perm.returnTime_spec_of_exists f (s := {y}) ⟨K, hK, hKy⟩
-  refine ⟨1, one_pos, ?_, by rw [pow_one]⟩
-  by_contra h
-  have h1 : Equiv.Perm.returnTime f {y} x = 1 := by omega
-  rw [h1, pow_one] at hmem
-  exact hne hmem
-
-/-- The point after a point strictly between `x` and `y` lies strictly between them unless it is `y`. -/
-private theorem path_apply_mem_between_of_mem (hu : u ∈ f.between x y) (hne : f u ≠ y) :
-    f u ∈ f.between x y := by
-  obtain ⟨i, hi, hlt, rfl⟩ := hu
-  have h0 : 0 < Equiv.Perm.returnTime f {y} x := by omega
-  obtain ⟨-, hmem, -⟩ := Equiv.Perm.returnTime_spec_of_exists f (path_returnTime_exists h0)
-  refine ⟨i + 1, by omega, ?_, by rw [pow_succ', Equiv.Perm.mul_apply]⟩
-  by_contra h
-  have e : i + 1 = Equiv.Perm.returnTime f {y} x := by omega
-  apply hne
-  rw [← Equiv.Perm.mul_apply, ← pow_succ', e]
-  exact hmem
-
-end Between
-
 /-! ### Darts -/
 
 section Darts
@@ -217,14 +154,6 @@ omit [DecidableEq X] in
 private theorem path_pos_apply (σ : Fin (Fintype.card X) ≃ X) (i : Fin (Fintype.card X)) : pos σ (σ i) = i := by
   simp [pos]
 
-/-- The sides of a split are any one of them and its complement. -/
-private theorem path_val_eq {c : Split X} {A : Finset X} (hA : A ∈ c.val) : c.val = {A, Aᶜ} := by
-  obtain ⟨B, -, -, hc⟩ := c.2
-  rw [hc] at hA ⊢
-  rcases Finset.mem_insert.1 hA with rfl | hA
-  · rfl
-  · rw [Finset.mem_singleton.1 hA, compl_compl, Finset.pair_comm]
-
 /-- The taxa at the positions `a` to `b`. -/
 private def pathIvl (σ : Fin (Fintype.card X) ≃ X) (a b : ℕ) : Finset X :=
   univ.filter fun x => a ≤ pos σ x ∧ pos σ x ≤ b
@@ -244,7 +173,7 @@ private theorem path_apply_mem_ivl {a b : ℕ} {i : Fin (Fintype.card X)} :
 private theorem path_awaySide_eq (h0 : 0 < Fintype.card X) {c : Split X} {a b : ℕ} (ha : 1 ≤ a)
     (hc : pathIvl σ a b ∈ c.val) : awaySide σ c = pathIvl σ a b := by
   unfold awaySide
-  rw [path_val_eq hc, Finset.filter_insert, ite_eq_left, Finset.filter_singleton, ite_eq_right]
+  rw [split_val_eq hc, Finset.filter_insert, ite_eq_left, Finset.filter_singleton, ite_eq_right]
   · simp
   · push Not
     exact ⟨σ ⟨0, h0⟩, by rw [Finset.mem_compl, path_apply_mem_ivl]; simp; omega, path_pos_apply σ _⟩
@@ -256,7 +185,7 @@ private theorem path_awaySide_eq (h0 : 0 < Fintype.card X) {c : Split X} {a b : 
 private theorem path_homeSide_eq (h0 : 0 < Fintype.card X) {c : Split X} {a b : ℕ} (ha : 1 ≤ a)
     (hc : pathIvl σ a b ∈ c.val) : homeSide σ c = (pathIvl σ a b)ᶜ := by
   unfold homeSide
-  rw [path_val_eq hc, Finset.filter_insert, ite_eq_right, Finset.filter_singleton, ite_eq_left]
+  rw [split_val_eq hc, Finset.filter_insert, ite_eq_right, Finset.filter_singleton, ite_eq_left]
   · simp
   · exact ⟨σ ⟨0, h0⟩, by rw [Finset.mem_compl, path_apply_mem_ivl]; simp; omega, path_pos_apply σ _⟩
   · rintro ⟨x, hx, hx0⟩
@@ -275,7 +204,7 @@ private theorem path_sep_iff {c : Split X} {a b : ℕ} (hc : pathIvl σ a b ∈ 
     (i : Fin (Fintype.card X)) (hi : (i : ℕ) + 1 < Fintype.card X) :
     Sep c (σ i) (σ (finRotate _ i)) ↔ (i : ℕ) + 1 = a ∨ (i : ℕ) = b := by
   unfold Sep
-  rw [path_val_eq hc]
+  rw [split_val_eq hc]
   simp only [Finset.mem_insert, Finset.mem_singleton, exists_eq_or_imp, exists_eq_left, Finset.mem_compl,
     path_apply_mem_ivl, not_not, path_finRotate_val i hi]
   omega
@@ -287,7 +216,7 @@ private theorem path_compatible_iff (h0 : 0 < Fintype.card X) {t s : Split X} {a
     (ht : pathIvl σ a b ∈ t.val) (hs : pathIvl σ p q ∈ s.val) :
     t.Compatible s ↔ b < p ∨ q < a ∨ (p ≤ a ∧ b ≤ q) ∨ (a ≤ p ∧ q ≤ b) := by
   unfold Split.Compatible
-  rw [path_val_eq ht, path_val_eq hs]
+  rw [split_val_eq ht, split_val_eq hs]
   simp only [Finset.mem_insert, Finset.mem_singleton, exists_eq_or_imp, exists_eq_left]
   constructor
   · rintro ((h | h) | (h | h))
@@ -336,38 +265,6 @@ private theorem path_eq_iff_pos {x : X} {i : Fin (Fintype.card X)} : x = σ i �
     exact congrArg σ (Fin.ext h)
 
 end Intervals
-
-/-! ### The trivial splits -/
-
-section Trivial
-
-/-- The colour `{x}|X - {x}` of the edge `f_x` is a trivial split. -/
-private theorem path_isTrivialSplit_of_eq {x : X} {c : Split X} (h : trivialSplit x = some c) :
-    IsTrivialSplit c := by
-  unfold trivialSplit at h
-  split_ifs at h with hx
-  obtain rfl := Option.some.inj h
-  exact ⟨{x}, Finset.mem_insert_self _ _, Finset.card_singleton x⟩
-
-/-- With at least two taxa, the complement of a taxon is nonempty. -/
-private theorem path_compl_singleton_nonempty (h2 : 2 ≤ Fintype.card X) (x : X) : ({x}ᶜ : Finset X).Nonempty := by
-  rw [← Finset.card_pos, Finset.card_compl, Finset.card_singleton]
-  omega
-
-/-- With at least three taxa, the trivial splits of distinct taxa are distinct. -/
-private theorem path_trivialSplit_inj (h3 : 3 ≤ Fintype.card X) {x y : X} (h : trivialSplit x = trivialSplit y) :
-    x = y := by
-  simp only [trivialSplit, path_compl_singleton_nonempty (by omega : 2 ≤ Fintype.card X), dite_true,
-    Option.some.injEq] at h
-  have h' : ({{x}, {x}ᶜ} : Finset (Finset X)) = {{y}, {y}ᶜ} := congrArg Subtype.val h
-  have hx : ({x} : Finset X) ∈ ({{y}, {y}ᶜ} : Finset (Finset X)) := h' ▸ Finset.mem_insert_self _ _
-  rcases Finset.mem_insert.1 hx with h1 | h1
-  · exact Finset.singleton_inj.1 h1
-  · have h2 := congrArg Finset.card (Finset.mem_singleton.1 h1)
-    rw [Finset.card_singleton, Finset.card_compl, Finset.card_singleton] at h2
-    omega
-
-end Trivial
 
 /-! ### The split of the step and the splits of `T` -/
 
@@ -497,7 +394,7 @@ private theorem path_rev_leafAt_not_mem_skip (h3 : 3 ≤ Fintype.card X) (hI : I
   have hc := congrArg st.color (st.map.rev.injective he)
   rw [hI.leaf_color, hI.leaf_color] at hc
   apply hx
-  rw [← path_trivialSplit_inj h3 hc, path_pos_apply]
+  rw [← trivialSplit_inj h3 hc, path_pos_apply]
 
 /-- A hop is a step of the walk of Algorithm 2. -/
 private theorem PathHop.next {p q a b : ℕ} (hqn : q < Fintype.card X) (h : PathHop σ st p q a b) :
@@ -521,7 +418,7 @@ private theorem PathHop.sameVertex {p q a b : ℕ} (h : PathHop σ st p q a b) :
 private theorem PathHop.between {p q a b : ℕ} (h : PathHop σ st p q a b) {k : ℕ}
     (hk : k ∈ st.map.rot.between (st.map.rev a) b) : ∃ i, p < i ∧ i < q ∧ k = st.map.rev (leafAt σ st i) := by
   obtain ⟨-, K, hK, hKb, hmid⟩ := h
-  obtain ⟨i, hi, hiK, rfl⟩ := path_between_lt hK hKb hk
+  obtain ⟨i, hi, hiK, rfl⟩ := Equiv.Perm.exists_lt_of_mem_between hK hKb hk
   exact hmid i hi hiK
 
 /-- Following the face permutation to a dart that is not skipped is a hop. -/
@@ -572,7 +469,7 @@ private theorem path_seg_not_mem_skip (hI : Inv σ T st) (hseg : OuterFace σ T 
   rintro ⟨x, -, rfl⟩
   obtain ⟨c, hc, hcT, -⟩ := path_seg_color hI hseg ⟨i, hi⟩ hk
   rw [hI.color_rev _ (hI.leaf_mem x), hI.leaf_color] at hc
-  exact hI.nontrivial c hcT (path_isTrivialSplit_of_eq hc)
+  exact hI.nontrivial c hcT (isTrivialSplit_of_trivialSplit_eq hc)
 
 /-- The darts of the path from the position `i < q` on start with `seg i`. -/
 private theorem path_tail_cons {q i : ℕ} (hiq : i < q) :
@@ -727,14 +624,14 @@ private theorem path_color_nodup (h3 : 3 ≤ Fintype.card X) (hI : Inv σ T st) 
     obtain ⟨k, hk, hkx⟩ := List.mem_map.1 hx
     obtain ⟨c, hc, hcT, -⟩ := path_inner_color hI hS hseg hp hpq.le hqn hs hk
     rw [hc] at hkx
-    exact hI.nontrivial c hcT (path_isTrivialSplit_of_eq hkx.symm)
+    exact hI.nontrivial c hcT (isTrivialSplit_of_trivialSplit_eq hkx.symm)
   unfold pathTail
   rw [List.map_cons, List.map_append, List.map_singleton, List.nodup_cons, List.nodup_append,
     path_color_leafAt hI (by omega), path_color_rev_leafAt hI hqn]
   refine ⟨fun h => ?_, hF, List.nodup_singleton _, fun a ha b hb => ?_⟩
   · rcases List.mem_append.1 h with h | h
     · exact hnot _ h
-    · have h' := path_trivialSplit_inj h3 (List.mem_singleton.1 h)
+    · have h' := trivialSplit_inj h3 (List.mem_singleton.1 h)
       have h'' := congrArg Fin.val (σ.injective h')
       simp only at h''
       omega
@@ -866,7 +763,8 @@ private theorem path_chord (hI : Inv σ T st) (hch : L.IsChain (PathHop σ st p 
     ¬ st.map.SameVertex (st.map.rev k) (L.getD i 0) := by
   intro hsv
   obtain ⟨Φ, hΦ⟩ := hI.sides
-  obtain ⟨⟨m, -, rfl⟩, hk1, hk2⟩ := path_mem_between hk
+  obtain ⟨-, hk1, hk2⟩ := Equiv.Perm.mem_between hk
+  obtain ⟨m, -, -, rfl⟩ := hk
   have ha := path_getD_mem_darts hdarts hj
   have hkd := path_pow_rot_mem_darts ha m
   have hsv1 := path_sameVertex_pow (M := st.map) (L.getD (j + 1) 0) m
@@ -994,7 +892,7 @@ theorem pathFacts (h3 : 3 ≤ Fintype.card X) (hI : Inv σ T st) (hS : StepHyp �
         have hrot : st.map.rot (st.map.rev (leafAt σ st i)) = st.map.rev (leafAt σ st (i + 1)) := by
           rw [← hl]
           exact hface
-        refine ⟨j, hj, hrot ▸ path_apply_mem_between_of_mem hmem fun h => (path_hop_getD hch hj).1 ?_⟩
+        refine ⟨j, hj, hrot ▸ Equiv.Perm.apply_mem_between_of_mem hmem fun h => (path_hop_getD hch hj).1 ?_⟩
         rw [← h, hrot]
         exact hskip
       · have hex : ∃ j, j + 1 < L.length ∧
@@ -1014,7 +912,7 @@ theorem pathFacts (h3 : 3 ≤ Fintype.card X) (hI : Inv σ T st) (hS : StepHyp �
           rw [hja]
           exact hface
         rw [← hrot]
-        exact path_apply_mem_between hK hKb fun h => hb (by rw [← h, hrot]; exact hskip)
+        exact Equiv.Perm.apply_mem_between hK hKb fun h => hb (by rw [← h, hrot]; exact hskip)
   · rw [hpath]
     intro j hj k hk i _ hi
     exact path_chord hI hch hcol hdarts hj hk hi

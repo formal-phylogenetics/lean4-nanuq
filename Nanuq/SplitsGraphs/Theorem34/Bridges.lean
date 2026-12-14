@@ -1,7 +1,6 @@
 module
 
 public import Nanuq.SplitsGraphs.PlaneSplitsGraph
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
 # Theorem 34: colour classes and bridges of a splits graph
@@ -10,11 +9,6 @@ Facts on splits graphs used by the proof of Theorem 34 (`Nanuq/SplitsGraphs/Theo
 graph lie on one side of each bridge, and the edges of a colour lie on the side of the bridge that holds a side of the
 colour.
 
-* `Nanuq.T34.color_eq_of_dist`, `Nanuq.T34.not_reachable_deleteEdges`, `Nanuq.T34.reachable_deleteEdges_or`: **an edge
-  `uv` of a split graph joins the two parts left by deleting its colour class.** An edge from a vertex nearer to `u`
-  than to `v` to a vertex nearer to `v` has the colour of `uv`, by the argument of Djoković on shortest walks, which
-  the isometric colouring makes properly coloured with equal colour sets; and a shortest walk to `u` from a vertex
-  nearer to `u` avoids the colour of `uv`. A bipartite graph has no vertex at equal distances from `u` and `v`.
 * `Nanuq.T34.exists_reachable_of_subset`: in a splits graph, the edges of a colour `s` with a side `B` inside a side `A`
   of the colour of a bridge `b`, the only edge of its colour, are on the side of `b` that holds the taxa of `A`.
 * `Nanuq.T34.reachable_of_inSameBlob`: two edges in one blob are on the same side of a bridge, which lies on no cycle.
@@ -27,106 +21,7 @@ open scoped Classical
 
 namespace Nanuq.T34
 
-open External.HusonRuppScornavacca2010 (IsIsometricColoring walkColors IsSplitNetwork)
-
-/-! ### The two parts of a colour class -/
-
-section Classes
-
-variable {W K : Type*} {G : SimpleGraph W} {σ : Sym2 W → K}
-
-/-- **The argument of Djoković**: for an edge `uv` of a graph with an isometric colouring, an edge `xy` with `x` nearer
-to `u` than to `v` and `y` nearer to `v` than to `u` has the colour of `uv`. A shortest walk `p` from `x` to `u` and a
-shortest walk `q` from `y` to `v` have the same length; `p` followed by `uv` and `xy` followed by `q` are shortest walks
-from `x` to `v`, with the same colours, and `q` followed by `vu`, a shortest walk from `y` to `u`, is properly
-coloured, so `q` misses the colour of `uv`, which is then the colour of `xy`. -/
-theorem color_eq_of_dist (hconn : G.Connected) (hiso : IsIsometricColoring G σ) {u v x y : W} (huv : G.Adj u v)
-    (hxy : G.Adj x y) (hx : G.dist x u < G.dist x v) (hy : G.dist y v < G.dist y u) :
-    σ s(x, y) = σ s(u, v) := by
-  obtain ⟨p, hp⟩ := hconn.exists_walk_length_eq_dist x u
-  obtain ⟨q, hq⟩ := hconn.exists_walk_length_eq_dist y v
-  have h1 := SimpleGraph.dist_le (p.concat huv)
-  have h2 := SimpleGraph.dist_le (q.concat huv.symm)
-  have h3 := SimpleGraph.dist_le (SimpleGraph.Walk.cons hxy.symm p)
-  have h4 := SimpleGraph.dist_le (SimpleGraph.Walk.cons hxy q)
-  simp only [SimpleGraph.Walk.length_concat, SimpleGraph.Walk.length_cons] at h1 h2 h3 h4
-  have hW := hiso x v (p.concat huv) (SimpleGraph.Walk.cons hxy q)
-    (by rw [SimpleGraph.Walk.length_concat]; omega) (by rw [SimpleGraph.Walk.length_cons]; omega)
-  have hW' := (hiso y u (q.concat huv.symm) (q.concat huv.symm) (by rw [SimpleGraph.Walk.length_concat]; omega)
-    (by rw [SimpleGraph.Walk.length_concat]; omega)).1
-  simp only [walkColors, SimpleGraph.Walk.edges_concat, SimpleGraph.Walk.edges_cons, List.concat_eq_append,
-    List.map_append, List.map_cons, List.map_nil] at hW hW'
-  have hmem : σ s(u, v) ∈ σ s(x, y) :: q.edges.map σ := by
-    rw [← List.mem_toFinset, ← hW.2]
-    simp
-  have hnot : σ s(u, v) ∉ q.edges.map σ := by
-    intro hm
-    rw [List.nodup_append] at hW'
-    exact hW'.2.2 _ hm _ (List.mem_singleton.2 (by rw [Sym2.eq_swap])) rfl
-  rcases List.mem_cons.1 hmem with h | h
-  · exact h.symm
-  · exact absurd h hnot
-
-/-- A shortest walk to `u` from a vertex nearer to `u` than to `v`, for an edge `uv`, avoids the colour of `uv`: with
-`uv` it is a shortest walk to `v`, properly coloured. -/
-theorem reachable_deleteEdges_of_dist (hconn : G.Connected) (hiso : IsIsometricColoring G σ) {u v z : W}
-    (huv : G.Adj u v) (hz : G.dist z u < G.dist z v) :
-    (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z u := by
-  obtain ⟨p, hp⟩ := hconn.exists_walk_length_eq_dist z u
-  have h1 := SimpleGraph.dist_le (p.concat huv)
-  rw [SimpleGraph.Walk.length_concat] at h1
-  have hW := (hiso z v (p.concat huv) (p.concat huv) (by rw [SimpleGraph.Walk.length_concat]; omega)
-    (by rw [SimpleGraph.Walk.length_concat]; omega)).1
-  simp only [walkColors, SimpleGraph.Walk.edges_concat, List.concat_eq_append, List.map_append, List.map_cons,
-    List.map_nil, List.nodup_append] at hW
-  refine ⟨p.toDeleteEdges _ fun e he hσ => ?_⟩
-  exact hW.2.2 _ (List.mem_map.2 ⟨e, he, rfl⟩) _ (List.mem_singleton.2 rfl) hσ
-
-/-- In a bipartite graph no vertex is at the same distance from the two ends of an edge. -/
-theorem dist_ne_of_adj (hconn : G.Connected) (hbip : G.IsBipartite) {u v : W} (huv : G.Adj u v) (z : W) :
-    G.dist z u ≠ G.dist z v := by
-  obtain ⟨c⟩ := hbip
-  let c' : G.Coloring Bool := SimpleGraph.recolorOfEquiv G finTwoEquiv c
-  obtain ⟨p, hp⟩ := hconn.exists_walk_length_eq_dist z u
-  obtain ⟨q, hq⟩ := hconn.exists_walk_length_eq_dist z v
-  have hpc := SimpleGraph.Coloring.even_length_iff_congr c' p
-  have hqc := SimpleGraph.Coloring.even_length_iff_congr c' q
-  have hne := c'.valid huv
-  intro heq
-  rw [hp, heq, ← hq, hqc] at hpc
-  revert hpc hne
-  cases c' z <;> cases c' u <;> cases c' v <;> simp
-
-/-- **An edge joins the two parts of its colour class**: deleting the edges of the colour of `uv` leaves `u` and `v`
-unjoined. A walk from `u` to `v` leaves the vertices nearer to `u` than to `v` along an edge of that colour
-(`color_eq_of_dist`). -/
-theorem not_reachable_deleteEdges (hconn : G.Connected) (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ)
-    {u v : W} (huv : G.Adj u v) : ¬ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable u v := by
-  rintro ⟨w⟩
-  have hu : u ∈ {z | G.dist z u < G.dist z v} := by
-    simp only [Set.mem_ofPred_eq, SimpleGraph.dist_self]
-    exact hconn.pos_dist_of_ne huv.ne
-  have hv : v ∉ {z | G.dist z u < G.dist z v} := by simp
-  obtain ⟨d, -, hd₁, hd₂⟩ := w.exists_boundary_dart _ hu hv
-  have hadj := d.adj
-  rw [SimpleGraph.deleteEdges_adj] at hadj
-  have hd₂' : G.dist d.snd v < G.dist d.snd u := by
-    have := dist_ne_of_adj hconn hbip huv d.snd
-    simp only [Set.mem_ofPred_eq, not_lt] at hd₂
-    omega
-  exact hadj.2 (color_eq_of_dist hconn hiso huv hadj.1 hd₁ hd₂')
-
-/-- Every vertex is joined to one end of an edge after deleting the colour class of the edge. -/
-theorem reachable_deleteEdges_or (hconn : G.Connected) (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ)
-    {u v : W} (huv : G.Adj u v) (z : W) :
-    (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z u ∨ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z v := by
-  rcases lt_or_gt_of_ne (dist_ne_of_adj hconn hbip huv z) with h | h
-  · exact Or.inl (reachable_deleteEdges_of_dist hconn hiso huv h)
-  · right
-    have := reachable_deleteEdges_of_dist hconn hiso huv.symm h
-    rwa [Sym2.eq_swap] at this
-
-end Classes
+open External.HusonRuppScornavacca2010 (IsSplitNetwork)
 
 /-! ### Bridges -/
 
@@ -218,7 +113,7 @@ theorem forall_mem_reachable_of_cross {b : Sym2 W} {F : Set (Sym2 W)} {r p q : W
 /-- **The edges of a colour lie on one side of a bridge**: in a splits graph, let `b` be a bridge, the only edge of its
 colour, with a side `A`; the ends of an edge of another colour `s` with a side `B ⊆ A` are joined, without `b`, to the
 vertices of the taxa of `A`. Otherwise one end `w` of the edge is joined without `s` to a vertex of a taxon of `B`
-(`reachable_deleteEdges_or`), across `b`; and a taxon of `A ∖ B` and one of `Aᶜ`, on the other side of `s`, are also
+(`Nanuq.reachable_colour_or`), across `b`; and a taxon of `A ∖ B` and one of `Aᶜ`, on the other side of `s`, are also
 joined without `s` across `b`, so the two sides of `s` would meet. -/
 theorem exists_reachable_of_subset (h : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {b : Sym2 W}
     (hbm : b ∈ G.edgeSet) (hbS : ∀ e ∈ G.edgeSet, σ e = σ b → e = b) {s : Split X} (hs : s ∈ S) (hsb : s ≠ σ b)
@@ -235,8 +130,8 @@ theorem exists_reachable_of_subset (h : IsSplitNetwork G (splitToHRS ∘ σ) lab
   push Not at hno
   -- the end of the edge joined to the taxa of `B` without the colour `s`
   obtain ⟨a₁, ha₁⟩ := (nonempty_of_mem hB).1
-  have hor := reachable_deleteEdges_or h.connected h.bipartite h.isometric huv (lab a₁)
-  simp only [Function.comp_apply, hσ, EmbeddingLike.apply_eq_iff_eq] at hor
+  have hor := reachable_colour_or h huv (lab a₁)
+  rw [hσ] at hor
   have hnv : ¬ (G.deleteEdges {b}).Reachable (lab a₁) v := by
     intro hv
     refine hno a₁ (hBA ha₁) (hv.trans (SimpleGraph.Adj.reachable ?_))

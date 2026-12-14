@@ -18,6 +18,8 @@ reading. Inserting an edge in two corners of one face and splitting a vertex kee
 * `rev_insertAt_of_le`, `rev_splitAt_of_le`: Algorithm 3's operations take their new darts below the bound.
 * `isPlanar_toFin_insertAt`, `isPlanar_toFin_splitAt`: they keep the map planar
   (`CombinatorialMap.eulerGenus_insertEdge`, `CombinatorialMap.eulerGenus_splitVertex`).
+* `swap_apply_left'`, `swap_apply_right'`, `swap_apply_of_ne_of_ne'`, `swap_self_apply'`, `swap_apply_def'`:
+  transpositions, whatever the decision of equality.
 -/
 
 @[expose] public noncomputable section
@@ -61,15 +63,34 @@ private theorem map_ext {D : Type*} {M₁ M₂ : CombinatorialMap D} (hrot : ∀
   obtain rfl : v₁ = v₂ := Equiv.ext hrev
   rfl
 
+/-! ### Transpositions, whatever the decision of equality
+
+The operations of `CombinatorialMap` use the classical decision of equality and the maps on `ℕ` meet the instance of
+`ℕ`: `Equiv.swap_apply_left`, `Equiv.swap_apply_right`, `Equiv.swap_apply_of_ne_of_ne`, `Equiv.swap_self` and
+`Equiv.swap_apply_def` for any instance. -/
+
+/-- A transposition sends its first point to its second, whatever the decision of equality. -/
+theorem swap_apply_left' {α : Type*} {inst : DecidableEq α} (a b : α) : @Equiv.swap α inst a b a = b :=
+  @Equiv.swap_apply_left α inst a b
+
+/-- A transposition sends its second point to its first, whatever the decision of equality. -/
+theorem swap_apply_right' {α : Type*} {inst : DecidableEq α} (a b : α) : @Equiv.swap α inst a b b = a :=
+  @Equiv.swap_apply_right α inst a b
+
 /-- A transposition fixes the other points, whatever the decision of equality. -/
-private theorem swap_apply_of_ne_of_ne' {α : Type*} {inst : DecidableEq α} {a b x : α} (ha : x ≠ a) (hb : x ≠ b) :
+theorem swap_apply_of_ne_of_ne' {α : Type*} {inst : DecidableEq α} {a b x : α} (ha : x ≠ a) (hb : x ≠ b) :
     @Equiv.swap α inst a b x = x :=
-  Equiv.swap_apply_of_ne_of_ne ha hb
+  @Equiv.swap_apply_of_ne_of_ne α inst a b x ha hb
+
+/-- The transposition of a point with itself is the identity, whatever the decision of equality. -/
+theorem swap_self_apply' {α : Type*} {inst : DecidableEq α} (a x : α) : @Equiv.swap α inst a a x = x := by
+  rw [@Equiv.swap_self α inst]
+  rfl
 
 /-- A transposition, whatever the decision of equality. -/
-private theorem swap_apply_def' {α : Type*} {inst : DecidableEq α} (a b x : α) :
+theorem swap_apply_def' {α : Type*} {inst : DecidableEq α} (a b x : α) :
     @Equiv.swap α inst a b x = if x = a then b else if x = b then a else x :=
-  Equiv.swap_apply_def a b x
+  @Equiv.swap_apply_def α inst a b x
 
 /-- A transposition of `Fin N` read on `ℕ`. -/
 private theorem val_swap' {N : ℕ} {i₁ : DecidableEq ℕ} {i₂ : DecidableEq (Fin N)} (x y j : Fin N) :

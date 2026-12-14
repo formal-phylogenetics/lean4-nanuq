@@ -60,27 +60,6 @@ section Separation
 variable {X : Type*} [Fintype X] [DecidableEq X] {W : Type*} [Finite W] {S : Set (Split X)} {G : SimpleGraph W}
   {σ : Sym2 W → Split X} {lab : X → W}
 
-omit [Finite W] in
-/-- The colour class of a split, read on the splits of Huson, Rupp and Scornavacca. -/
-private theorem setOf_comp (r : Split X) : {e | (splitToHRS ∘ σ) e = splitToHRS r} = {e | σ e = r} := by
-  ext e
-  simp
-
-/-- An edge `uv` of a splits graph joins the two parts left by deleting its colour class
-(`Nanuq.T34.not_reachable_deleteEdges`). -/
-theorem not_reachable_colour (hG : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {u v : W}
-    (huv : G.Adj u v) : ¬ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable u v := by
-  have := not_reachable_deleteEdges hG.connected hG.bipartite hG.isometric huv
-  rwa [Function.comp_apply, setOf_comp] at this
-
-/-- Every vertex is joined to an end of an edge `uv` after deleting the colour class of `uv`
-(`Nanuq.T34.reachable_deleteEdges_or`). -/
-theorem reachable_colour_or (hG : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)) {u v : W}
-    (huv : G.Adj u v) (z : W) :
-    (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z u ∨ (G.deleteEdges {e | σ e = σ s(u, v)}).Reachable z v := by
-  have := reachable_deleteEdges_or hG.connected hG.bipartite hG.isometric huv z
-  rwa [Function.comp_apply, setOf_comp] at this
-
 /-- **Two distinct vertices of a splits graph are separated by a colour of an edge at the first**: the first edge of a
 shortest walk from `z₁` to `z₂`; the rest of the walk avoids its colour, the colours of a shortest walk being distinct
 (isometry), and the edge joins the two parts of its colour class (`not_reachable_colour`). -/
@@ -159,7 +138,7 @@ theorem exists_lift {π : W → W'} {z₀ : W} {Z : G.Walk z₀ z₀} (hinj : Se
   -- the vertices of `c'` are images of vertices of `Z`
   have hsupp : ∀ v' ∈ c'.support, ∃ z ∈ {z | z ∈ Z.support}, π z = v' := by
     intro v' hv'
-    obtain ⟨e', he', hve'⟩ := SimpleGraph.PlaneDrawing.Blocks.exists_mem_edges_of_mem_support c' hc'.not_nil hv'
+    obtain ⟨e', he', hve'⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hc'.not_nil).1 hv'
     obtain ⟨e, he, rfl⟩ := hedge e' he'
     obtain ⟨z, hz, rfl⟩ := Sym2.mem_map.1 hve'
     exact ⟨z, mem_support_of_mem he hz, rfl⟩
@@ -590,7 +569,7 @@ theorem exists_isDartFrontier :
   have hZaway : ∀ z ∈ Z.support, ∀ (k : Fin m) (sc : Split X), cycleBlock N h (b k) ∈ sc.val →
       ∃ y ∉ cycleBlock N h (b k), (G.deleteEdges {e | σ e = sc}).Reachable z (lab y) := by
     intro z hz k sc hkc
-    obtain ⟨e, he, hze⟩ := SimpleGraph.PlaneDrawing.Blocks.exists_mem_edges_of_mem_support Z hZ.not_nil hz
+    obtain ⟨e, he, hze⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hZ.not_nil).1 hz
     have hes := ((hZe e).1 he).2
     induction e using Sym2.ind with
     | _ u v =>
@@ -670,7 +649,7 @@ theorem exists_isDartFrontier :
   have hedge : ∀ z ∈ c.support, ∀ v, G.Adj z v → ¬ IsCycleSplitAt N h (σ s(z, v)) →
       ∃ i : Fin m, z = c.getVert (dartPos m i) ∧ cycleBlock N h (b i) ∈ (σ s(z, v)).val := by
     intro z hz v hadj hr
-    obtain ⟨e, he, hze⟩ := SimpleGraph.PlaneDrawing.Blocks.exists_mem_edges_of_mem_support c hc.not_nil hz
+    obtain ⟨e, he, hze⟩ := (SimpleGraph.Walk.mem_support_iff_exists_mem_edges_of_not_nil hc.not_nil).1 hz
     have hzaway := hZaway z (mem_support_of_mem ((hcZe e).1 he) hze)
     have hrS := color_mem hnet (G.mem_edgeSet.2 hadj)
     obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC h4 hO (s' := σ s(z, v))

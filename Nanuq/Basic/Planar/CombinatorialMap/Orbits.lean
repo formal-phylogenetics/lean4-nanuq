@@ -34,24 +34,20 @@ theorem pow_apply_eq_pow_apply_of_forall_lt {σ τ : Perm α} {z : α} {n : ℕ}
   | succ n ih =>
     rw [pow_succ', mul_apply, ih fun i hi => h i (by omega), h n (by omega), pow_succ' σ, mul_apply]
 
-/-- A point and its iterates are on one cycle (`Equiv.Perm.sameCycle_pow_right`). -/
-theorem sameCycle_pow_apply (σ : Perm α) (x : α) (n : ℕ) : σ.SameCycle x ((σ ^ n) x) :=
-  sameCycle_pow_right.2 (SameCycle.refl _ _)
-
 /-- A permutation that agrees with `σ` along the cycle of `σ` through `u` has the same cycle through `u`. -/
 theorem sameCycle_iff_of_eqOn [Finite α] {σ τ : Perm α} {u : α} (h : ∀ y, σ.SameCycle u y → τ y = σ y)
     (v : α) : τ.SameCycle u v ↔ σ.SameCycle u v := by
   have key : ∀ n : ℕ, (τ ^ n) u = (σ ^ n) u := fun n =>
-    pow_apply_eq_pow_apply_of_forall_lt fun i _ => h _ (sameCycle_pow_apply σ u i)
+    pow_apply_eq_pow_apply_of_forall_lt fun i _ => h _ (sameCycle_pow_right.2 (.refl σ u))
   constructor
   · intro hv
     obtain ⟨n, rfl⟩ := hv.exists_nat_pow_eq
     rw [key]
-    exact sameCycle_pow_apply σ u n
+    exact sameCycle_pow_right.2 (.refl σ u)
   · intro hv
     obtain ⟨n, rfl⟩ := hv.exists_nat_pow_eq
     rw [← key]
-    exact sameCycle_pow_apply τ u n
+    exact sameCycle_pow_right.2 (.refl τ u)
 
 open scoped Classical in
 /-- In `σ * swap p q`, where `q` is not on the cycle of `p`, the cycle of `σ` through `q` follows `p`. -/
@@ -65,7 +61,7 @@ theorem sameCycle_mul_swap_of_sameCycle_right [Finite α] {σ : Perm α} {p q : 
     Function.not_isPeriodicPt_of_pos_of_lt_minimalPeriod hi.ne' hlt
   have hne : ∀ i, (σ ^ i) q ≠ p := by
     intro i h
-    have := sameCycle_pow_apply σ q i
+    have := (sameCycle_pow_right (n := i)).2 (SameCycle.refl σ q)
     rw [h] at this
     exact hpq this.symm
   have step : ∀ i, 1 ≤ i → i ≤ n → (σ * swap p q).SameCycle p ((σ ^ i) q) := by

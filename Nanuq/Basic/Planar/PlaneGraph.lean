@@ -63,10 +63,6 @@ face form an open and closed subset of the connected interior of the edge (`arc_
 
 open Set Bornology Metric
 
-/-- A region of the complement of `X` misses `X` (`Set.subset_of_mem_regions`). -/
-theorem PlaneGraphAux.subset_compl_of_mem_regions {X R : Set ℂ} (hR : R ∈ Xᶜ.regions) : R ⊆ Xᶜ :=
-  Set.subset_of_mem_regions hR
-
 namespace SimpleGraph
 
 variable {V : Type*}

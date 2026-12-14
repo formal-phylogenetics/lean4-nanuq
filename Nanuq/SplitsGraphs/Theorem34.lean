@@ -91,7 +91,7 @@ the cut edge leaving `C` at the attachment of `X_k`, an edge of the tree of blob
 bridge of `G` (`isBridge_of_frontier_eq_singleton`); the splits of `C` have a side outside `X_k`
 (`Nanuq.T34.exists_isCutSplit_block`).
 An edge `uv` of a splits graph joins the two parts left by deleting its colour class
-(`Nanuq.T34.not_reachable_deleteEdges`), so the edges of a colour with a side inside a side `A` of the bridge lie on the
+(`Nanuq.not_reachable_colour`), so the edges of a colour with a side inside a side `A` of the bridge lie on the
 side of the bridge holding `A` (`Nanuq.T34.exists_reachable_of_subset`), and the edges of one blob lie on one side
 (`Nanuq.T34.reachable_of_inSameBlob`). -/
 theorem theorem34_blobs {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}

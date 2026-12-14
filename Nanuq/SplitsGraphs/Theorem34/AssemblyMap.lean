@@ -73,11 +73,6 @@ theorem eq_of_mem_edges (hc : c.IsCycle) {a : ℕ} (ha : a < c.length) {z : W} (
       obtain rfl := (cycle_getVert_eq_iff hc (by omega) ha).1 h₂'
       rw [← h₁, show 0 + c.length - 1 = i by omega, Nat.mod_eq_of_lt hi]
 
-/-- A vertex of a cycle is on one of its edges. -/
-theorem exists_mem_edges_of_mem_support' (hc : c.IsCycle) {z : W} (hz : z ∈ c.support) :
-    ∃ e ∈ c.edges, z ∈ e :=
-  SimpleGraph.PlaneDrawing.Blocks.exists_mem_edges_of_mem_support c hc.not_nil hz
-
 end Walk
 
 /-! ### The vertices of `N_c^u` off the cycles -/

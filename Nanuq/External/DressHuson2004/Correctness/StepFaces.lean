@@ -380,7 +380,7 @@ private theorem sf_face_quad (h : LadderHyp M P nx) {j : ℕ} (hj : j + 2 < P.le
 private theorem sf_of_mem_between {u v x : ℕ} (hx : x ∈ M.rot.between u v) :
     M.SameVertex u x ∧ (u ∈ M.darts → x ∈ M.darts) := by
   obtain ⟨m, -, -, rfl⟩ := hx
-  exact ⟨Equiv.Perm.sameCycle_pow_apply _ _ _,
+  exact ⟨Equiv.Perm.sameCycle_pow_right.2 (.refl _ _),
     fun hu => (sf_pow_mem_darts_iff (fun k => M.rot_mem_darts_iff) m).2 hu⟩
 
 /-- `ι'` sends the darts before the ladder to darts after it. -/
@@ -536,91 +536,6 @@ private theorem sf_apply_mem_of_isChain {f : Equiv.Perm ℕ} {z : ℕ} :
     · have := sf_apply_mem_of_isChain (l := l) (by rw [hbl]; exact h'.2) x (by rw [hbl]; exact hx)
       rw [hbl] at this
       exact this.imp_left (List.mem_cons_of_mem _)
-
-/-! ### Splits -/
-
-section Splits
-
-variable {X : Type*} [Fintype X] [DecidableEq X]
-
-/-- A split is the pair of any of its sides and its complement. -/
-private theorem sf_val_eq_of_mem {c : Split X} {A : Finset X} (hA : A ∈ c.val) : c.val = {A, Aᶜ} := by
-  obtain ⟨B, -, -, hB⟩ := c.property
-  rw [hB] at hA ⊢
-  rcases Finset.mem_insert.1 hA with rfl | hA
-  · rfl
-  · rw [Finset.mem_singleton.1 hA, compl_compl, Finset.pair_comm]
-
-/-- A split separates two taxa when one side holds exactly one of them. -/
-private theorem sf_sep_iff {c : Split X} {A : Finset X} (hA : A ∈ c.val) {x y : X} :
-    Sep c x y ↔ ¬ (x ∈ A ↔ y ∈ A) := by
-  rw [Sep, sf_val_eq_of_mem hA]
-  simp only [Finset.mem_insert, Finset.mem_singleton, exists_eq_or_imp, exists_eq_left, Finset.mem_compl]
-  tauto
-
-/-- The side `S'(x₁)` avoiding `x₁` is a side of the split. -/
-private theorem sf_awaySide_mem (h : 0 < Fintype.card X) (σ : Fin (Fintype.card X) ≃ X) (c : Split X) :
-    awaySide σ c ∈ c.val := by
-  obtain ⟨B, -, -, hB⟩ := c.property
-  have hx0 : External.DressHuson2004.pos σ (σ ⟨0, h⟩) = 0 := by simp [External.DressHuson2004.pos]
-  have key : ∀ A, c.val = {A, Aᶜ} → σ ⟨0, h⟩ ∉ A → awaySide σ c = A := by
-    intro A hcA hA
-    have hne : A ≠ Aᶜ := by
-      intro he
-      have : σ ⟨0, h⟩ ∈ Aᶜ := Finset.mem_compl.2 hA
-      rw [← he] at this
-      exact hA this
-    have hf : c.val.filter (fun B => ∀ x ∈ B, External.DressHuson2004.pos σ x ≠ 0) = {A} := by
-      rw [hcA, Finset.filter_insert, Finset.filter_singleton]
-      have h1 : ∀ x ∈ A, External.DressHuson2004.pos σ x ≠ 0 := by
-        intro x hx hx0'
-        have : x = σ ⟨0, h⟩ := by
-          rw [External.DressHuson2004.pos] at hx0'
-          rw [← Equiv.apply_symm_apply σ x]
-          congr 1
-          exact Fin.ext hx0'
-        exact hA (this ▸ hx)
-      have h2 : ¬ ∀ x ∈ Aᶜ, External.DressHuson2004.pos σ x ≠ 0 :=
-        fun h' => h' _ (Finset.mem_compl.2 hA) hx0
-      rw [ite_eq_left h1, ite_eq_right h2, Finset.insert_empty]
-    rw [awaySide, hf, Finset.sup_singleton, id]
-  by_cases hx : σ ⟨0, h⟩ ∈ B
-  · have e : c.val = {Bᶜ, Bᶜᶜ} := by rw [hB, compl_compl, Finset.pair_comm]
-    rw [key _ e (by simpa using hx), hB]
-    simp
-  · rw [key _ hB hx, hB]
-    simp
-
-/-- A trivial split is compatible with every split. -/
-private theorem sf_compatible_of_trivial {t : Split X} (ht : IsTrivialSplit t) (c : Split X) :
-    t.Compatible c := by
-  obtain ⟨A, hA, hA1⟩ := ht
-  obtain ⟨x, rfl⟩ := Finset.card_eq_one.1 hA1
-  obtain ⟨B, -, -, hB⟩ := c.property
-  by_cases hx : x ∈ B
-  · exact ⟨{x}, hA, Bᶜ, by rw [hB]; simp, Finset.disjoint_singleton_left.2 (by simpa using hx)⟩
-  · exact ⟨{x}, hA, B, by rw [hB]; simp, Finset.disjoint_singleton_left.2 hx⟩
-
-/-- Compatibility is symmetric. -/
-private theorem sf_compatible_comm {c t : Split X} (h : c.Compatible t) : t.Compatible c := by
-  obtain ⟨A, hA, B, hB, hAB⟩ := h
-  exact ⟨B, hB, A, hA, hAB.symm⟩
-
-/-- A split is compatible with itself. -/
-private theorem sf_compatible_self (c : Split X) : c.Compatible c := by
-  obtain ⟨A, -, -, hA⟩ := c.property
-  exact ⟨A, by rw [hA]; simp, Aᶜ, by rw [hA]; simp, disjoint_compl_right⟩
-
-/-- The position after `i`, modulo `n`. -/
-private theorem sf_val_finRotate {n : ℕ} (i : Fin n) : (finRotate n i : ℕ) = (i + 1) % n := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
-  rw [coe_finRotate]
-  split_ifs with h
-  · subst h
-    simp
-  · rw [Nat.mod_eq_of_lt (by have := Fin.val_lt_last h; omega)]
-
-end Splits
 
 /-! ### The step: the state after the ladder -/
 
@@ -1163,9 +1078,9 @@ private theorem sf_color_ne_s (hI : Inv σ T st) (hS : StepHyp σ T s) {a : ℕ}
 private theorem sf_sep_s (hPF : PathFacts σ T st s seg) (i : Fin (Fintype.card X)) :
     Sep s (σ i) (σ (finRotate _ i)) ↔ (i : ℕ) = lastPos σ s ∨ (i : ℕ) + 1 = firstPos σ s := by
   have hb := hPF.bounds
-  rw [sf_sep_iff (sf_awaySide_mem (by omega) σ s), hPF.away, hPF.away]
+  rw [sep_iff_of_mem (awaySide_mem (by omega) σ s), hPF.away, hPF.away]
   simp only [External.DressHuson2004.pos, Equiv.symm_apply_apply]
-  rw [sf_val_finRotate]
+  rw [val_finRotate]
   rcases Nat.lt_or_ge ((i : ℕ) + 1) (Fintype.card X) with h | h
   · rw [Nat.mod_eq_of_lt h]
     omega
@@ -1185,8 +1100,8 @@ private theorem sf_len_two_iff (hPF : PathFacts σ T st s seg) :
   rw [show 2 + {t | t ∈ T ∧ ¬ t.Compatible s}.ncard = 2 ↔ {t | t ∈ T ∧ ¬ t.Compatible s}.ncard = 0 by omega,
     Set.ncard_eq_zero, Set.eq_empty_iff_forall_notMem]
   simp only [Set.mem_ofPred_eq, not_and, not_not]
-  exact ⟨fun h => ⟨sf_compatible_self s, fun t ht => sf_compatible_comm (h t ht)⟩,
-    fun h t ht => sf_compatible_comm (h.2 t ht)⟩
+  exact ⟨fun h => ⟨compatible_self s, fun t ht => compatible_comm (h t ht)⟩,
+    fun h t ht => compatible_comm (h.2 t ht)⟩
 
 /-- `ι'` fixes a dart whose colour is compatible with `s`: the inner edges of the path carry the splits incompatible
 with `s`. -/
@@ -1266,7 +1181,7 @@ private theorem sf_pair' (hI : Inv σ T st) (hseg : OuterFace σ T st seg) (hPF 
       rcases ht with ht | ht
       · rw [ht]
         by_contra hcs
-        have hcT'' : c ∈ T := hcT.resolve_right fun htr => hcs (sf_compatible_of_trivial htr _)
+        have hcT'' : c ∈ T := hcT.resolve_right fun htr => hcs (compatible_of_isTrivialSplit htr _).2
         obtain ⟨j, hj0, hj, hcj⟩ := hPF.color_mem c hcT'' hcs
         have hdj := sf_getD_mem hPF.ladder (show j < (pathDarts σ st s).length by omega)
         rcases hI.single _ hdj a ha' (by rw [hcj, hc])
