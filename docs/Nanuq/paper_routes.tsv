@@ -1,18 +1,115 @@
-# The routes of the proofs of NANUQ, and of the results of other works that they use: which numbered results each proof uses.
+# The routes of the proofs of NANUQ, and of the results of other works that they use: which results each proof uses.
 # Columns: label, environment, the paper proves it (1/0), results used.
-# Every label is assigned here, and appears in the docstrings of the Lean results; the labels name the printed numbering
-# (`nanuq:theorem36` is Theorem 36). The citations of NANUQ's own proofs are not recorded yet: every row has paper-proves 0, so that
-# `route_check.py` compares no route of this paper.
+# The labels are those of the TeX source of arXiv v1 (nanuq_bmc.tex). A result with no label has one of its own: `def:…`
+# for a definition, `cl:…` for a claim of the running text. Rows extracted with route_check.py extract, completed by hand
+# (the extraction does not see the environments prop, coro, defi, nor references across lines), each hand row or
+# citation that the extraction missed being marked below.
 # ==== NANUQ (Allman, Baños, Rhodes 2019) ====
-nanuq:definition4	definition	0
-nanuq:definition5	definition	0
-nanuq:definition20	definition	0
-nanuq:definition22	definition	0
-nanuq:proposition9	proposition	0
-nanuq:proposition9-2	proposition	0
-nanuq:proposition9-source	proposition	0
-nanuq:theorem36	theorem	0
-nanuq:runtime	claim	0
+def:network	definition	0
+# Definition 2 (no label): metric.
+def:metric	definition	0
+def:LSA	definition	0
+def:unrooted	definition	0
+# Definition 5 (no label): the induced quartet network.
+def:quartet-network	definition	0
+level1	definition	0
+# Definition 7 (no label): concordance factors.
+def:CF	definition	0
+# Definition 8 (no label): tree-like concordance factors.
+def:treelike	definition	0
+# Proposition 9, from Baños 2018 and Solís-Lemus, Ané 2016, with no proof.
+prop:CF	proposition	0
+# The concordance factors of a 3₂-cycle (lines 779-787), from the references; the tree-like region (eq:CFdiff, lines
+# 804-818); the comparison with a rooted 3-taxon tree (819-820); the generalization (822-825); the region of M (856-872).
+cl:32-formula	claim	0
+cl:32-region	claim	1	cl:32-formula
+cl:32-ils-compare	claim	0
+cl:32-general	claim	0
+cl:32-M	claim	1	cl:32-formula
+# Proposition 10 (hand row): "The argument following equation (eq:CFdiff) now applies", with its generalization.
+prop:nobad32	proposition	1	cl:32-region,cl:32-general
+def:circular split	definition	0
+# The claims of the subsection "Split systems" (lines 913-940).
+cl:circular-variants	claim	0
+cl:tree-circular	claim	0
+cl:d-omega	claim	0
+cl:circular-unique	claim	0
+def:circular function	definition	0
+def:grove	definition	0
+cl:grove-proper	claim	1
+cl:small-cycles	claim	0
+cl:grove-card	claim	0
+def:split arrangement	definition	0
+thm:gambette	theorem	0
+cl:minus-sub-u	claim	0
+# Corollary 16 (hand row): "As a consequence [of Theorem 15 and S(N⁻) ⊆ S(N^u)], we obtain the following."
+cor:splitcirc	corollary	1	thm:gambette,cl:minus-sub-u
+# The quartet weight function of a tree (lines 1017-1035).
+def:tree-quartet-weight	definition	0
+cl:wT-tree-metric	claim	0
+prop:treequart	theorem	0
+def:netsplitwts	definition	0
+# The support of ω_{N⁻} (line 1062-1064), circular by Corollary 16.
+cl:supp-omega	claim	1	cor:splitcirc
+lem:quartet tress	lemma	1
+def:rhonet	definition	0
+cl:rho-tree	claim	0
+cl:rho-average	claim	0
+# Lemma 21: "Each of these is deleted in exactly half of the 2^k trees in 𝒢" uses |𝒢| = 2^k (added by hand).
+lem:quartetweight	lemma	1	cl:grove-card
+def:quartet distance	definition	0
+cl:dQ-tree	claim	0
+# Theorem 23: "2^k(2n-4)" uses |𝒢| = 2^k (added by hand).
+prop:splitquartet	theorem	1	lem:quartet tress,lem:quartetweight,prop:treequart,cl:grove-card
+# Corollary 24 (hand row): "since by Corollary 16 the underlying quartet weighted split system is circular".
+cor:DQcirc	corollary	1	cor:splitcirc,prop:splitquartet,cl:supp-omega
+# The edges and splits of the trees of the grove (lines 1206-1235, 1274-1276).
+cl:cycle-edges	claim	0
+cl:tree-edge-kinds	claim	0
+cl:cut-on-all	claim	0
+cl:23-only-cut	claim	0
+cl:k-3	claim	0
+def:cycle-cut-split	definition	0
+cl:split-classes	claim	0
+cl:cycle-incompatible	claim	0
+lem:23cycle	lemma	1
+lem:treesplit	lemma	1
+lem:cyclesplit	lemma	1	lem:treesplit
+# Splits graphs (lines 1313-1338): the definition follows Huson, Rupp, Scornavacca 2010; frontier, outer-labelled, blob.
+def:splits-graph	definition	0
+def:frontier	definition	0
+def:outer-labelled	definition	0
+def:blob	definition	0
+# Lemma 28: the proof describes the Circular Network Algorithm of Dress, Huson 2004 (the extraction attributed the proofs
+# of Proposition 30 and Corollary 31 to it; corrected by hand).
+lem:goodsplitgraph	lemma	1	ext:dresshuson_cna
+# Definition 29 (no label): frontier-minimal.
+def:frontier-minimal	definition	0
+prop:minsplitgraph	proposition	1	lem:goodsplitgraph,ext:hrs_contraction
+cl:cna-min-edges	claim	0
+def:tree-of-blobs-graph	definition	0
+lem:treeofblobs	corollary	1	lem:treesplit,prop:minsplitgraph
+# Lemma 32: "follows straightforwardly from definitions, so a formal proof is omitted".
+lem:cyclesplits	lemma	0
+# Lemma 33 (the extraction missed Proposition 30, cited across a line break).
+lem:4cyclemdart	lemma	1	lem:cyclesplits,lem:goodsplitgraph,prop:minsplitgraph
+def:m-dart	definition	0
+# Theorem 34 (hand completion: Corollary 31 and Proposition 30 are cited across line breaks).
+thm:splitsgraphinterp	theorem	1	lem:23cycle,lem:treeofblobs,prop:minsplitgraph,lem:cyclesplits,lem:4cyclemdart
+cl:fig-nanuq	claim	0
+cl:reverse-interp	claim	0
+# Corollary 35: "In conjunction with previous sections of this paper, this recovers the main result of [Banos2018]".
+cor:netid	corollary	1	thm:splitsgraphinterp,prop:CF
+# The algorithm (lines 1672-1718), the star tree (1914-1924), Theorem 36, and the remarks after it (2051-2066).
+alg:nanuq	algorithm	0
+cl:runtime	claim	0
+cl:star-extension	claim	0
+thm:statcons	theorem	1	ext:t3_limit
+cl:prop10-ensures	claim	1	prop:nobad32
+cl:no-ils	claim	0
+ex:sim	example	0
+ex:yeast	example	0
+ex:butter	example	0
 # ==== The sources' other results ====
 # Written by hand from the sources that were read, in the libraries that prove them (lean4-phylo-network's READMEs say which). The proofs
 # here reach them through the libraries' statements.
@@ -36,3 +133,7 @@ ext:t1_pvalue_true	claim	0
 ext:t1_pvalue_fitted	claim	0
 # Huber et al. 2025.
 ext:huber_thm5_1	theorem	0
+# Dress, Huson 2004 (the Circular Network Algorithm, its Theorem 3) and Huson, Rupp, Scornavacca 2010 (Section 5.10, the
+# contraction of a split).
+ext:dresshuson_cna	theorem	0
+ext:hrs_contraction	claim	0
