@@ -76,10 +76,12 @@ them under the same names. The definitions are copied from `Nanuq/Defs.lean` by
   fails for every choice of levels.
 * `theorem36_generic`: the theorem with the hypothesis as printed, for generic parameters.
 
-The conclusion is that of the paper's proof: with probability tending to one, Step 2 gives the
-network's class of every set of four taxa, and the distance of Step 3 is the theoretical distance of
-Definition 22. The paper's Steps 4 and 5, NeighborNet and the Circular Network algorithm, compute a
-function of this distance, and are not formalized.
+The conclusion is that of the paper's proof, which stops at the distance of Step 3, and these are
+the statements of record: with probability tending to one, Step 2 gives the network's class of every
+set of four taxa, and the distance of Step 3 is the theoretical distance of Definition 22. Theorem 36
+in full, through Steps 4 and 5 (Neighbor-Net and the Circular Network Algorithm) and the reading of
+their output by Theorem 34, is `Nanuq.theorem36_full`, proved in the library; its splits graphs and
+plane drawings do not fit in a Challenge.
 -/
 
 -- BEGIN SHARED DEFINITIONS

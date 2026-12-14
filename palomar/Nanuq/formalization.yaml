@@ -4,26 +4,29 @@ version: "v0.4"
 project:
   name: "NANUQ: a method for inferring species networks from gene trees under the coalescent model"
   description: >-
-    A Lean 4 formalization, in progress, of Elizabeth S. Allman, Hector Baños and John A. Rhodes
-    (2019), "NANUQ: a method for inferring species networks from gene trees under the coalescent
-    model", Algorithms Mol. Biol. 14 (2019), 24. NANUQ infers a level-1 species network from gene
-    tree quartets with hypothesis tests and a network quartet distance.
+    A Lean 4 formalization of Elizabeth S. Allman, Hector Baños and John A. Rhodes (2019), "NANUQ: a method for
+    inferring species networks from gene trees under the coalescent model", Algorithms Mol. Biol. 14 (2019), 24.
+    NANUQ infers a level-1 species network from gene trees: hypothesis tests on the quartet counts, a network quartet
+    distance, Neighbor-Net and the Circular Network Algorithm give a splits graph, whose frontier shows the network with
+    its 2- and 3-cycles contracted and its 4-cycles undirected.
 
 
-    Proved: the statistical consistency of the algorithm (Theorem 36) down to the network quartet
-    distance of its Step 3, which is what the paper's proof shows, with a correction of its
-    hypothesis: as printed it allows the centroid concordance factor, at which it fails; for generic
-    parameters with the printed hypothesis; and with gene trees on subsets of the taxa. Proposition
-    9, which the paper takes from its references, on binary level-1 networks, by an argument of its
-    own; the paper's definitions of the types of cycle, of the quartet network and of the distance,
-    with bridges to the library's; Theorem 17; the running time, with Steps 4 and 5 as costs. Not
-    formalized: Steps 4 and 5 (NeighborNet, the Circular Network algorithm) and the results on split
-    systems and splits graphs. The statements of record are Theorem 36, corrected and for generic
-    parameters, in the Challenge, on definitions in Mathlib's vocabulary.
+    Proved unconditionally: every result of the paper. The statistical consistency of the algorithm (Theorem 36),
+    in full, through Neighbor-Net, the Circular Network Algorithm and the reading of the splits graph (Theorem 34),
+    with a correction of its hypothesis: as printed it allows the centroid concordance factor, at which it fails; for
+    generic parameters with the printed hypothesis; with gene trees on subsets of the taxa; and without incomplete
+    lineage sorting. The split systems of level-1 networks and their quartet distance (Theorems 15, 17, 23, Corollaries
+    16, 24), the splits graphs (Lemmas 25-28, 32, 33, Proposition 30, Corollaries 31, 35, Theorem 34), the concordance
+    factors (Propositions 9 and 10), the running time. The cited results are proved: Gambette, Berry, Paul 2012,
+    Theorem 2; split networks (Huson, Rupp, Scornavacca 2010); the Circular Network Algorithm (Dress, Huson 2004); the
+    split decomposition of circular collections (Bandelt, Dress 1992); Neighbor-Net and its consistency (Bryant,
+    Moulton 2004; Bryant, Moulton, Spillner 2007); and polygonal plane graphs with the Jordan curve theorem for
+    polygons and Euler's formula, after Diestel. Not formalized: the data analyses.
 
 
-    The audit records E1 to E4 on Theorem 36 and its proof, and E84 on Definition 11. No result of
-    the literature is assumed. No person has reviewed the proofs.
+    The audit records errors in Definition 11, Lemmas 27, 28 and 32, Proposition 30, Theorems 34 and 36 and the proofs
+    of Lemma 33, Theorem 34 and Theorem 36, each repaired. The statements of record, in the Challenge, are Theorem 36
+    down to the distance of Step 3, corrected and for generic parameters. No person has reviewed the proofs.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -32,7 +35,7 @@ project:
 
 classification:
   arxiv: ["q-bio.PE", "math.ST"]
-  msc2020: ["92D15", "92B10", "05C90", "62F03", "60J28"]
+  msc2020: ["92D15", "92B10", "05C90", "05C10", "62F03", "62F12", "60J28"]
 
 sources:
   - title: "NANUQ: a method for inferring species networks from gene trees under the coalescent model"
@@ -45,6 +48,83 @@ sources:
     location: "https://doi.org/10.1186/s13015-019-0159-2"
     relationship: "formalizes"
     author_endorsement: "not-contacted"
+  - title: "Quartets and unrooted phylogenetic networks"
+    authors:
+      - "Philippe Gambette"
+      - "Vincent Berry"
+      - "Christophe Paul"
+    id: "doi:10.1142/S0219720012500047"
+    type: "article"
+    location: "https://doi.org/10.1142/S0219720012500047"
+    relationship: "background"
+    note: >-
+      Cited as Theorem 15, for Corollary 16. Theorem 2 is proved in Nanuq/External/Gambette2012: the forward direction
+      by the source's argument on four taxa or more, and an edge or a star on two or three; the converse by the
+      formalization's argument (a traversal around the cycles), the source's going through outerplanar embeddings.
+  - title: "Phylogenetic Networks: Concepts, Algorithms and Applications"
+    authors:
+      - "Daniel H. Huson"
+      - "Regula Rupp"
+      - "Celine Scornavacca"
+    id: "doi:10.1017/CBO9780511974076"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9780511974076"
+    relationship: "background"
+    note: >-
+      Cited for split networks (splits graphs) and the contraction of a split. The definitions of Sections 5.2-5.5 and
+      Theorem 5.5.2, by the book's proof, and the contraction of a split, by the formalization's argument (the book
+      gives none), are in Nanuq/External/HusonRuppScornavacca2010.
+  - title: "Constructing splits graphs"
+    authors:
+      - "Andreas W. M. Dress"
+      - "Daniel H. Huson"
+    id: "doi:10.1109/TCBB.2004.27"
+    type: "article"
+    location: "https://doi.org/10.1109/TCBB.2004.27"
+    relationship: "background"
+    note: >-
+      Cited for the Circular Network Algorithm, Step 5, Lemma 28 and Proposition 30. Algorithms 1-4, Theorem 3 and
+      Lemma 3 are in Nanuq/External/DressHuson2004: Theorem 3 by the source's induction, with the formalization's
+      argument where the source says "clearly" and "by induction"; planarity, the frontier count, the parallelogram
+      faces and the lower bound of Lemma 3 by the formalization's arguments; interval-realizability read with p <= q,
+      and three taxa required.
+  - title: "A canonical decomposition theory for metrics on a finite set"
+    authors:
+      - "Hans-Jürgen Bandelt"
+      - "Andreas W. M. Dress"
+    id: "doi:10.1016/0001-8708(92)90061-O"
+    type: "article"
+    location: "https://doi.org/10.1016/0001-8708(92)90061-O"
+    relationship: "background"
+    note: >-
+      Cited, through Bryant, Moulton, Spillner 2007, for the uniqueness of the weighted split system of a circular
+      distance. Theorem 3 on circular collections is in Nanuq/External/BandeltDress1992, by the first step of the
+      source's proof and the partial splits of the polygon, without its Theorems 1 and 2.
+  - title: "Neighbor-Net: an agglomerative method for the construction of phylogenetic networks"
+    authors:
+      - "David Bryant"
+      - "Vincent Moulton"
+    id: "doi:10.1093/molbev/msh018"
+    type: "article"
+    location: "https://doi.org/10.1093/molbev/msh018"
+    relationship: "background"
+    note: >-
+      Cited for Step 4. Neighbor-Net is defined in Nanuq/External/BryantMoulton2004 after the pseudo-code of Bryant,
+      Moulton, Spillner 2007, with positive reduction coefficients, which consistency needs.
+  - title: "Consistency of the Neighbor-Net algorithm"
+    authors:
+      - "David Bryant"
+      - "Vincent Moulton"
+      - "Andreas Spillner"
+    id: "doi:10.1186/1748-7188-2-8"
+    type: "article"
+    location: "https://doi.org/10.1186/1748-7188-2-8"
+    relationship: "background"
+    note: >-
+      Cited for terminology and the uniqueness of circular decompositions; its Theorem 4.1, the consistency of
+      Neighbor-Net, which Theorem 36 needs through Step 4 and the paper does not cite for it, is proved in
+      Nanuq/External/BryantMoultonSpillner2007 by the source's argument, with the range of Theorem 4.8 and Lemma 4.7
+      repaired and the triangle inequality added to Proposition 4.3.
   - title: "Hypothesis testing near singularities and boundaries"
     authors:
       - "Jonathan D. Mitchell"
@@ -55,9 +135,8 @@ sources:
     location: "https://doi.org/10.1214/19-EJS1576"
     relationship: "background"
     note: >-
-      Cited for the T3 test of Step 2; the test and the bounds of its p-value that the proof of
-      Theorem 36 uses are proved in
-      lean4-phylo-network/PhyloNetwork/External/MitchellAllmanRhodes2019.
+      Cited for the T3 test of Step 2; the test and the bounds of its p-value that the proof of Theorem 36 uses are
+      proved in lean4-phylo-network/PhyloNetwork/External/MitchellAllmanRhodes2019.
   - title: "Topological metrizations of trees, and new quartet methods of tree inference"
     authors:
       - "John A. Rhodes"
@@ -66,8 +145,8 @@ sources:
     location: "https://doi.org/10.1109/TCBB.2019.2917204"
     relationship: "background"
     note: >-
-      Cited for the quartet distance on a tree; Theorem 2 is proved in
-      lean4-phylo-network/PhyloNetwork/External/Rhodes2020, and gives the paper's Theorem 17 here.
+      Cited for the quartet distance on a tree; Theorem 2 is proved in lean4-phylo-network/PhyloNetwork/External/Rhodes2020,
+      and gives the paper's Theorem 17.
   - title: "Identifying species network features from gene tree quartets under the coalescent model"
     authors:
       - "Hector Baños"
@@ -76,9 +155,9 @@ sources:
     location: "https://doi.org/10.1007/s11538-018-0485-4"
     relationship: "background"
     note: >-
-      Cited, with Solís-Lemus and Ané 2016, for Proposition 9, which the paper states with no proof.
-      Not read and not used: Proposition 9 is proved here, in the paper's terms, by an argument of
-      its own (Nanuq.proposition9, Nanuq.proposition9_part2).
+      Cited, with Solís-Lemus and Ané 2016, for Proposition 9, which the paper states with no proof. Not used:
+      Proposition 9 is proved by the formalization's own argument (Nanuq.proposition9, Nanuq.proposition9_part2); its
+      rule for generic concordance factors is the reading of Corollary 35.
   - title: "The tree of blobs of a species network: identifiability under the coalescent"
     authors:
       - "Elizabeth S. Allman"
@@ -90,10 +169,9 @@ sources:
     location: "https://doi.org/10.1007/s00285-022-01838-9"
     relationship: "background"
     note: >-
-      Not cited by the paper, which is earlier; the formalization reads the paper's semidirected
-      network and quartet networks in its language. It is formalized in its own repository,
-      lean4-allman2023; the facts the proofs use are stated in Nanuq/External/Allman2023 and proved
-      from that repository's theorems, which the directory's README names.
+      Not cited by the paper, which is earlier; the formalization reads the paper's semidirected network and quartet
+      networks in its language. It is formalized in its own repository, lean4-allman2023; the facts the proofs use are
+      stated in Nanuq/External/Allman2023 and proved from that repository's theorems.
   - title: "TINNiK: inference of the tree of blobs of a species network under the coalescent model"
     authors:
       - "Elizabeth S. Allman"
@@ -105,10 +183,9 @@ sources:
     location: "https://doi.org/10.1186/s13015-024-00266-2"
     relationship: "background"
     note: >-
-      Not cited by the paper, which is earlier; the proof of Theorem 36 runs the argument of
-      TINNiK's Theorem 4 for the same tests. It is formalized in its own repository, lean4-tinnik;
-      the steps the proofs use are stated in Nanuq/External/Tinnik and proved from that repository's
-      theorems.
+      Not cited by the paper, which is earlier; the proof of Theorem 36 runs the argument of TINNiK's Theorem 4 for the
+      same tests. It is formalized in its own repository, lean4-tinnik; the steps the proofs use are stated in
+      Nanuq/External/Tinnik and proved from that repository's theorems.
   - title: "When are quarnets sufficient to reconstruct semi-directed phylogenetic networks?"
     authors:
       - "Katharina T. Huber"
@@ -122,29 +199,59 @@ sources:
     relationship: "background"
     note: >-
       Not cited by the paper; the forward direction of its Theorem 5.1, proved in
-      lean4-phylo-network/PhyloNetwork/External/HuberEtAl2025, is used in the proof of Proposition 9
-      here.
+      lean4-phylo-network/PhyloNetwork/External/HuberEtAl2025, is used in the proof of Proposition 9 here.
+  - title: "Graph Theory, 5th edition, Chapter 4"
+    authors:
+      - "Reinhard Diestel"
+    id: "doi:10.1007/978-3-662-53622-3"
+    type: "book"
+    location: "https://doi.org/10.1007/978-3-662-53622-3"
+    relationship: "background"
+    note: >-
+      Not cited by the paper, which uses plane graphs and their frontier without a reference. Polygonal arcs, the
+      Jordan curve theorem for polygons, plane graphs, their faces and Euler's formula are built in Nanuq/Basic/Planar
+      after Diestel's Sections 4.1 and 4.2; where Diestel gives no proof the argument is the formalization's, and
+      Lemma 4.2.2 is proved by an open and closed set in place of his chain of discs.
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "adapts"
     note: >-
-      This repository imports this library, pinned at commit 3fcabfd, for its definitions and
-      general results; the Challenge restates the definitions it needs in Mathlib's vocabulary, and
-      Nanuq/Bridge proves that they are the library's.
+      This repository imports this library, pinned at commit 3fcabfd, for its definitions and general results; the
+      Challenge restates the definitions it needs in Mathlib's vocabulary, and Nanuq/Bridge proves that they are the
+      library's.
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-network"
+    relationship: "builds-on"
+    note: >-
+      The library of the paper's hub, pinned at commit 4ed2bb0: the hypothesis tests, level-1 blobs, and the results of
+      Mitchell, Allman, Rhodes 2019, Rhodes 2020 and Huber et al. 2025 that the proofs use.
+  - id: "https://github.com/formal-phylogenetics/lean4-allman2023"
+    relationship: "builds-on"
+    note: >-
+      The formalization of Allman et al. 2023, pinned at commit 46efa61; the facts the proofs use are restated in
+      Nanuq/External/Allman2023 and proved from its theorems.
+  - id: "https://github.com/formal-phylogenetics/lean4-tinnik"
+    relationship: "builds-on"
+    note: >-
+      The formalization of TINNiK, pinned at commit de514e1; the steps of its Theorem 4 that the proof of Theorem 36
+      uses are restated in Nanuq/External/Tinnik and proved from its theorems.
 
 status:
   scope: >-
-    In progress, and unconditional: no result of the literature is assumed. Proved: Theorem 36 down
-    to the distance of Step 3, corrected (E1) and for generic parameters, with gene trees on subsets
-    of the taxa; Proposition 9 (all three parts) on binary level-1 networks; Definitions 4, 5, 20
-    and 22 with their bridges; Theorem 17; the running time as a count of operations, with Steps 4
-    and 5 as costs. Not formalized: Steps 4 and 5 and the reading of the output's splits graph, the
-    results on split systems and splits graphs (Theorems 15, 23, 34, Corollaries 16, 24, 31, 35,
-    Lemmas 19, 21, 25-28, 32, 33, Proposition 30), Proposition 10 beyond the printed formula and one
-    network, the examples and the data analyses. The Challenge states Theorem 36, the paper's main
-    result, corrected and for generic parameters; the other results are in the library. See Section
-    9 of docs/Nanuq/REPORT.md.
+    Unconditional: no result of the literature is assumed. Proved: every result of the paper, Propositions 9, 10 and
+    30, Theorems 15, 17, 23, 34 and 36, Corollaries 16, 24, 31 and 35, Lemmas 19, 21, 25-28, 32 and 33, the claims of
+    the running text, the network of Figure 6, the steps of the algorithm and its running time (as a count of
+    operations), and the remark on consistency without incomplete lineage sorting. Statements false as printed are
+    proved in corrected form: Definition 11 (p <= q), Theorem 15 (two taxa), Theorem 17 (x != y), Corollary 24 (not two
+    taxa), Lemma 27 (k < l), Lemma 28 and Proposition 30 (the trivial splits in the system, three taxa), Lemma 32 (the
+    weights and the compatibility), Theorem 34 (the suppression of vertices of degree two), Theorem 36 (no centroid
+    concordance factor, or generic parameters; three taxa for Step 5). The results the proofs cite are proved:
+    Gambette et al. 2012, Huson, Rupp, Scornavacca 2010, Dress, Huson 2004, Bandelt, Dress 1992 on circular
+    collections, Bryant, Moulton 2004 and Bryant, Moulton, Spillner 2007, here; Mitchell et al. 2019, Rhodes 2020 and
+    Huber et al. 2025 in lean4-phylo-network; Allman et al. 2023 and TINNiK in their repositories. The citations that
+    only give context are not formalized, nor the empirical parts: the Monte Carlo estimate and the data analyses. The
+    Challenge states Theorem 36 down to the distance of Step 3, corrected and for generic parameters; Theorem 36 in full
+    is Nanuq.theorem36_full, in the library. See docs/Nanuq/REPORT.md.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -155,42 +262,48 @@ automation:
       models:
         - "claude-opus-5-5"
       framework: "Claude Code"
-      tool_setup: "formalize-math-paper skill, repository vltanh/formalize-math-paper; sub-agents. The formalization was made in lean4-phylo-tree-of-blobs with the papers on the tree of blobs, from 2026-10-31 to 2026-11-04, and moved to this repository on 2026-11-21; the layout of the collection and the Challenge on 2026-11-25."
+      tool_setup: "formalize-math-paper skill (repository vltanh/formalize-math-paper, local copy of 2026-11-29), with the conventions of the collection; a main session coordinating sub-agents. Steps 2 and 3, Theorem 36 to the distance and Proposition 9 were formalized in lean4-phylo-tree-of-blobs from 2026-10-31 to 2026-11-04, moved here on 2026-11-21 and arranged in the collection's layout on 2026-11-25; the rest of the paper, in one session of Claude Code 2.1.346 on 2026-12-13 and 2026-12-14, by the main session and 78 sub-agents (statement design and review, proofs, audit, independent proof reviews, cleanup, documents), at most 13 at once."
       cost:
-        wall_time: "not tracked for this paper alone: lean4-phylo-tree-of-blobs's docs/CREDITS.md at 6e7bc49 gives the figures of the whole project, which are not separated by paper"
+        wall_time: "Round of 2026-12-13 to 2026-12-14: 7 h 54 min elapsed to the commit that completes docs/Nanuq/REPORT.md, and 35.8 h of sub-agent working time. Earlier rounds: lean4-phylo-tree-of-blobs's docs/CREDITS.md at 6e7bc49, not separated by paper."
         spend_usd: "not tracked"
         hardware: "local machine"
-      prompting_notes: "The user asked for the papers on the tree of blobs and the sources they cite, then for each paper to move to a repository of its own, and for the layout of the collection."
+      prompting_notes: "The user asked for the papers on the tree of blobs and the sources they cite, then for each paper to move to a repository of its own and to the collection's layout, then for the whole of NANUQ, with its split systems, splits graphs, Steps 4 and 5 and the cited results proved, and plane graphs built in the repository."
   spend_usd: "not tracked"
   notes: >-
-    The user chose the paper and decided the layout. AI systems wrote the code, the statements, the
-    audit and the documents. Nanuq/ is the library; the audit checks every declaration of this
-    repository and of the libraries it requires, all on the standard axioms. See
-    docs/Nanuq/CREDITS.md.
+    The user chose the paper and its scope, decided the layout and the construction of plane graphs here, and supplied
+    the source of the Circular Network Algorithm. AI systems wrote the code, the statements, the audit and the
+    documents. Nanuq/ is the library; the audit checks every declaration of this repository and of the libraries it
+    requires, all on the standard axioms. See docs/Nanuq/CREDITS.md.
 
 fidelity:
   divergences: >-
-    Statement corrected (Section 3 of docs/Nanuq/REPORT.md): Theorem 36 needs that no set of four
-    taxa has the centroid concordance factor (E1); the Challenge states it with this hypothesis, and
-    for generic parameters with the printed one. Readings (Section 6 of the report): Theorem 36
-    concludes at the distance of Step 3, which is what its proof shows; Proposition 9 is stated on a
-    set of four taxa of a whole network, with the paper's form proved equivalent.
+    Statements corrected (Sections 3 and 4 of docs/Nanuq/REPORT.md): Theorem 36 needs that no set of four taxa has
+    the centroid concordance factor (E18), and the Challenge states it with this hypothesis, and for generic parameters
+    with the printed one; Definition 11 (E2), Theorem 15 (E5), Theorem 17 (E7), Corollary 24 (E8), Lemma 27 (E9),
+    Lemma 28 and Proposition 30 (E10), Lemma 32 (E12) and Theorem 34 (E15) are proved in corrected form. Readings
+    (Section 6): Theorem 36 in the Challenge concludes at the distance of Step 3, which is what its proof shows, and in
+    full in the library; Proposition 9 is stated on a set of four taxa of a whole network, with the paper's form proved
+    equivalent; splits graphs are the split networks of Huson, Rupp, Scornavacca, drawn as polygonal plane graphs;
+    Corollary 35 is generic identifiability in its symmetric form.
 
 
-    Departures from the paper's proofs, in Section 7 of the report: Proposition 9 has no printed
-    proof and is proved by an argument of its own; the proof of Theorem 36 takes the maximum of
-    other levels, since the printed minimum of undetermined levels does not work (E2, E3). The
-    routes of the paper's proofs are not recorded yet.
+    Departures from the paper's proofs (Section 7), each forced by an error or gap: Proposition 10 on the network
+    itself (E1); Corollary 16 through the network with its 2- and 3-cycles contracted (E6); the frontier count of
+    Proposition 30 through a contraction (E11); Lemma 33's single blob and order of the blocks (E13, E14); Theorem 34
+    without the reductions to Lemma 25 and Corollary 31, which have no meaning on the rooted networks the statements
+    use; Corollary 35 by the generic rule of Baños 2019 (E17); the levels of Theorem 36 (E21, E22). Proposition 9 has
+    no printed proof and is proved by an argument of the formalization. Departures from the sources' proofs are listed
+    there too; the route check records every difference with its reason.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "none (no human review)"
+    - "Claude Opus 5.5 (claude-opus-5-5), independent agents, 2026-12-13: the statements of each layer (split systems, plane graphs, the sources of Step 4, splits graphs) against the paper and the sources, before the proofs"
+    - "Claude Opus 5.5 (claude-opus-5-5), four independent agents, 2026-12-14: the proofs of the split systems and the quartet distance, of the splits graphs and the algorithm, of the cited sources against their texts, and of the plane graphs against Diestel"
+    - "Claude Opus 5.5 (claude-opus-5-5), independent agents in lean4-phylo-tree-of-blobs, 2026-10-31 to 2026-11-04: the statements of Theorem 36, Proposition 9 and the definitions they need"
   notes: >-
-    Independent AI agents reviewed the statements against the sources in lean4-phylo-tree-of-blobs,
-    with those of the other papers formalized there. The axiom audit and the Challenge's copy of the
-    definitions are checked locally, and Comparator (Lean's kernel and NanoDa) and con-ron run
-    through scripts/check_kernels.sh.
+    No person has reviewed the proofs. The axiom audit, the route check and the Challenge's copy of the definitions are
+    checked locally, and Comparator (Lean's kernel and NanoDa) and con-ron run through scripts/check_kernels.sh.
 
 alignment:
   namespace: "NanuqChallenge"
@@ -200,10 +313,9 @@ alignment:
       module: "Nanuq.Challenge"
       status: "proved"
       note: >-
-        Down to the distance of Step 3, with the hypothesis NoCentroidCF (E1). The library's
-        Nanuq.theorem36_output gives the steps after the distance; Nanuq.theorem36_missing, gene
-        trees on subsets of the taxa; Nanuq.ThreeTwo.not_theorem36AsPrinted_N₃ the failure as
-        printed.
+        Down to the distance of Step 3, with the hypothesis NoCentroidCF (E18). In the library, Nanuq.theorem36_full is
+        Theorem 36 in full, through Steps 4 and 5 and Theorem 34; Nanuq.theorem36_missing has gene trees on subsets of
+        the taxa; Nanuq.ThreeTwo.not_theorem36AsPrinted_N₃ is the failure as printed.
     - source: "NANUQ, Theorem 36, for generic parameters"
       lean: "NanuqChallenge.theorem36_generic"
       module: "Nanuq.Challenge"

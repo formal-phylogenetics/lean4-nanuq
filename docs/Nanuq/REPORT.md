@@ -27,8 +27,8 @@ Status of the formalization:
   `native_decide` or `implemented_by`. [`scripts/Audit.lean`](../../scripts/Audit.lean) checks every declaration of
   this repository and of the libraries it requires: all depend only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
 - **Challenge.** [`palomar/Nanuq/Challenge.lean`](../../palomar/Nanuq/Challenge.lean), which imports only Mathlib,
-  states Theorem 36 down to the distance of Step 3, the statement of record: [`NanuqChallenge.theorem36`](../../palomar/Nanuq/Challenge.lean#L589), with the
-  correction of E18, and [`NanuqChallenge.theorem36_generic`](../../palomar/Nanuq/Challenge.lean#L609), with the printed hypothesis, for generic parameters.
+  states Theorem 36 down to the distance of Step 3, the statement of record: [`NanuqChallenge.theorem36`](../../palomar/Nanuq/Challenge.lean#L591), with the
+  correction of E18, and [`NanuqChallenge.theorem36_generic`](../../palomar/Nanuq/Challenge.lean#L611), with the printed hypothesis, for generic parameters.
   Theorem 36 in full is [`Nanuq.theorem36_full`](../../Nanuq/Algorithm/Theorem36Full.lean#L135), in the library; its splits graphs and plane drawings do not fit in a
   Challenge. Comparator accepts the Solution under Lean's kernel and NanoDa.
 - **Statements changed.** Definition 11, Theorems 15, 17, 34 and 36, Corollary 24, Lemmas 27, 28 and 32, Proposition 30
@@ -312,7 +312,7 @@ No erratum or later version of the paper corrects any of these (Section 10).
 | Theorem 17 (E7) | `x ≠ y` | `x = y`: `0` against `2n - 4` | [`Nanuq.theorem17`](../../Nanuq/QuartetDistance/SplitWeights.lean#L238) |
 | `supp(ω_{N⁻}) = 𝒮(N⁻)`, Corollary 24 (E8) | `\|X\| ≠ 2` | two taxa: `d_{Q,N⁻} = 0` | [`Nanuq.splitSupport_omegaMinus`](../../Nanuq/QuartetDistance/Theorem23.lean#L103), [`Nanuq.corollary24`](../../Nanuq/QuartetDistance/Corollary24.lean#L46) |
 | Lemma 28, Proposition 30, second part (E10) | the trivial splits are in `S`; `\|X\| ≥ 3` | `S = {ab\|cd}`; two taxa | [`Nanuq.lemma28`](../../Nanuq/SplitsGraphs/Lemma28.lean#L108), [`Nanuq.proposition30_cna`](../../Nanuq/SplitsGraphs/Proposition30.lean#L1134) |
-| Theorem 36 (E18) | no set of four taxa has the centroid as concordance factor | a `3₂`-cycle at the centroid | [`NanuqChallenge.theorem36`](../../palomar/Nanuq/Challenge.lean#L589), [`Nanuq.theorem36`](../../Nanuq/Algorithm/Theorem36.lean#L55); for generic parameters, [`NanuqChallenge.theorem36_generic`](../../palomar/Nanuq/Challenge.lean#L609) |
+| Theorem 36 (E18) | no set of four taxa has the centroid as concordance factor | a `3₂`-cycle at the centroid | [`NanuqChallenge.theorem36`](../../palomar/Nanuq/Challenge.lean#L591), [`Nanuq.theorem36`](../../Nanuq/Algorithm/Theorem36.lean#L55); for generic parameters, [`NanuqChallenge.theorem36_generic`](../../palomar/Nanuq/Challenge.lean#L611) |
 | Theorem 36 in full (E10, E19) | `\|X\| ≥ 3`, for Step 5 | two taxa: the algorithm's star is not a splits graph | [`Nanuq.theorem36_full`](../../Nanuq/Algorithm/Theorem36Full.lean#L135) |
 
 The formalization adds `2 ≤ |X|` to Lemma 25 and Theorem 34, where the constructions of `N_c⁻` and of the graph of
