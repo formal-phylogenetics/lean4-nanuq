@@ -4,7 +4,6 @@ public import Nanuq.External.DressHuson2004.Correctness.Basic
 public import Nanuq.External.HusonRuppScornavacca2010.SplitNetwork
 public import Nanuq.Basic.Planar.Bridge
 public import Nanuq.Basic.Planar.Jordan
-import Nanuq.SplitsGraphs.Contraction.Square
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
@@ -76,26 +75,27 @@ variable {G : SimpleGraph W} {col : Sym2 W → Split X} {lab : X → W} {D : G.P
 
 section Helpers
 
-open SimpleGraph PlaneGraphAux
+open SimpleGraph
 
-/-- The edges of one colour form a matching (`Nanuq.SGC.color_ne_of_adj_adj`). -/
+/-- The edges of one colour form a matching (`External.HusonRuppScornavacca2010.color_ne_of_adj_adj`). -/
 private theorem eb_color_ne (hS : IsSplitNetwork G col lab K) {u v w : W} (huv : G.Adj u v) (huw : G.Adj u w)
     (hvw : v ≠ w) : col s(u, v) ≠ col s(u, w) :=
-  Nanuq.SGC.color_ne_of_adj_adj hS.bipartite hS.connected hS.isometric huv huw hvw
+  External.HusonRuppScornavacca2010.color_ne_of_adj_adj hS.bipartite hS.isometric huv huw hvw
 
-/-- Deleting the edges of colour `c` separates the ends of an edge of colour `c` (`Nanuq.SGC.not_reachable`). -/
+/-- Deleting the edges of colour `c` separates the ends of an edge of colour `c`
+(`External.HusonRuppScornavacca2010.not_reachable_of_adj`). -/
 private theorem eb_not_reachable (hS : IsSplitNetwork G col lab K) {c : Split X} {u v : W} (huv : G.Adj u v)
     (hc : col s(u, v) = c) : ¬ (G.deleteEdges {e | col e = c}).Reachable u v := by
   subst hc
-  exact Nanuq.SGC.not_reachable hS.bipartite hS.connected hS.isometric huv
+  exact External.HusonRuppScornavacca2010.not_reachable_of_adj hS.bipartite hS.isometric huv
 
 /-- Deleting the edges of colour `c` leaves every vertex with one end of an edge of colour `c`
-(`Nanuq.SGC.reachable_or`). -/
+(`External.HusonRuppScornavacca2010.reachable_or_reachable`). -/
 private theorem eb_reachable_or (hS : IsSplitNetwork G col lab K) {c : Split X} {u v : W} (huv : G.Adj u v)
     (hc : col s(u, v) = c) (w : W) :
     (G.deleteEdges {e | col e = c}).Reachable w u ∨ (G.deleteEdges {e | col e = c}).Reachable w v := by
   subst hc
-  exact Nanuq.SGC.reachable_or hS.bipartite hS.connected hS.isometric huv w
+  exact External.HusonRuppScornavacca2010.reachable_or_reachable hS.connected hS.bipartite hS.isometric huv w
 
 omit [Fintype W] in
 /-- An edge of another colour than `c` stays when the edges of colour `c` are deleted. -/
@@ -186,9 +186,9 @@ omit [Fintype W] in
 private theorem eb_face_subset_region {C R F : Set ℂ} (hCc : IsClosed C) (hCP : C ⊆ D.points)
     (hR : R ∈ Cᶜ.regions) (hF : F ∈ D.faces) {x : ℂ} (hxF : x ∈ frontier F) (hxR : x ∈ R) : F ⊆ R := by
   obtain ⟨z, hzR, hzF⟩ :=
-    mem_closure_iff.1 (frontier_subset_closure hxF) R (isOpen_of_mem_regions hCc hR) hxR
-  exact subset_of_mem_regions hR (D.isConnected_of_mem_faces hF).isPreconnected
-    (fun y hy hyC => subset_compl_of_mem_regions hF hy (hCP hyC)) ⟨z, hzF, hzR⟩
+    mem_closure_iff.1 (frontier_subset_closure hxF) R (Set.isOpen_of_mem_regions hCc.isOpen_compl hR) hxR
+  exact (D.isConnected_of_mem_faces hF).isPreconnected.subset_of_mem_regions hR
+    (fun y hy hyC => Set.subset_of_mem_regions hF hy (hCP hyC)) ⟨z, hzF, hzR⟩
 
 omit [Fintype W] in
 /-- The parallelogram of a bounded face: four edges `ab`, `bc`, `cd`, `da`, the edges whose arcs lie on its frontier,
@@ -346,8 +346,8 @@ private theorem eb_core (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFac
   have hne : u ≠ v := fun h => hv (h ▸ hu)
   obtain ⟨C, hC, hCu, hCc⟩ := eb_exists_cycle hS huu hcu hvv hcv huv hne
   set Cp := D.subgraphPoints C.toSubgraph
-  have hCcl : IsClosed Cp := Nanuq.SGC.isClosed_walkPoints D C
-  have hCP : Cp ⊆ D.points := Nanuq.SGC.walkPoints_subset D C
+  have hCcl : IsClosed Cp := D.isClosed_subgraphPoints C.toSubgraph
+  have hCP : Cp ⊆ D.points := D.subgraphPoints_subset_points C.toSubgraph
   obtain ⟨n, Pg, hPs, hPb⟩ := D.exists_isSimple_cycle hC
   obtain ⟨I, O, hIO, hIb, hOb, -, -⟩ := hPs.regions_compl
   rw [hPb] at hIO
@@ -356,8 +356,8 @@ private theorem eb_core (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFac
   have hreg : ∀ R ∈ Cpᶜ.regions, R = I ∨ R = O := fun R hR => by rw [hIO] at hR; exact hR
   have hIO' : ∀ F ∈ D.faces, F ⊆ I → F ⊆ O → False := by
     intro F hF hFI hFO
-    obtain ⟨y, hy⟩ := nonempty_of_mem_regions hF
-    exact hOb ((eq_of_mem_regions hI hO ⟨y, hFI hy, hFO hy⟩) ▸ hIb)
+    obtain ⟨y, hy⟩ := Set.nonempty_of_mem_regions hF
+    exact hOb ((Set.eq_of_mem_regions hI hO ⟨y, hFI hy, hFO hy⟩) ▸ hIb)
   have hfin : {F | F ∈ D.faces ∧ F ⊆ I}.Finite := D.faces_finite.subset fun F hF => hF.1
   set Ff := hfin.toFinset
   set Sf : Finset (Sym2 W) := Finset.univ.filter fun e => e ∈ G.edgeSet ∧ col e = c ∧ ∃ w ∈ e, w ∈ T
@@ -412,11 +412,12 @@ private theorem eb_core (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFac
         rcases Sym2.mem_iff.1 hwe with rfl | rfl
         · exact hv hwT
         · exact hv' hwT
-    obtain ⟨x, hx⟩ := inner_nonempty (D.arc e)
-    have hxC : x ∉ Cp := fun h => (Nanuq.SGC.disjoint_inner_walkPoints D C heG heC).le_bot ⟨hx, h⟩
-    have hR : connectedComponentIn Cpᶜ x ∈ Cpᶜ.regions := connectedComponentIn_mem_regions hxC
+    obtain ⟨x, hx⟩ := (D.arc e).inner_nonempty
+    have hxC : x ∉ Cp := fun h => (SimpleGraph.PlaneDrawing.disjoint_inner_subgraphPoints (D := D) C.toSubgraph heG
+      fun h' => heC ((SimpleGraph.Walk.mem_edges_toSubgraph C).1 h')).le_bot ⟨hx, h⟩
+    have hR : connectedComponentIn Cpᶜ x ∈ Cpᶜ.regions := Set.connectedComponentIn_mem_regions hxC
     have hsub : ∀ F ∈ D.faces, r e F → F ⊆ connectedComponentIn Cpᶜ x := fun F hF hrF =>
-      eb_face_subset_region hCcl hCP hR hF (hrF (inner_subset_carrier _ hx)) (mem_connectedComponentIn hxC)
+      eb_face_subset_region hCcl hCP hR hF (hrF ((D.arc e).inner_subset_carrier hx)) (mem_connectedComponentIn hxC)
     rcases hreg _ hR with hRI | hRO
     · by_cases hemp : Ff.bipartiteAbove r e = ∅
       · rw [hemp]
@@ -599,7 +600,7 @@ of each split incompatible with `c`. -/
 theorem card_colorClass_ge (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFaces G col D) {c : Split X}
     (hc : c ∈ K) : 1 + {c' | c' ∈ K ∧ ¬ c.Compatible c'}.ncard ≤ {e | e ∈ G.edgeSet ∧ col e = c}.ncard := by
   obtain ⟨A, hA, hsep⟩ := hS.separates c hc
-  obtain ⟨⟨x₀, hx₀⟩, -⟩ := Nanuq.SGC.exists_mem_notMem_of_mem hA
+  obtain ⟨⟨x₀, hx₀⟩, -⟩ := External.HusonRuppScornavacca2010.Split.exists_mem_notMem_of_mem hA
   -- the ends on the side of `λ(x₀)`
   set T : Set W := {w | w ∈ colorEnds G col c ∧ (G.deleteEdges {e | col e = c}).Reachable (lab x₀) w}
   refine le_trans ?_ (eb_ncard_ends_le hS c (lab x₀))

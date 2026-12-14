@@ -1,6 +1,6 @@
 module
 
-public import Nanuq.Basic.Planar.Blocks.Points
+public import Nanuq.Basic.Planar.Subgraph
 
 /-!
 # The arc of a path of a plane graph
@@ -13,14 +13,13 @@ subgraphs with no common edge, whose common vertices are among `x` and `y`, meet
 @[expose] public noncomputable section
 
 open Set
-open scoped Classical
 
-namespace Set.Blocks
+namespace Set
 
 /-- Two arcs of Diestel's, from `a` to `b` and from `b` to `c`, that meet only in `b`, form an arc from `a` to `c`:
 the concatenation of their parametrizations is a continuous injection of `[0, 1]`, so a homeomorphism onto its
 image. -/
-theorem isPolygonalArc_union {A B : Set ℂ} {a b c : ℂ} (hA : A.IsPolygonalArc a b) (hB : B.IsPolygonalArc b c)
+private theorem isPolygonalArc_union {A B : Set ℂ} {a b c : ℂ} (hA : A.IsPolygonalArc a b) (hB : B.IsPolygonalArc b c)
     (hAB : A ∩ B ⊆ {b}) : (A ∪ B).IsPolygonalArc a c := by
   obtain ⟨⟨S, hS⟩, fA, hA0, hA1⟩ := hA
   obtain ⟨⟨T, hT⟩, fB, hB0, hB1⟩ := hB
@@ -67,14 +66,14 @@ theorem isPolygonalArc_union {A B : Set ℂ} {a b c : ℂ} (hA : A.IsPolygonalAr
   · show γ 1 = c
     exact γ.target
 
-end Set.Blocks
+end Set
 
-namespace SimpleGraph.PlaneDrawing.Blocks
+namespace SimpleGraph.PlaneDrawing
 
 variable {V : Type*} {G : SimpleGraph V} (D : G.PlaneDrawing)
 
 /-- The arc of an edge, between the points of its ends in either order. -/
-theorem isPolygonalArc_carrier {u v : V} (h : G.Adj u v) :
+private theorem isPolygonalArc_carrier {u v : V} (h : G.Adj u v) :
     (D.arc s(u, v)).carrier.IsPolygonalArc (D.pos u) (D.pos v) := by
   have hm := D.map_eq s(u, v) (G.mem_edgeSet.2 h)
   simp only [Sym2.map_mk, Sym2.eq_iff] at hm
@@ -99,7 +98,7 @@ theorem subgraphPoints_inter_subset_pair {K₁ K₂ : G.Subgraph} {x y : V}
     exact absurd h₂ (he e h₁)
 
 /-- The point set of a path between distinct vertices is an arc between the points of its ends. -/
-theorem isPolygonalArc_subgraphPoints {u v : V} (p : G.Walk u v) (hp : p.IsPath) (huv : u ≠ v) :
+private theorem isPolygonalArc_subgraphPoints {u v : V} (p : G.Walk u v) (hp : p.IsPath) (huv : u ≠ v) :
     (D.subgraphPoints p.toSubgraph).IsPolygonalArc (D.pos u) (D.pos v) := by
   induction p with
   | nil => exact absurd rfl huv
@@ -123,7 +122,7 @@ theorem isPolygonalArc_subgraphPoints {u v : V} (p : G.Walk u v) (hp : p.IsPath)
       have hxv : x ≠ v := by
         rintro rfl
         exact hq (Walk.isPath_iff_nil.1 hp.of_cons)
-      refine Set.Blocks.isPolygonalArc_union (isPolygonalArc_carrier D h) (ih hp.of_cons hxv) ?_
+      refine Set.isPolygonalArc_union (isPolygonalArc_carrier D h) (ih hp.of_cons hxv) ?_
       have hsub := subgraphPoints_inter_subset_pair D (K₁ := (Walk.cons h Walk.nil).toSubgraph)
         (K₂ := q.toSubgraph) (x := x) (y := x) ?_ ?_
       · rw [hedge] at hsub
@@ -149,4 +148,4 @@ theorem exists_polygonalArc_of_isPath {u v : V} (p : G.Walk u v) (hp : p.IsPath)
   obtain ⟨γ, h1, h2, h3⟩ := (isPolygonalArc_subgraphPoints D p hp huv).exists_polygonalArc
   exact ⟨γ, h2, h3, h1⟩
 
-end SimpleGraph.PlaneDrawing.Blocks
+end SimpleGraph.PlaneDrawing

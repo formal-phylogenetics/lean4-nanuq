@@ -7,6 +7,7 @@ public import Mathlib.Geometry.Polygon.Basic
 public import Mathlib.Topology.Connected.LocallyConnected
 public import Mathlib.Topology.Connected.PathConnected
 public import Mathlib.Topology.UnitInterval
+public import Nanuq.Basic.Analysis.Convex.Topology
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -20,10 +21,11 @@ The plane is `ℂ`: the anticlockwise order of the directions at a point is the 
 (`Complex.arg`), which is how a drawing gives a rotation system (`Nanuq/Basic/Planar/Bridge.lean`), and the
 Euclidean metric of `ℂ` gives the bounded sets.
 
-Diestel, *Graph Theory* (GTM 173), Section 4.1, works with polygonal arcs: "an arc is a finite union of straight
-line segments that is homeomorphic to [0,1]". The images of `0` and `1` are its endpoints, and its other points form
-its interior `P̊`. A polygon is a finite union of straight line segments homeomorphic to the circle. The regions of an
-open set `O` are the classes of points of `O` linked by arcs in `O`.
+Diestel, *Graph Theory* (GTM 173), Section 4.1, works with polygonal arcs: "A polygonal arc is a subset of `ℝ²`
+which is the union of finitely many straight line segments and is homeomorphic to the closed unit interval `[0, 1]`",
+called arcs in that chapter. The images of `0` and `1` are its endpoints, and its other points form its interior `P̊`.
+A polygon is a finite union of straight line segments homeomorphic to the circle. The regions of an open set `O` are
+the classes of points of `O` linked by arcs in `O`.
 
 ## Main definitions
 
@@ -450,6 +452,40 @@ def Set.IsPolygonalArc (A : Set ℂ) (a b : ℂ) : Prop :=
 def Set.IsPolygon (C : Set ℂ) : Prop :=
   C.IsSegmentUnion ∧ Nonempty (Circle ≃ₜ C)
 
+/-- The empty set is a finite union of segments. -/
+theorem Set.isSegmentUnion_empty : (∅ : Set ℂ).IsSegmentUnion := ⟨∅, by simp⟩
+
+/-- The union of two finite unions of segments is one. -/
+theorem Set.IsSegmentUnion.union {X Y : Set ℂ} (hX : X.IsSegmentUnion) (hY : Y.IsSegmentUnion) :
+    (X ∪ Y).IsSegmentUnion := by
+  classical
+  obtain ⟨S, rfl⟩ := hX
+  obtain ⟨T, rfl⟩ := hY
+  exact ⟨S ∪ T, by rw [Finset.set_biUnion_union]⟩
+
+/-- A point is a segment. -/
+theorem Set.isSegmentUnion_singleton (a : ℂ) : ({a} : Set ℂ).IsSegmentUnion :=
+  ⟨{(a, a)}, by simp [segment_same]⟩
+
+/-- A segment is a finite union of segments. -/
+theorem Set.isSegmentUnion_segment (a b : ℂ) : (segment ℝ a b).IsSegmentUnion := ⟨{(a, b)}, by simp⟩
+
+/-- A finite union of finite unions of segments is one. -/
+theorem Set.isSegmentUnion_biUnion {ι : Type*} {s : Set ι} (hs : s.Finite) {f : ι → Set ℂ}
+    (h : ∀ i ∈ s, (f i).IsSegmentUnion) : (⋃ i ∈ s, f i).IsSegmentUnion := by
+  induction s, hs using Set.Finite.induction_on with
+  | empty => simpa using Set.isSegmentUnion_empty
+  | @insert a s _ _ ih =>
+    rw [biUnion_insert]
+    exact (h a (mem_insert _ _)).union (ih fun i hi => h i (mem_insert_of_mem _ hi))
+
+/-- An arc is a finite union of segments, its sides. -/
+theorem PolygonalArc.isSegmentUnion_carrier (γ : PolygonalArc) : γ.carrier.IsSegmentUnion := by
+  classical
+  refine ⟨Finset.univ.image fun i : Fin γ.n => (γ.corner i.castSucc, γ.corner i.succ), ?_⟩
+  rw [Finset.set_biUnion_finset_image]
+  simp [PolygonalArc.carrier, PolygonalArc.seg]
+
 /-- The carrier of a `PolygonalArc` is an arc of Diestel's, with the same ends. The homeomorphism runs along the
 segments in turn at constant speed (`PolygonalChain.plMap`): it is continuous, and injective since two segments meet
 only in common corners, so a homeomorphism from the compact `[0, 1]` onto the carrier. -/
@@ -465,10 +501,98 @@ theorem PolygonalArc.isPolygonalArc (γ : PolygonalArc) : γ.carrier.IsPolygonal
     · rw [γ.finish_eq]
       exact he1
 
+namespace PolygonalArc
+
+variable (γ : PolygonalArc)
+
+/-- The carrier of an arc is its interior and its two ends. -/
+theorem carrier_eq_inner_union : γ.carrier = γ.inner ∪ {γ.start, γ.finish} := by
+  rw [inner, sdiff_union_self]
+  refine (union_eq_left.2 ?_).symm
+  rintro z (rfl | rfl)
+  exacts [γ.start_mem_carrier, γ.finish_mem_carrier]
+
+/-- The interior of an arc lies on the arc. -/
+theorem inner_subset_carrier : γ.inner ⊆ γ.carrier := sdiff_subset
+
+/-- An arc is closed. -/
+theorem isClosed_carrier : IsClosed γ.carrier := γ.isCompact_carrier.isClosed
+
+/-- The interior of an arc is the image of `(0, 1)` under a continuous map sending `0` to the start and `1` to the
+finish: a homeomorphism of `[0, 1]` onto the arc (`PolygonalArc.isPolygonalArc`), extended to `ℝ` by projection. -/
+theorem exists_param : ∃ f : ℝ → ℂ, Continuous f ∧ f 0 = γ.start ∧ f 1 = γ.finish ∧ γ.inner = f '' Ioo 0 1 := by
+  obtain ⟨-, h, h0, h1⟩ := γ.isPolygonalArc
+  refine ⟨fun t => (h (projIcc 0 1 zero_le_one t) : ℂ), continuous_subtypeVal.comp
+    (h.continuous.comp continuous_projIcc), ?_, ?_, ?_⟩
+  · simpa [projIcc] using h0
+  · simpa [projIcc] using h1
+  ext z
+  constructor
+  · rintro ⟨hz, hne⟩
+    obtain ⟨t, ht⟩ := h.surjective ⟨z, hz⟩
+    have ht0 : t ≠ 0 := by
+      rintro rfl
+      exact hne (Or.inl (by rw [← h0, ht]))
+    have ht1 : t ≠ 1 := by
+      rintro rfl
+      exact hne (Or.inr (by rw [← h1, ht]; rfl))
+    refine ⟨t, ⟨lt_of_le_of_ne t.2.1 fun e => ht0 (Subtype.ext e.symm),
+      lt_of_le_of_ne t.2.2 fun e => ht1 (Subtype.ext e)⟩, ?_⟩
+    simp only [projIcc_val, ht]
+  · rintro ⟨t, ⟨ht0, ht1⟩, rfl⟩
+    refine ⟨(h _).2, ?_⟩
+    have hp : projIcc 0 1 zero_le_one t = ⟨t, ht0.le, ht1.le⟩ := projIcc_of_mem _ ⟨ht0.le, ht1.le⟩
+    rintro (e | e) <;> simp only [hp] at e
+    · rw [← h0] at e
+      have := congrArg Subtype.val (h.injective (Subtype.ext e))
+      exact ht0.ne' this
+    · rw [← h1] at e
+      have := congrArg Subtype.val (h.injective (Subtype.ext e))
+      exact ht1.ne this
+
+/-- The interior of an arc is connected. -/
+theorem isPreconnected_inner : IsPreconnected γ.inner := by
+  obtain ⟨f, hf, -, -, he⟩ := exists_param γ
+  rw [he]
+  exact isPreconnected_Ioo.image f hf.continuousOn
+
+/-- The interior of an arc is not empty. -/
+theorem inner_nonempty : γ.inner.Nonempty := by
+  obtain ⟨f, -, -, -, he⟩ := exists_param γ
+  rw [he]
+  exact (nonempty_Ioo.2 zero_lt_one).image f
+
+/-- The start of an arc is in the closure of its interior. -/
+theorem start_mem_closure_inner : γ.start ∈ closure γ.inner := by
+  obtain ⟨f, hf, h0, -, he⟩ := exists_param γ
+  rw [he, ← h0]
+  have h : f 0 ∈ f '' closure (Ioo 0 1) := by
+    rw [closure_Ioo zero_ne_one]
+    exact mem_image_of_mem f (left_mem_Icc.2 zero_le_one)
+  exact hf.continuousOn.image_closure h
+
+/-- The finish of an arc is in the closure of its interior. -/
+theorem finish_mem_closure_inner : γ.finish ∈ closure γ.inner := by
+  obtain ⟨f, hf, -, h1, he⟩ := exists_param γ
+  rw [he, ← h1]
+  have h : f 1 ∈ f '' closure (Ioo 0 1) := by
+    rw [closure_Ioo zero_ne_one]
+    exact mem_image_of_mem f (right_mem_Icc.2 zero_le_one)
+  exact hf.continuousOn.image_closure h
+
+/-- An arc lies in the closure of its interior. -/
+theorem carrier_subset_closure_inner : γ.carrier ⊆ closure γ.inner := by
+  rw [carrier_eq_inner_union]
+  refine union_subset subset_closure ?_
+  rintro z (rfl | rfl)
+  exacts [γ.start_mem_closure_inner, γ.finish_mem_closure_inner]
+
+end PolygonalArc
+
 /-- Every arc of Diestel's is the carrier of a `PolygonalArc`, with the same ends. The corners are the images of the
 times when the homeomorphism from `[0, 1]` is at a node of the union of segments: an end of a segment, or a point
 where two segments meet in a single point. Between two such times the arc stays on one line, where it is monotone,
-so it runs along the segment between the two corners (`PolygonalChain.image_Icc_eq_segment`). -/
+so it runs along the segment between the two corners (`Nanuq/Basic/Planar/Arc/Pieces.lean`). -/
 theorem Set.IsPolygonalArc.exists_polygonalArc {A : Set ℂ} {a b : ℂ} (h : A.IsPolygonalArc a b) :
     ∃ γ : PolygonalArc, γ.carrier = A ∧ γ.start = a ∧ γ.finish = b := by
   obtain ⟨⟨S, hS⟩, e, he0, he1⟩ := h
@@ -551,6 +675,132 @@ arcs in `O`), defined here as the connected components of `O`, which they are
 (`IsOpen.mem_connectedComponentIn_iff_polygonalArc`). -/
 def Set.regions {α : Type*} [TopologicalSpace α] (O : Set α) : Set (Set α) :=
   {R | ∃ x ∈ O, connectedComponentIn O x = R}
+
+namespace Set
+
+variable {α : Type*} [TopologicalSpace α] {O O' R R' S X : Set α}
+
+/-- A region of `O` lies in `O`. -/
+theorem subset_of_mem_regions (hR : R ∈ O.regions) : R ⊆ O := by
+  obtain ⟨x, -, rfl⟩ := hR
+  exact connectedComponentIn_subset O x
+
+/-- A region of an open set of a locally connected space is open. -/
+theorem isOpen_of_mem_regions [LocallyConnectedSpace α] (hO : IsOpen O) (hR : R ∈ O.regions) : IsOpen R := by
+  obtain ⟨x, -, rfl⟩ := hR
+  exact hO.connectedComponentIn
+
+/-- A region is nonempty. -/
+theorem nonempty_of_mem_regions (hR : R ∈ O.regions) : R.Nonempty := by
+  obtain ⟨x, hx, rfl⟩ := hR
+  exact ⟨x, mem_connectedComponentIn hx⟩
+
+/-- A region is connected. -/
+theorem isConnected_of_mem_regions (hR : R ∈ O.regions) : IsConnected R := by
+  obtain ⟨x, hx, rfl⟩ := hR
+  exact isConnected_connectedComponentIn_iff.2 hx
+
+/-- A region is preconnected. -/
+theorem isPreconnected_of_mem_regions (hR : R ∈ O.regions) : IsPreconnected R :=
+  (isConnected_of_mem_regions hR).isPreconnected
+
+/-- A region is the connected component of each of its points. -/
+theorem eq_connectedComponentIn_of_mem_regions (hR : R ∈ O.regions) {y : α} (hy : y ∈ R) :
+    R = connectedComponentIn O y := by
+  obtain ⟨x, -, rfl⟩ := hR
+  exact connectedComponentIn_eq hy
+
+/-- The connected component in `O` of a point of `O` is a region of `O`. -/
+theorem connectedComponentIn_mem_regions {y : α} (hy : y ∈ O) : connectedComponentIn O y ∈ O.regions :=
+  ⟨y, hy, rfl⟩
+
+/-- Two regions that meet are equal. -/
+theorem eq_of_mem_regions (hR : R ∈ O.regions) (hR' : R' ∈ O.regions) (h : (R ∩ R').Nonempty) : R = R' := by
+  obtain ⟨y, hy, hy'⟩ := h
+  rw [eq_connectedComponentIn_of_mem_regions hR hy, eq_connectedComponentIn_of_mem_regions hR' hy']
+
+/-- A region of `O` lies in a region of any larger set `O'`: **Lemma 4.2.1 (i)** (Diestel), for point sets, with `O`
+and `O'` the complements of `Y ⊇ X`. -/
+theorem exists_mem_regions_superset (hOO' : O ⊆ O') (hR : R ∈ O.regions) : ∃ R' ∈ O'.regions, R ⊆ R' := by
+  obtain ⟨x, hx, rfl⟩ := hR
+  exact ⟨_, ⟨x, hOO' hx, rfl⟩, connectedComponentIn_mono x hOO'⟩
+
+/-- A region of `O` that lies in a smaller set `O'` is a region of `O'`. -/
+theorem mem_regions_of_subset (hR : R ∈ O.regions) (hO' : O' ⊆ O) (hRO' : R ⊆ O') : R ∈ O'.regions := by
+  obtain ⟨x, hx, rfl⟩ := hR
+  refine ⟨x, hRO' (mem_connectedComponentIn hx), subset_antisymm (connectedComponentIn_mono x hO') ?_⟩
+  exact isPreconnected_connectedComponentIn.subset_connectedComponentIn (mem_connectedComponentIn hx) hRO'
+
+/-- The points of an open set `O` in the closure of a region of `O` lie in the region. -/
+theorem closure_inter_subset_of_mem_regions [LocallyConnectedSpace α] (hO : IsOpen O) (hR : R ∈ O.regions) :
+    closure R ∩ O ⊆ R := by
+  rintro y ⟨hy, hyO⟩
+  obtain ⟨z, hz, hzR⟩ := mem_closure_iff.1 hy _ hO.connectedComponentIn (mem_connectedComponentIn hyO)
+  rw [eq_of_mem_regions hR (connectedComponentIn_mem_regions hyO) ⟨z, hzR, hz⟩]
+  exact mem_connectedComponentIn hyO
+
+/-- The frontier of a region of the complement of a closed set `X` lies in `X`. -/
+theorem frontier_subset_of_mem_regions [LocallyConnectedSpace α] (hX : IsClosed X) (hR : R ∈ Xᶜ.regions) :
+    frontier R ⊆ X := by
+  intro y hy
+  by_contra hyX
+  rw [(isOpen_of_mem_regions hX.isOpen_compl hR).frontier_eq] at hy
+  exact hy.2 (closure_inter_subset_of_mem_regions hX.isOpen_compl hR ⟨hy.1, hyX⟩)
+
+/-- A point of the closure of a region of an open set, not in the region, is on its frontier. -/
+theorem mem_frontier_of_mem_regions [LocallyConnectedSpace α] (hO : IsOpen O) (hR : R ∈ O.regions) {y : α}
+    (hy : y ∈ closure R) (hyR : y ∉ R) : y ∈ frontier R :=
+  ⟨hy, by rwa [(isOpen_of_mem_regions hO hR).interior_eq]⟩
+
+/-- **Lemma 4.2.1 (ii)** (Diestel), for point sets: for closed `X ⊆ Y`, a region of the complement of `Y` whose
+frontier lies in `X` is a region of the complement of `X`. Diestel's argument: the region `R'` of the complement of
+`X` containing it is connected and misses its frontier, so it lies in it. -/
+theorem mem_regions_of_frontier_subset [LocallyConnectedSpace α] {Y : Set α} (hY : IsClosed Y) (hXY : X ⊆ Y)
+    (hR : R ∈ Yᶜ.regions) (hfr : frontier R ⊆ X) : R ∈ Xᶜ.regions := by
+  obtain ⟨R', hR', hRR'⟩ := exists_mem_regions_superset (compl_subset_compl.2 hXY) hR
+  suffices R' ⊆ R by rwa [hRR'.antisymm this]
+  have hRo := isOpen_of_mem_regions hY.isOpen_compl hR
+  have hsub : R' ⊆ R ∪ (closure R)ᶜ := by
+    intro y hy
+    by_cases hyR : y ∈ closure R
+    · left
+      by_contra h
+      exact subset_of_mem_regions hR' hy (hfr ⟨hyR, by rwa [hRo.interior_eq]⟩)
+    · exact Or.inr hyR
+  rcases (isPreconnected_of_mem_regions hR').subset_or_subset hRo isClosed_closure.isOpen_compl
+    (disjoint_compl_right_iff_subset.2 subset_closure) hsub with h | h
+  · exact h
+  · obtain ⟨z, hz⟩ := nonempty_of_mem_regions hR
+    exact absurd (subset_closure hz) (h (hRR' hz))
+
+end Set
+
+/-- A preconnected subset of `O` that meets a region of `O` lies in it. -/
+theorem IsPreconnected.subset_of_mem_regions {α : Type*} [TopologicalSpace α] {O R S : Set α}
+    (hS : IsPreconnected S) (hR : R ∈ O.regions) (hSO : S ⊆ O) (h : (S ∩ R).Nonempty) : S ⊆ R := by
+  obtain ⟨y, hyS, hyR⟩ := h
+  rw [Set.eq_connectedComponentIn_of_mem_regions hR hyR]
+  exact hS.subset_connectedComponentIn hyS hSO
+
+/-- A nonempty preconnected subset of `O` lies in a region of `O`. -/
+theorem IsPreconnected.exists_mem_regions_superset {α : Type*} [TopologicalSpace α] {O S : Set α}
+    (hS : IsPreconnected S) (hne : S.Nonempty) (hSO : S ⊆ O) : ∃ R ∈ O.regions, S ⊆ R := by
+  obtain ⟨x, hx⟩ := hne
+  exact ⟨_, ⟨x, hSO hx, rfl⟩, hS.subset_connectedComponentIn hx hSO⟩
+
+/-- A connected open subset of the complement of a closed set `Y`, with its frontier in `Y`, is a region of the
+complement. -/
+theorem IsConnected.mem_regions_of_frontier_subset {α : Type*} [TopologicalSpace α] {Y F : Set α}
+    (hFc : IsConnected F) (hFo : IsOpen F) (hFY : F ⊆ Yᶜ) (hfr : frontier F ⊆ Y) : F ∈ Yᶜ.regions := by
+  obtain ⟨x, hx⟩ := hFc.nonempty
+  refine ⟨x, hFY hx, Set.Subset.antisymm ?_ (hFc.isPreconnected.subset_connectedComponentIn hx hFY)⟩
+  refine isPreconnected_connectedComponentIn.subset_of_closure_inter_subset hFo
+    ⟨x, mem_connectedComponentIn (hFY hx), hx⟩ ?_
+  rintro z ⟨hz, hzR⟩
+  rw [closure_eq_self_union_frontier] at hz
+  rcases hz with hz | hz
+  · exact hz
+  · exact absurd (hfr hz) (connectedComponentIn_subset _ _ hzR)
 
 /-- Two distinct points of an open set of the plane are in the same connected component iff a polygonal arc in the set
 links them. An arc is connected, which gives one direction. For the other, the points linked to `x` by a chain of

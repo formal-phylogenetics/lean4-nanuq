@@ -43,8 +43,13 @@ namespace Nanuq
 variable {V E X : Type*} [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] {N : RootedNetwork V E X}
 
 /-- `N_c⁻`: the network `N⁻` with its 2- and 3-cycles contracted (`Quartet.tildeGraph` at the set of all taxa), the hybrid
-edges of its other cycles directed. Its vertices of degree two are not suppressed: Definition 13 suppresses them in each
-tree, so they change no tree that it displays. -/
+edges of its other cycles directed. Its taxa are vertices of the contracted graph when there are at least two of them
+(`Quartet.isKept_leaf'`), hence the hypothesis `2 ≤ |X|`.
+
+Departure from the paper: the vertices of degree two are kept, where the paper's `N_c⁻` suppresses them. The grove of a
+semidirected network (`groveOf`, Definition 13 as printed) records each displayed tree by the sides of the splits of its
+edges (`minusTreeSides`), with no suppression step; the formalization does not build the suppressed graph, and states
+Lemma 25 for the unsuppressed one. -/
 def contractedMinus (hN : N.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) :
     SemidirectedNetwork (Quartet.TildeV N univ) (Quartet.TildeE N univ) X where
   graph := Quartet.tildeGraph N univ
@@ -629,7 +634,9 @@ theorem groveOf_contractedMinus (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLe
       fun e he _ => L25.not_walks hN hBin hLevel hX c he, (L25.minusTreeSides_delSetC hN hBin hLevel hX c).symm⟩
 
 /-- **Lemma 25** (`lem:23cycle`): "Let `N_c⁻` be the graph obtained from a level-1 binary network `N⁻` by contracting each
-2- and 3-cycle to a vertex and then suppressing degree 2 nodes. Then `ω_{N_c⁻} = ω_{N⁻}`" (lines 1242-1250). -/
+2- and 3-cycle to a vertex and then suppressing degree 2 nodes. Then `ω_{N_c⁻} = ω_{N⁻}`" (lines 1242-1246), with `N_c⁻`
+the contracted graph before the suppression (`contractedMinus`, whose docstring gives the departure). The hypothesis
+`2 ≤ |X|`, which the paper does not have, is that of the construction of `N_c⁻`; with one taxon `Split X` is empty. -/
 theorem lemma25 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) (hX : 2 ≤ Fintype.card X) :
     omegaOf (contractedMinus hN hX) = omegaMinus N := by
   unfold omegaOf omegaMinus

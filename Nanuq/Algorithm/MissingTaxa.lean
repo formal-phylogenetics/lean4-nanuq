@@ -8,9 +8,9 @@ public import Nanuq.External.Tinnik.Consistency
 # NANUQ with gene trees on subsets of the taxa
 
 The source's algorithm takes "a collection of unrooted topological gene trees on subsets of a taxon set `X`, such that each 4-element subset of `X`
-appears on at least one tree" (line 1758), and its Step 1 says "If all four taxa are not on a gene tree, that tree does not contribute to the counts". Its
+appears on at least one tree" (lines 1675-1677), and its Step 1 says "If all four taxa are not on a gene tree, that tree does not contribute to the counts" (lines 1681-1682). Its
 Theorem 36 speaks of "`m` gene trees independently drawn" and does not treat missing taxa; "many missing taxa on gene trees" is on its list of
-sources of error (line 2230).
+sources of error (line 2093).
 
 The procedure is Steps 2 and 3 on the counts of `Phylogenetics.quartetCountOn`, since `classify` takes the counts as an argument. What a source of
 this kind leaves to the reader is that the theorem carries over, when each set of four taxa is on more and more gene trees

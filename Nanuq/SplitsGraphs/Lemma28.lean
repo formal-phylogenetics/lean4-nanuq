@@ -88,15 +88,19 @@ theorem isOuterLabelledPlanarSplitsGraph_of_isOuterLabeled {W : Type*} [Finite W
 /-- **Lemma 28** (`lem:goodsplitgraph`): "Let `S = S_c ⊔ S_i` be a circular split system, with `S_c` the subset of
 splits compatible with all others in `S`, and `S_i` those incompatible with at least one other. Then the Circular
 Network Algorithm of [Dress2004] produces an outer-labelled planar splits graph `N_S` such that" properties (1)-(3) hold
-(`HasFrontierProperties`), lines 1340-1360.
+(`HasFrontierProperties`), lines 1340-1353.
 
 The algorithm runs on an ordering `σ` circular for `S` (Definition 11) and any order of processing allowed by Dress and
 Huson, the splits read as theirs (`splitToHRS`); it produces a drawing, and every drawing of its output has the
-properties. Its output represents `S` with the trivial splits (`External.DressHuson2004.outputSplits`); the paper's
-proof assumes them in `S` ("We may assume the trivial splits are in the system"), the hypothesis `hO`, and Dress and
-Huson's star needs three taxa.
+properties. Its output represents `S` with the trivial splits (`External.DressHuson2004.outputSplits`).
 
-The proof (lines 1362-1375) follows the algorithm: the star has the properties; adding a split `s` incompatible with
+Correction of the statement: the hypothesis `hO`, the trivial splits are in `S`. The printed statement is false
+without it: for `S = {ab|cd}` on `X = {a, b, c, d}` the output is a tree whose edges at the leaves are coloured by the
+trivial splits, which are not in `S`, so it is not a splits graph on `S`. The hypothesis is the proof's "We may assume
+the trivial splits are in the system" (line 1358). The hypothesis `h3`, `3 ≤ |X|`: the algorithm starts from a star on
+the taxa, which is a splits graph only on three taxa or more (on two, its two edges carry the one split).
+
+The proof (lines 1354-1375) follows the algorithm: the star has the properties; adding a split `s` incompatible with
 some earlier splits duplicates the path of Algorithm 2 along the frontier and joins the copy by a ladder of edges of the
 colour `s`, which "makes the frontier grow by 2 edges colored by `s`, and ensures that any splits incompatible with `s`
 previously coloring only one frontier edge in `G_i`, now color two frontier edges in `G_{i+1}`"; a split compatible with

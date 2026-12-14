@@ -118,8 +118,9 @@ split weight function `ω`." Every ordering that FINDORDERING can return is.
 The source's proof is by induction, on `|Y|` and then on `|𝒞|`: the reduction case by Propositions 4.3 and 4.4 (the
 reduced distance satisfies Kalmanson's inequalities for the reduced ordering, and the expanded ordering is compatible
 with `ω`, by the formula of the weight `ω'(S')` of a circular split as a combination of four distances), the selection
-case by Propositions 4.5 and 4.6 (the distance between the clusters is circular), Theorem 4.8 (`theorem4_8`), Corollary
-4.9 and Proposition 4.10 (the selected nodes can be made adjacent). -/
+case by Propositions 4.5 and 4.6 (the distance between the clusters is circular, `BMS.prop4_6`), Theorem 4.8
+(`BMS.theorem4_8_list`), Corollary 4.9 (`BMS.corollary4_9`) and Proposition 4.10 (the selected nodes can be made
+adjacent, `BMS.prop4_10`). -/
 theorem theorem4_2 (c : ReductionCoeffs) {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) {d : X → X → ℝ}
     {ω : Split ↥(clusterSet 𝒞) → ℝ} (hω : ∀ S, 0 ≤ ω S) (hd : ∀ a b : ↥(clusterSet 𝒞), d a b = splitDist ω a b)
     (h₀ : ∃ Θ₀, IsOrdering (clusterSet 𝒞) Θ₀ ∧ IsCompatibleWithClusters 𝒞 Θ₀ ∧
@@ -144,8 +145,11 @@ that `x, y` minimize `Q(x, y)`. Then there is an ordering of `M` that is compati
 adjacent." The minimum is over pairs of distinct elements. The source's proof: for an ordering `x₁, …, xₙ` compatible
 with `d` with `x = x₁`, `y = x_r`, `r ≥ 3`, moving `x_r` next to `x₁` keeps every split of positive weight compatible,
 by the sign of `λ(S) = ∑_{l < r} Q_S(x_l, x_{l+1}) - (r - 1) Q_S(x₁, x_r)` (Lemma 4.7), here `BMS.theorem4_8_list` on
-an ordering of `M`. Departure from the paper: `3 ≤ r ≤ ⌊n/2⌋ + 1` in place of `⌈n/2⌉`, with `λ(S) ≤ 0` in case (iii)
-of Lemma 4.7 (`BMS.lemma4_7`). -/
+an ordering of `M`. Departure from the paper: the source takes, "without loss of generality, `2 ≤ r ≤ ⌈n/2⌉`", which
+misses `y` opposite `x` for an even `n` (`r = n/2 + 1`; for `n = 4`, `x₁` and `x₃`), so the WLOG fails. The proof here
+takes `2 ≤ r ≤ ⌊n/2⌋ + 1`, which a rotation or a reversal of the ordering always reaches, and uses Lemma 4.7 for
+`3 ≤ r ≤ ⌊n/2⌋ + 1`, where its case (iii) gives only `λ(S) ≤ 0` (`BMS.lemma4_7`); that suffices, as the splits of
+case (iii) stay compatible with the new ordering. -/
 theorem theorem4_8 {M : Type*} [Fintype M] [DecidableEq M] {d : M → M → ℝ} (hd : IsCircularDistance d) {x y : M}
     (hxy : x ≠ y) (hmin : ∀ a b : M, a ≠ b → qPoints d x y ≤ qPoints d a b) :
     ∃ Θ, IsOrdering univ Θ ∧ IsCompatibleOrdering Θ d ∧ Adjacent Θ x y := by

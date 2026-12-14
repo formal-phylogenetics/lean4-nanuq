@@ -6,7 +6,7 @@ public import Nanuq.ConcordanceFactors.Proposition9
 # The source's induced quartet networks and types of cycle
 
 The source reads everything about four taxa on `N⁻`, the unrooted network of its Definition 4, through the quartet network
-of its Definition 5, and on it the `m_k`-cycles (line 399). This module defines them as printed, on a binary level-1 rooted
+of its Definition 5, and on it the `m_k`-cycles (lines 639-640). This module defines them as printed, on a binary level-1 rooted
 network, and proves that `HasThreeTwoCycle` of `Nanuq/Algorithm/Consistency.lean`, stated by blocks, is the source's `3₂`-cycle.
 
 ## The definitions
@@ -14,11 +14,11 @@ network, and proves that `HasThreeTwoCycle` of `Nanuq/Algorithm/Consistency.lean
 * `IsMinusArc`, `SemiStep`, `IsSemiPath`, `IsSimpleTrek`, `trekArcs`: Definition 5, step 1, "keeping only the edges in simple
   treks between pairs of elements of `{a, b, c, d}`", with "a trek between vertices `x, y` on a network is the union of
   semidirected paths from some vertex `v` to `x` and from `v` to `y`. A trek is simple if the two paths intersect only at `v`"
-  (lines 269-277). In `N⁻` a path may go along an arc, or against a tree arc, which is undirected there. The arcs of `N⁻` are
+  (lines 526-539). In `N⁻` a path may go along an arc, or against a tree arc, which is undirected there. The arcs of `N⁻` are
   those not above `LSA(X)`.
 * `keptDegree`, `IsQuartetCycle`, `cycleSize`, `cycleDescendants`, `HasCycleType`: Definition 5, step 2, "suppressing all
   degree two nodes", and "an `m_k`-cycle in a level-1 network" is "an `m`-cycle with exactly `k` taxa descended from its unique
-  hybrid node" (line 399). On a level-1 network "a blob is simply an undirected version of a cycle" (line 1381), and a blob has
+  hybrid node" (lines 639-640). On a level-1 network "a blob is simply an undirected version of a cycle" (line 1338), and a blob has
   a unique hybrid node. Suppressing removes exactly the vertices of degree two, so the size of a cycle of the suppressed graph
   is the number of its vertices of degree other than two.
 
@@ -104,7 +104,7 @@ def cycleSize (q : Finset X) (h : V) : ℕ :=
 def cycleDescendants (q : Finset X) (h : V) : ℕ :=
   (q.filter fun x => N.graph.Reaches h (N.leaf x)).card
 
-/-- **An `m_k`-cycle** of the quartet network on `q` (line 399). -/
+/-- **An `m_k`-cycle** of the quartet network on `q` (lines 639-640). -/
 def HasCycleType (q : Finset X) (m k : ℕ) : Prop :=
   ∃ h, IsQuartetCycle N q h ∧ cycleSize N q h = m ∧ cycleDescendants N q h = k
 

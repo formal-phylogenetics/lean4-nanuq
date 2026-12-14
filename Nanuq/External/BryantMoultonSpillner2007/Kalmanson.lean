@@ -24,7 +24,7 @@ ordering `y₀, y₁, …, y_{n-1}` read through the positions `0, …, n - 1`:
   the source uses it in the proof of Proposition 4.3: a metric is a nonnegative combination of the split metrics of
   the arcs exactly when it satisfies Kalmanson's inequalities
   `d(z₁, z₃) + d(z₂, z₄) ≥ d(z₁, z₂) + d(z₃, z₄)`, `d(z₁, z₃) + d(z₂, z₄) ≥ d(z₁, z₄) + d(z₂, z₃)` for the positions of
-  `z₁, z₂, z₃, z₄` in increasing order.
+  `z₁, z₂, z₃, z₄` in increasing order. The source cites it with no proof; the proof here is the formalization's.
 
 The argument of `BMS.rep_sw` is that of `sum_splitWeights_containing` in lean4-brooqs-k
 (`BrooqsK/Kalmanson/Circular/SplitDecomposition.lean`): the weights of the arcs separating two positions fill two
@@ -259,7 +259,11 @@ theorem sw_nonneg_of_kal {n : ℕ} {D : ℕ → ℕ → ℝ} (h : Kal n D) {p : 
     linarith
 
 /-- **Chepoi and Fichet's characterization** (the source's [12]): a function of two positions is a nonnegative
-combination of the split metrics of the arcs exactly when it is a Kalmanson metric; the weights are then `sw`. -/
+combination of the split metrics of the arcs exactly when it is a Kalmanson metric; the weights are then `sw`. The
+source cites it with no proof, and the proof is the formalization's: each split metric of an arc is a Kalmanson metric,
+and so is a nonnegative combination of them (`kal_of_compat`); conversely the weights `sw` of a Kalmanson metric are
+nonnegative, each a Kalmanson inequality or a triangle inequality (`sw_nonneg_of_kal`), and represent it (`rep_sw`, by
+the argument of lean4-brooqs-k's `sum_splitWeights_containing`). -/
 theorem compat_iff_kal {n : ℕ} {D : ℕ → ℕ → ℝ} : Compat n D ↔ Kal n D :=
   ⟨kal_of_compat, fun h => ⟨sw n D, fun _ hp => sw_nonneg_of_kal h hp, rep_sw h.1 h.2.1⟩⟩
 

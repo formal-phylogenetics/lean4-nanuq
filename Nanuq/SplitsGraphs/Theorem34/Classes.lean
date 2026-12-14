@@ -10,13 +10,10 @@ public import Nanuq.SplitsGraphs.PlaneSplitsGraph
 Facts on `𝒮(N⁻)` used by the proof of Theorem 34 (`Nanuq/SplitsGraphs/Theorem34.lean`).
 
 * `Nanuq.T34.mem_compatibleSplits_iff`, `Nanuq.T34.mem_incompatibleSplits_iff`: by Lemma 26, `S_c` is the set of cut
-  splits, and `S_i` the set of cycle splits of the cycles of size at least `4` (lines 1583-1585).
-* `Nanuq.T34.rel_of_isCycleSplitAt`: **the incompatibility graph on the splits of one cycle is connected**: the split
-  (eq:s1) with index `1` and the split (eq:s2) with index `m - 2` are incompatible, every split (eq:s1) is incompatible
-  with the second, and every split (eq:s2) with the first (`lemma32_compatible`).
-* `Nanuq.T34.exists_isCutSplit_sep`: **a cut split separates the splits of two cycles**: a split compatible with all the
-  splits of a cycle `C` of size `m ≥ 4` has a side inside a block `X_k` of `C`, and `X_k | X ∖ X_k` is a cut split, with
-  every split of `C` having a side in `X ∖ X_k`.
+  splits, and `S_i` the set of cycle splits of the cycles of size at least `4` (lines 1584-1585).
+* `Nanuq.T34.exists_subset_block`, `Nanuq.T34.exists_isCutSplit_block`: **a cut split separates the splits of two
+  cycles**: a split compatible with all the splits of a cycle `C` of size `m ≥ 4` has a side inside a block `X_k` of
+  `C`, and `X_k | X ∖ X_k` is a cut split, with every split of `C` having a side in `X ∖ X_k`.
 -/
 
 public section
@@ -189,57 +186,6 @@ private theorem comb (hm : 4 ≤ m) (P Q : Fin m → Prop) (hPQ : ∀ l, P l ∨
 variable (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) (hC : IsMinusCycle N h)
   (hm : minusCycleSize N h = m) (h4 : 4 ≤ m) (hO : CycleOrder N h m b P t)
 include hN hBin hLevel hC hm h4 hO
-
-/-- **The incompatibility graph on the splits of one cycle is connected**: a relation `R` on splits, symmetric,
-transitive through the splits of the cycle, and holding between incompatible splits of the cycle, holds between any two
-splits of the cycle. The split (eq:s1) with index `1` and the split (eq:s2) with index `m - 2` are incompatible; each
-split (eq:s1) is incompatible with the second, each split (eq:s2) with the first (`lemma32_compatible`, incompatible
-exactly when `i < j`). -/
-theorem rel_of_isCycleSplitAt (R : Split X → Split X → Prop) (hsymm : ∀ s s', R s s' → R s' s)
-    (htrans : ∀ s s' s'', IsCycleSplitAt N h s' → R s s' → R s' s'' → R s s'')
-    (hinc : ∀ s s', IsCycleSplitAt N h s → IsCycleSplitAt N h s' → ¬ s.Compatible s' → R s s') {s s' : Split X}
-    (hs : IsCycleSplitAt N h s) (hs' : IsCycleSplitAt N h s') : R s s' := by
-  obtain ⟨hne, hdisj, hcov⟩ := (lemma32_blocks hN hBin hLevel hC hm h4 hO).imp_right fun h => h.imp_right And.left
-  set B := fun l => cycleBlock N h (b l)
-  have hsplits := lemma32_splits hN hBin hLevel hC hm h4 hO
-  have hcomp := lemma32_compatible hN hBin hLevel hC hm h4 hO
-  -- the split (eq:s1) with index `1`
-  have hL₁ : (lowerUnion B 1).Nonempty := by
-    obtain ⟨x, hx⟩ := hne ⟨0, by omega⟩
-    exact ⟨x, mem_filter.2 ⟨mem_univ _, ⟨0, by omega⟩, Nat.zero_le _, hx⟩⟩
-  have hL₂ : (lowerUnion B 1)ᶜ.Nonempty := by
-    obtain ⟨x, hx⟩ := hne ⟨m - 1, by omega⟩
-    refine ⟨x, mem_compl.2 fun hx' => ?_⟩
-    obtain ⟨-, l, hl, hxl⟩ := mem_filter.1 hx'
-    have hne' : (⟨m - 1, by omega⟩ : Fin m) ≠ l := fun he => by rw [← he] at hl; simp at hl; omega
-    exact disjoint_left.1 (hdisj _ _ hne') hx hxl
-  set L := mkSplit (lowerUnion B 1) hL₁ hL₂
-  have hLm : lowerUnion B 1 ∈ L.val := mem_mkSplit _ _
-  have hLc : IsCycleSplitAt N h L := (hsplits L).2 (Or.inl ⟨1, le_rfl, by omega, hLm⟩)
-  -- the split (eq:s2) with index `m - 2`
-  have hU₁ : (upperUnion B (m - 2)).Nonempty := by
-    obtain ⟨x, hx⟩ := hne ⟨0, by omega⟩
-    exact ⟨x, mem_filter.2 ⟨mem_univ _, ⟨0, by omega⟩, Or.inl rfl, hx⟩⟩
-  have hU₂ : (upperUnion B (m - 2))ᶜ.Nonempty := by
-    obtain ⟨x, hx⟩ := hne ⟨1, by omega⟩
-    refine ⟨x, mem_compl.2 fun hx' => ?_⟩
-    obtain ⟨-, l, hl, hxl⟩ := mem_filter.1 hx'
-    have hne' : (⟨1, by omega⟩ : Fin m) ≠ l := fun he => by rw [← he] at hl; simp at hl; omega
-    exact disjoint_left.1 (hdisj _ _ hne') hx hxl
-  set U := mkSplit (upperUnion B (m - 2)) hU₁ hU₂
-  have hUm : upperUnion B (m - 2) ∈ U.val := mem_mkSplit _ _
-  have hUc : IsCycleSplitAt N h U := (hsplits U).2 (Or.inr ⟨m - 2, by omega, le_rfl, hUm⟩)
-  have hLU : R L U := hinc L U hLc hUc
-    ((hcomp.2.2.1 1 (m - 2) le_rfl (by omega) (by omega) le_rfl L U hLm hUm).2 (by omega))
-  -- every split of the cycle is related to `L`
-  have key : ∀ s, IsCycleSplitAt N h s → R s L := by
-    intro s hs
-    rcases (hsplits s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
-    · have hsU : R s U := hinc s U hs hUc
-        ((hcomp.2.2.1 i (m - 2) hi hi' (by omega) le_rfl s U hsi hUm).2 (by omega))
-      exact htrans s U L hUc hsU (hsymm _ _ hLU)
-    · exact hsymm _ _ (hinc L s hLc hs ((hcomp.2.2.1 1 j le_rfl (by omega) hj hj' L s hLm hsj).2 (by omega)))
-  exact htrans s L s' hLc (key s hs) (hsymm _ _ (key s' hs'))
 
 /-- **A split compatible with the splits of a cycle has a side inside a block**: the blocks met by a side `C` and by
 `Cᶜ`, read against the splits (eq:s1) and (eq:s2), cannot both be two or more (`comb`). -/

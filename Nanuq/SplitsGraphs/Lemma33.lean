@@ -15,27 +15,50 @@ import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 * `cycleSepCount`, `cycleSepCount_eq_dartGap`: the number of cycle splits separating `X_i` from `X_{i+1}`, the gaps of
   the dart (Lemma 32, `lemma32_count`).
 * `isCircular_setOf_isCycleSplitAt`: the cycle splits of one cycle form a circular split system.
+* `rel_of_isCycleSplitAt`: **the incompatibility graph on the splits of one cycle is connected**, read on any relation
+  that is symmetric, transitive through the splits of the cycle and true of incompatible splits.
+* `ncard_setOf_isCycleSplitAt`: a cycle of size `m ≥ 4` has `2(m - 3)` splits (Lemma 32).
 * `lemma33`, `lemma33_isDartFrontier`: **Lemma 33** (`lem:4cyclemdart`).
 
 ## The proof of Lemma 33
 
-"Consider two splits associated to the cycle. By Lemma 32, they are either incompatible, or they are both incompatible
-with a third split from the same cycle" (lines 1526-1528) is false for `m ≥ 5`: the splits (eq:s1) with index `i` and
-(eq:s2) with index `j ≤ i` are compatible (`lemma32_printed_false`), and no split of the cycle is incompatible with
-both, since the splits (eq:s1) are pairwise compatible and so are the splits (eq:s2). The conclusion holds since the
-incompatibility graph on the splits of one cycle is connected: (eq:s1) with index `i` is incompatible with (eq:s2) with
-index `m - 2`, (eq:s2) with index `j` with (eq:s1) with index `1`, and these two with each other (`lemma32_compatible`,
-incompatible exactly when `i < j`). Proposition 30 (3) then puts all frontier edges in one blob, and every colour class,
-a bond, lies in the block of its frontier edges. The rest is the paper's argument. The blob is 2-connected, so the
-frontier is a cycle (`SimpleGraph.PlaneDrawing.exists_isCycle_boundary_eq`), with `|S_c| + 2|S_i| = 4(m - 3)` edges
-(`ncard_frontierEdges_of_isFrontierMinimal`). The taxa of one block are on the same sides of all splits, so they label
-one vertex (in a splits graph the ends of an edge are not joined without the edges of its colour, by the isometry of
-the colouring), and different blocks are separated by a split, so they label different vertices. The two frontier
-edges of a split cut the frontier into two arcs, whose blocks are the two sides of the split, so the order of the
-blocks along the frontier is a circular order for the splits, the order `X_0, …, X_{m-1}` up to rotation and
-reflection (`lemma32_order`). A split separating `X_i` from `X_{i+1}` colours an edge of the frontier path between
-them, so that path has at least as many edges as there are splits separating them; these counts sum to the length of
-the cycle (`cycleSepCount_eq_dartGap`, `sum_dartGap`), so each path has exactly that many edges.
+The paper's proof has three steps: the splits graph is one blob with `4(m - 3)` frontier edges (lines 1526-1534), the
+blocks `X_i` label distinct vertices of the frontier (lines 1536-1537), and these are in order along the frontier at the
+distances claimed (lines 1537-1540).
+
+**One blob.** "Consider two splits associated to the cycle. By Lemma 32, they are either incompatible, or they are both
+incompatible with a third split from the same cycle" (lines 1526-1528) is false for `m ≥ 5`: the splits (eq:s1) with
+index `i` and (eq:s2) with index `j ≤ i` are compatible (`lemma32_printed_false`), and no split of the cycle is
+incompatible with both, since the splits (eq:s1) are pairwise compatible and so are the splits (eq:s2). Departure from
+the paper: the conclusion holds since the incompatibility graph on the splits of one cycle is connected
+(`rel_of_isCycleSplitAt`): (eq:s1) with index `i` is incompatible with (eq:s2) with index `m - 2`, (eq:s2) with index
+`j` with (eq:s1) with index `1`, and these two with each other (`lemma32_compatible`, incompatible exactly when
+`i < j`). Proposition 30 (3) then puts all frontier edges in one blob, and every colour class, a bond, lies in the block
+of its frontier edges. By Lemma 32 there are `2(m - 3)` splits (`ncard_setOf_isCycleSplitAt`), all in `S_i`, so the
+frontier has `|S_c| + 2|S_i| = 4(m - 3)` edges (Proposition 30, `ncard_frontierEdges_of_isFrontierMinimal`).
+
+**Distinct vertices.** Different blocks are separated by a split (Lemma 32), so they label different vertices.
+
+**Two steps the paper leaves implicit**, with arguments that are the formalization's. The frontier is a cycle ("forms
+a single blob whose frontier is a cycle", lines 1518-1519): the blob is 2-connected, so the boundary of the outer face
+is a cycle (`SimpleGraph.PlaneDrawing.exists_isCycle_boundary_eq`). The taxa of one block label one vertex: they are on
+the same sides of all splits, and in a splits graph the ends of an edge are not joined without the edges of its colour,
+by the isometry of the colouring (`L33.lab_eq`).
+
+**The order.** "Since any split separating `X_i` and `X_{i+1}` labels at least one edge in any frontier path between
+them, the number of edges in a minimal frontier path between `X_i` and `X_{i+1}` is at least the number of splits
+separating them. This then implies that the `X_i` must be in order along the frontier, at the distances claimed"
+(lines 1537-1540). Departure from the paper: the bounds do not give the order. For `m = 5` the frontier is a cycle of
+`8` edges and the bounds are `2, 1, 2, 1, 2`; the positions `0, 2, 7, 4, 6` for `X_0, …, X_4` along it meet every
+bound (the minimal frontier paths have `2, 3, 3, 2, 2` edges) and are not in circular order. The formalization gets the
+order from the frontier edges of the splits: each split colours exactly two frontier edges (Proposition 30 (2)), which
+cut the frontier into two arcs whose blocks are the two sides of the split (`L33.arc`), so the order of the blocks
+along the frontier is a circular ordering for `𝒮(C)` (`L33.exists_isBlockCircularOrder`). By the uniqueness clause of
+Lemma 32, "`(X_0, X_1, X_2, …, X_{m-1})` is the only circular ordering of the `X_i` consistent with these splits"
+(lines 1501-1502, `lemma32_order`), it is `X_0, …, X_{m-1}` up to rotation and reflection. With the order known, the
+paper's bounds give the distances: the frontier path from `X_i` to `X_{i+1}` has at least as many edges as there are
+splits separating them (`L33.cycleSepCount_le`), these counts sum to the length of the cycle
+(`cycleSepCount_eq_dartGap`, `sum_dartGap`), so each path has exactly that many edges.
 -/
 
 @[expose] public noncomputable section
@@ -1037,6 +1060,22 @@ private theorem L33.hubs : ∃ s₁ s₂ : Split X, IsCycleSplitAt N h s₁ ∧ 
   · exact Or.inr fun hc => (hcomp 1 j le_rfl (by omega) hj hj' _ _ (L33.mem_mk _ _) hsj).2 (by omega)
       (L33.compatible_comm hc)
 
+/-- **The incompatibility graph on the cycle splits is connected**, read on a relation: a relation `R` on splits,
+symmetric, transitive through the splits of the cycle, and holding between incompatible splits of the cycle, holds
+between any two splits of the cycle. Each split is related to the split (eq:s1) with index `1`, directly or through the
+split (eq:s2) with index `m - 2` (`L33.hubs`). -/
+theorem rel_of_isCycleSplitAt (R : Split X → Split X → Prop) (hsymm : ∀ s s', R s s' → R s' s)
+    (htrans : ∀ s s' s'', IsCycleSplitAt N h s' → R s s' → R s' s'' → R s s'')
+    (hinc : ∀ s s', IsCycleSplitAt N h s → IsCycleSplitAt N h s' → ¬ s.Compatible s' → R s s') {s s' : Split X}
+    (hs : IsCycleSplitAt N h s) (hs' : IsCycleSplitAt N h s') : R s s' := by
+  obtain ⟨s₁, s₂, hs₁, hs₂, h12, hhub⟩ := L33.hubs hN hBin hLevel hC hm h4 hO
+  have key : ∀ s, IsCycleSplitAt N h s → R s s₁ := fun s hs => by
+    rcases hhub s hs with hc | hc
+    · exact htrans s s₂ s₁ hs₂ (hinc s s₂ hs hs₂ hc)
+        (hinc s₂ s₁ hs₂ hs₁ fun h' => h12 (L33.compatible_comm h'))
+    · exact hinc s s₁ hs hs₁ hc
+  exact htrans s s₁ s' hs₁ (key s hs) (hsymm _ _ (key s' hs'))
+
 /-- Every cycle split of the cycle is incompatible with another (`L33.hubs`): `S_c` is empty and `S_i` is all of
 `𝒮(C)`. -/
 private theorem L33.mem_incompatibleSplits {s : Split X} (hs : IsCycleSplitAt N h s) :
@@ -1046,9 +1085,10 @@ private theorem L33.mem_incompatibleSplits {s : Split X} (hs : IsCycleSplitAt N 
   · exact ⟨hs, s₂, hs₂, hc⟩
   · exact ⟨hs, s₁, hs₁, hc⟩
 
-/-- **There are `2(m - 3)` splits associated to the cycle** (Lemma 32): the splits (eq:s1), `1 ≤ i ≤ m - 3`, and
-(eq:s2), `2 ≤ j ≤ m - 2`, are pairwise distinct. -/
-private theorem L33.ncard_setOf : {s | IsCycleSplitAt N h s}.ncard = 2 * (m - 3) := by
+/-- **There are `2(m - 3)` splits associated to the cycle**: "by Lemma 32 there are `2(m - 3)` splits associated to
+the cycle" (lines 1531-1532). The splits of the cycle are the splits (eq:s1), `1 ≤ i ≤ m - 3`, and (eq:s2),
+`2 ≤ j ≤ m - 2` (`lemma32_splits`), which are pairwise distinct. -/
+theorem ncard_setOf_isCycleSplitAt : {s | IsCycleSplitAt N h s}.ncard = 2 * (m - 3) := by
   obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
   have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
   have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx
@@ -1271,8 +1311,14 @@ frontier, with the number of edges between labels `X_i, X_{i+1}` equal to the nu
 `X_i, X_{i+1}`" (lines 1516-1523): all edges are in one blob, and the frontier edges are those of a cycle `c` of length
 `4(m - 3)`, on which the taxa of `X_i` label the vertex at `∑_{j < i}` of the counts from the start.
 
-Departure from the paper: the first step of its proof is false as printed and is replaced by the connectedness of the
-incompatibility graph on `𝒮(C)` (see the module docstring). -/
+Departure from the paper, at two steps of its proof (see the module docstring). Its first step, that two splits of the
+cycle are incompatible or both incompatible with a third, is false as printed for `m ≥ 5`, and is replaced by the
+connectedness of the incompatibility graph on `𝒮(C)` (`rel_of_isCycleSplitAt`). Its last step, "This then implies that
+the `X_i` must be in order along the frontier" (lines 1539-1540), has a gap: the lower bounds on the frontier paths do
+not give the order (for `m = 5`, the positions `0, 2, 7, 4, 6` on a frontier of `8` edges meet them out of order). The
+order comes from the two frontier edges of each split, which cut the frontier into two arcs holding its sides, and the
+uniqueness of the circular ordering in Lemma 32 (`lemma32_order`). That the frontier is a cycle and that the taxa of one
+block label one vertex are steps the paper leaves implicit; the arguments for them are the formalization's. -/
 theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W} {D : G.PlaneDrawing}
     (hmin : IsFrontierMinimal {s | IsCycleSplitAt N h s} G σ lab D) :
     (∀ e ∈ G.edgeSet, ∀ f ∈ G.edgeSet, InSameBlob G e f) ∧
@@ -1310,7 +1356,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
     have hfr : D.frontierEdges = ↑c.edges.toFinset := by
       ext e
       rw [mem_coe, List.mem_toFinset, hedges]
-    rw [hc_empty, hi_eq, Set.ncard_empty, zero_add, L33.ncard_setOf hN hBin hLevel hC hm h4 hO, hfr,
+    rw [hc_empty, hi_eq, Set.ncard_empty, zero_add, ncard_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO, hfr,
       Set.ncard_coe_finset, List.toFinset_card_of_nodup hc.isTrail.edges_nodup,
       SimpleGraph.Walk.length_edges] at hcount
     rw [hcount]
@@ -1410,7 +1456,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
 /-- **Lemma 33 as an `m`-dart** (`lem:4cyclemdart`): the frontier of a frontier-minimal splits graph for `𝒮(C)` is the
 frontier of an `m`-dart whose corners are labelled by `X_0, …, X_{m-1}`, the point by the taxa below the hybrid node.
 For `m = 4` it is a 4-cycle ("if `m = 4`, this lemma indicates that a frontier-minimal splits graph for the splits
-associated to `C` is also a 4-cycle, that is, the undirected version of the cycle", lines 1545-1547). From `lemma33` and
+associated to `C` is also a 4-cycle, that is, the undirected version of the cycle", lines 1552-1554). From `lemma33` and
 `cycleSepCount_eq_dartGap`. -/
 theorem lemma33_isDartFrontier {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
     {D : G.PlaneDrawing} (hmin : IsFrontierMinimal {s | IsCycleSplitAt N h s} G σ lab D) :

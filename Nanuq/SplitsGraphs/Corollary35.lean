@@ -86,8 +86,8 @@ theorem C35.not_isStrictlyCutAt_of_isNonCut {p : QuartetTree X → ℝ} {q : Fin
 
 /-! ### The splits of Bandelt and Dress -/
 
-/-- The splits of the paper (line 901) are those of Bandelt, Dress 1992: the unordered pairs `{A, Aᶜ}` of two nonempty
-complementary sets of taxa. -/
+/-- The splits of the paper (lines 899-900) are those of Bandelt, Dress 1992: the unordered pairs `{A, Aᶜ}` of two
+nonempty complementary sets of taxa. -/
 def C35.toBD : Split X ≃ External.BandeltDress1992.Split X where
   toFun s := ⟨s.val, s.property⟩
   invFun s := ⟨s.val, s.property⟩
@@ -267,6 +267,14 @@ parameters at which the concordance factors of `N` are not `CF`-detectable form 
 (`External.Allman2023.cfDetectable_generic`); off it, the concordance factors determine the network up to `ReducedIso`:
 two binary level-1 networks with valid `CF`-detectable parameters and the same concordance factors have isomorphic
 reduced networks.
+
+Both networks carry `CF`-detectable parameters: this is generic identifiability in its symmetric form, a generic point
+of `N` against a generic point of `N'`. The one-sided form, with any valid parameters `θ'` on `N'`, is false. On an
+open set of parameters, a quartet network with a `3₂`-cycle, whose class is a quartet tree, has concordance factors
+equal on two quartet trees and smaller on the third (Figure 5); these are the concordance factors of a 4-cycle at
+particular parameters, equal on its two displayed quartet trees, which are not `CF`-detectable: "concordance factors
+arising from quartet networks with a `3₂`-cycle coincide with CFs for particular parameter choices for `4₁`-cycle
+networks" (lines 743-745).
 
 The proof: the rule `genericClass` reads the classes of the sets of four taxa off the concordance factors
 (`genericClass_eq_networkClass`, with Proposition 9, `proposition9`), which determine `𝒮(N⁻)`

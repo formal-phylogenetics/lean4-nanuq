@@ -11,19 +11,15 @@ segments at `x` if `x` is a corner, the two halves of the segment through `x` ot
 the two rays falls into two connected pieces, the two sides of the arc at `x`, and every point of the arc in the disc
 lies in the closure of each side. This is the local picture behind Diestel, *Graph Theory* (GTM 173), Lemma 4.2.2.
 
-The module also gathers facts on arcs that the proofs on plane graphs use: the interior of an arc is connected and
-dense in it, two arcs meeting only at a common end form an arc, and finite unions of points and arcs are finite unions
-of segments.
+The module also shows that two arcs meeting only at a common end form an arc.
 
 ## Main results
 
-* `PlaneGraphAux.exists_sides`: a disc minus two rays from its centre in different directions is the union of two
+* `Complex.exists_sides`: a disc minus two rays from its centre in different directions is the union of two
   preconnected sets, each with the rays in its closure.
-* `PlaneGraphAux.exists_ball_inter_carrier_eq_rays`: near an interior point, an arc is two rays in different
+* `PolygonalArc.exists_ball_inter_carrier_eq_rays`: near an interior point, an arc is two rays in different
   directions.
-* `PlaneGraphAux.isPreconnected_inner`, `PlaneGraphAux.carrier_subset_closure_inner`: the interior of an arc is
-  connected, and the arc is its closure.
-* `PlaneGraphAux.exists_append`: two arcs, the first ending where the second starts and meeting only there, form an
+* `PolygonalArc.exists_append`: two arcs, the first ending where the second starts and meeting only there, form an
   arc.
 -/
 
@@ -31,23 +27,23 @@ of segments.
 
 open Set Metric
 
-namespace PlaneGraphAux
+namespace Complex
 
 /-- The ray from `x` in the direction `d`. -/
 def ray (x d : ℂ) : Set ℂ := {z | ∃ t : ℝ, 0 ≤ t ∧ z = x + t * d}
 
 /-- A ray contains its origin. -/
-theorem mem_ray_self (x d : ℂ) : x ∈ ray x d := ⟨0, le_rfl, by simp⟩
+private theorem mem_ray_self (x d : ℂ) : x ∈ ray x d := ⟨0, le_rfl, by simp⟩
 
 /-- The argument of `r e^{iθ}`, for `r > 0` and `θ ∈ (-π, π]`, is `θ`. -/
-theorem arg_ofReal_mul_exp {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc (-Real.pi) Real.pi) :
+private theorem arg_ofReal_mul_exp {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc (-Real.pi) Real.pi) :
     Complex.arg ((r : ℂ) * Complex.exp (θ * Complex.I)) = θ := by
   rw [Complex.arg_ofReal_mul hr, Complex.arg_exp_mul_I, toIocMod_eq_self]
   convert hθ using 2
   ring
 
 /-- The modulus of `r e^{iθ}`, for `r ≥ 0`, is `r`. -/
-theorem norm_ofReal_mul_exp {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : ‖(r : ℂ) * Complex.exp (θ * Complex.I)‖ = r := by
+private theorem norm_ofReal_mul_exp {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : ‖(r : ℂ) * Complex.exp (θ * Complex.I)‖ = r := by
   rw [norm_mul, Complex.norm_exp_ofReal_mul_I, Complex.norm_of_nonneg hr, mul_one]
 
 /-- A disc about `x` minus two rays from `x` in different directions is the union of two preconnected sets, the two
@@ -183,18 +179,14 @@ theorem exists_sides {x d₁ d₂ : ℂ} (hd₁ : d₁ ≠ 0) (hd : ∀ t : ℝ,
 
 /-! ### Segments and rays -/
 
-/-- A segment is compact. -/
-theorem isCompact_segment (a b : ℂ) : IsCompact (segment ℝ a b) := by
-  rw [segment_eq_image]; exact isCompact_Icc.image (by fun_prop)
-
 /-- The segment `[x, y]` lies on the ray from `x` towards `y`. -/
-theorem segment_subset_ray (x y : ℂ) : segment ℝ x y ⊆ ray x (y - x) := by
+private theorem segment_subset_ray (x y : ℂ) : segment ℝ x y ⊆ ray x (y - x) := by
   rw [segment_eq_image']
   rintro _ ⟨t, ht, rfl⟩
   exact ⟨t, ht.1, by simp only [Complex.real_smul]⟩
 
 /-- Near `x`, the segment `[x, y]` is the ray from `x` towards `y`. -/
-theorem ball_inter_ray_subset_segment {x y : ℂ} {ε : ℝ} (hε : ε ≤ ‖y - x‖) :
+private theorem ball_inter_ray_subset_segment {x y : ℂ} {ε : ℝ} (hε : ε ≤ ‖y - x‖) :
     ball x ε ∩ ray x (y - x) ⊆ segment ℝ x y := by
   rintro _ ⟨hz, t, ht, rfl⟩
   rw [segment_eq_image']
@@ -205,20 +197,24 @@ theorem ball_inter_ray_subset_segment {x y : ℂ} {ε : ℝ} (hε : ε ≤ ‖y 
   push Not at h
   nlinarith [norm_nonneg (y - x)]
 
+end Complex
+
+namespace PolygonalArc
+
 /-! ### An arc near an interior point -/
 
 /-- Near a point `x` of its interior, an arc is the union of two rays from `x` in different directions: some open
 disc about `x` meets the arc exactly in the points of the two rays in the disc. -/
 theorem exists_ball_inter_carrier_eq_rays (γ : PolygonalArc) {x : ℂ} (hx : x ∈ γ.inner) :
     ∃ ε > 0, ∃ d₁ d₂ : ℂ, d₁ ≠ 0 ∧ (∀ t : ℝ, 0 ≤ t → d₂ ≠ t * d₁) ∧
-      ball x ε ∩ γ.carrier = ball x ε ∩ (ray x d₁ ∪ ray x d₂) := by
+      ball x ε ∩ γ.carrier = ball x ε ∩ (Complex.ray x d₁ ∪ Complex.ray x d₂) := by
   classical
   obtain ⟨hxc, hxse⟩ := hx
   simp only [mem_insert_iff, mem_singleton_iff, not_or] at hxse
   -- the segments that miss `x` stay away from it
   set K : Set ℂ := ⋃ i ∈ {i | x ∉ γ.seg i}, γ.seg i with hK_def
   have hK : IsClosed K :=
-    ((Set.toFinite _).isCompact_biUnion fun i _ => isCompact_segment _ _).isClosed
+    ((Set.toFinite _).isCompact_biUnion fun i _ => isCompact_segment ℝ _ _).isClosed
   have hxK : x ∉ K := by
     simp only [hK_def, mem_iUnion, mem_ofPred_eq, exists_prop, not_exists, not_and]
     exact fun i hi h => hi h
@@ -299,12 +295,12 @@ theorem exists_ball_inter_carrier_eq_rays (γ : PolygonalArc) {x : ℂ} (hx : x 
       simp only [mem_inter_iff, mem_union]
       constructor
       · rintro ⟨hz, h | h⟩
-        · exact ⟨hz, Or.inl (segment_subset_ray _ _ h)⟩
-        · exact ⟨hz, Or.inr (segment_subset_ray _ _ h)⟩
+        · exact ⟨hz, Or.inl (Complex.segment_subset_ray _ _ h)⟩
+        · exact ⟨hz, Or.inr (Complex.segment_subset_ray _ _ h)⟩
       · rintro ⟨hz, h | h⟩
-        · exact ⟨hz, Or.inl (ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_left _ _))
+        · exact ⟨hz, Or.inl (Complex.ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_left _ _))
             ⟨hz, h⟩)⟩
-        · exact ⟨hz, Or.inr (ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_right _ _))
+        · exact ⟨hz, Or.inr (Complex.ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_right _ _))
             ⟨hz, h⟩)⟩
   · push Not at hcorner
     obtain ⟨k, hk⟩ := mem_iUnion.1 hxc
@@ -362,15 +358,15 @@ theorem exists_ball_inter_carrier_eq_rays (γ : PolygonalArc) {x : ℂ} (hx : x 
           field_simp; ring
       · rintro ⟨hz, h | h⟩
         · refine ⟨hz, (convex_segment a b).segment_subset hxab (left_mem_segment ℝ a b) ?_⟩
-          exact ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_left _ _)) ⟨hz, h⟩
+          exact Complex.ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_left _ _)) ⟨hz, h⟩
         · exact ⟨hz, (convex_segment a b).segment_subset hxab (right_mem_segment ℝ a b)
-            (ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_right _ _)) ⟨hz, h⟩)⟩
+            (Complex.ball_inter_ray_subset_segment (min_le_right _ _ |>.trans (min_le_right _ _)) ⟨hz, h⟩)⟩
 
-/-! ### The interior of an arc -/
+/-! ### A parametrization of an arc -/
 
 /-- An arc is the injective image of `[0, 1]` under a continuous map from its start to its finish, by the
 homeomorphism of `PolygonalArc.isPolygonalArc`. -/
-theorem exists_param (γ : PolygonalArc) :
+private theorem exists_param_Icc (γ : PolygonalArc) :
     ∃ g : ℝ → ℂ, Continuous g ∧ InjOn g (Icc 0 1) ∧ g '' Icc 0 1 = γ.carrier ∧ g 0 = γ.start ∧
       g 1 = γ.finish := by
   obtain ⟨-, h, h0, h1⟩ := γ.isPolygonalArc
@@ -391,77 +387,6 @@ theorem exists_param (γ : PolygonalArc) :
   · show (h (projIcc 0 1 zero_le_one 1) : ℂ) = _
     rw [← h1, projIcc_right]; rfl
 
-/-- Under a parametrization of an arc by `[0, 1]`, the interior of the arc is the image of `(0, 1)`. -/
-theorem image_Ioo_eq_inner (γ : PolygonalArc) {g : ℝ → ℂ} (hi : InjOn g (Icc 0 1))
-    (hr : g '' Icc 0 1 = γ.carrier) (h0 : g 0 = γ.start) (h1 : g 1 = γ.finish) :
-    g '' Ioo 0 1 = γ.inner := by
-  have : Ioo (0 : ℝ) 1 = Icc 0 1 \ {0, 1} := by
-    ext t; simp only [mem_Ioo, mem_sdiff, mem_Icc, mem_insert_iff, mem_singleton_iff]
-    constructor
-    · rintro ⟨h0, h1⟩; exact ⟨⟨h0.le, h1.le⟩, by rintro (rfl | rfl) <;> linarith⟩
-    · rintro ⟨⟨h0, h1⟩, h⟩
-      exact ⟨lt_of_le_of_ne h0 (fun h' => h (Or.inl h'.symm)), lt_of_le_of_ne h1 (fun h' => h (Or.inr h'))⟩
-  rw [this, hi.image_sdiff, hr, PolygonalArc.inner]
-  congr 1
-  rw [inter_eq_right.2 (by
-    rintro t (rfl | rfl)
-    · exact left_mem_Icc.2 zero_le_one
-    · exact right_mem_Icc.2 zero_le_one), image_pair, h0, h1]
-
-/-- The interior of an arc is connected. -/
-theorem isPreconnected_inner (γ : PolygonalArc) : IsPreconnected γ.inner := by
-  obtain ⟨g, hg, hi, hr, h0, h1⟩ := exists_param γ
-  rw [← image_Ioo_eq_inner γ hi hr h0 h1]
-  exact isPreconnected_Ioo.image g hg.continuousOn
-
-/-- An arc is the closure of its interior. -/
-theorem carrier_subset_closure_inner (γ : PolygonalArc) : γ.carrier ⊆ closure γ.inner := by
-  obtain ⟨g, hg, hi, hr, h0, h1⟩ := exists_param γ
-  rw [← image_Ioo_eq_inner γ hi hr h0 h1, ← hr, ← closure_Ioo zero_ne_one]
-  exact image_closure_subset_closure_image hg
-
-/-- The interior of an arc is nonempty. -/
-theorem inner_nonempty (γ : PolygonalArc) : γ.inner.Nonempty := by
-  obtain ⟨g, hg, hi, hr, h0, h1⟩ := exists_param γ
-  rw [← image_Ioo_eq_inner γ hi hr h0 h1]
-  exact ⟨g (1 / 2), 1 / 2, ⟨by norm_num, by norm_num⟩, rfl⟩
-
-/-- The interior of an arc lies on the arc. -/
-theorem inner_subset_carrier (γ : PolygonalArc) : γ.inner ⊆ γ.carrier := sdiff_subset
-
-/-! ### Finite unions of segments -/
-
-/-- The empty set is a finite union of segments. -/
-theorem isSegmentUnion_empty : (∅ : Set ℂ).IsSegmentUnion := ⟨∅, by simp⟩
-
-/-- The union of two finite unions of segments is one. -/
-theorem isSegmentUnion_union {X Y : Set ℂ} (hX : X.IsSegmentUnion) (hY : Y.IsSegmentUnion) :
-    (X ∪ Y).IsSegmentUnion := by
-  classical
-  obtain ⟨S, rfl⟩ := hX
-  obtain ⟨T, rfl⟩ := hY
-  exact ⟨S ∪ T, by rw [Finset.set_biUnion_union]⟩
-
-/-- A point is a segment. -/
-theorem isSegmentUnion_singleton (a : ℂ) : ({a} : Set ℂ).IsSegmentUnion :=
-  ⟨{(a, a)}, by simp [segment_same]⟩
-
-/-- An arc is a finite union of segments, its sides. -/
-theorem isSegmentUnion_carrier (γ : PolygonalArc) : γ.carrier.IsSegmentUnion := by
-  classical
-  refine ⟨Finset.univ.image fun i : Fin γ.n => (γ.corner i.castSucc, γ.corner i.succ), ?_⟩
-  rw [Finset.set_biUnion_finset_image]
-  simp [PolygonalArc.carrier, PolygonalArc.seg]
-
-/-- A finite union of finite unions of segments is one. -/
-theorem isSegmentUnion_biUnion {ι : Type*} {s : Set ι} (hs : s.Finite) {f : ι → Set ℂ}
-    (h : ∀ i ∈ s, (f i).IsSegmentUnion) : (⋃ i ∈ s, f i).IsSegmentUnion := by
-  induction s, hs using Set.Finite.induction_on with
-  | empty => simpa using isSegmentUnion_empty
-  | @insert a s _ _ ih =>
-    rw [biUnion_insert]
-    exact isSegmentUnion_union (h a (mem_insert _ _)) (ih fun i hi => h i (mem_insert_of_mem _ hi))
-
 /-! ### Joining two arcs -/
 
 /-- Two arcs, the first ending where the second starts and meeting only there, form an arc. -/
@@ -469,8 +394,8 @@ theorem exists_append {γ₁ γ₂ : PolygonalArc} (h : γ₁.finish = γ₂.sta
     (hi : γ₁.carrier ∩ γ₂.carrier ⊆ {γ₁.finish}) :
     ∃ γ : PolygonalArc, γ.start = γ₁.start ∧ γ.finish = γ₂.finish ∧
       γ.carrier = γ₁.carrier ∪ γ₂.carrier := by
-  obtain ⟨g₁, hg₁, hi₁, hr₁, h₁0, h₁1⟩ := exists_param γ₁
-  obtain ⟨g₂, hg₂, hi₂, hr₂, h₂0, h₂1⟩ := exists_param γ₂
+  obtain ⟨g₁, hg₁, hi₁, hr₁, h₁0, h₁1⟩ := exists_param_Icc γ₁
+  obtain ⟨g₂, hg₂, hi₂, hr₂, h₂0, h₂1⟩ := exists_param_Icc γ₂
   have hm₁ : ∀ u ∈ Icc (0 : ℝ) 1, g₁ u ∈ γ₁.carrier := fun u hu => hr₁ ▸ mem_image_of_mem g₁ hu
   have hm₂ : ∀ u ∈ Icc (0 : ℝ) 1, g₂ u ∈ γ₂.carrier := fun u hu => hr₂ ▸ mem_image_of_mem g₂ hu
   let g : ℝ → ℂ := fun t => if t ≤ 1 / 2 then g₁ (2 * t) else g₂ (2 * t - 1)
@@ -534,7 +459,7 @@ theorem exists_append {γ₁ γ₂ : PolygonalArc} (h : γ₁.finish = γ₂.sta
     show g 1 = _; simp only [g]; norm_num; exact h₂1
   obtain ⟨γ, hγ, hs, hf'⟩ := Set.IsPolygonalArc.exists_polygonalArc (A := γ₁.carrier ∪ γ₂.carrier)
     (a := γ₁.start) (b := γ₂.finish)
-    ⟨isSegmentUnion_union (isSegmentUnion_carrier γ₁) (isSegmentUnion_carrier γ₂), H, hH0, hH1⟩
+    ⟨γ₁.isSegmentUnion_carrier.union γ₂.isSegmentUnion_carrier, H, hH0, hH1⟩
   exact ⟨γ, hs, hf', hγ⟩
 
-end PlaneGraphAux
+end PolygonalArc

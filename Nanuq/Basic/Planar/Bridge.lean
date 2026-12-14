@@ -1,6 +1,6 @@
 module
 
-public import Nanuq.Basic.Planar.PlaneGraph
+public import Nanuq.Basic.Planar.Subgraph
 public import Nanuq.Basic.Planar.FaceWalk
 public import Nanuq.Basic.Planar.Bridge.Rotation
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
@@ -32,16 +32,18 @@ the rotation system, every face arises, and the edges on the frontier of a face 
 * `exists_dartFace_eq_outerFace`: the frontier edges and vertices are those of the darts of one face of the rotation
   system, the outer face.
 * `boundary_connected`: the boundary of a face of a connected plane graph is connected.
+* `mem_edgeSet_of_dartFace_eq`, `exists_dartFace_eq_of_mem_edgeSet`: the darts on a face bounded by the point set of a
+  subgraph are those of its edges; `dartFace_ne_symm`: the two darts of an edge of a cycle lie on different faces.
 * `mapDart_rot_rotationSystem_mono`, `rot_rotationSystem_map`: the rotation system of the drawing of a spanning
   subgraph is a deletion, and transport along an isomorphism commutes with taking rotation systems.
 
 ## Proofs
 
 Near the point of a vertex, the drawing is the union of the first segments of the arcs at the vertex, and the rest of
-a small disc consists of sectors between consecutive darts (`PlanarBridge.fan`); the sector just clockwise of `d` lies
+a small disc consists of sectors between consecutive darts (`Complex.fan`); the sector just clockwise of `d` lies
 in `dartFace d`. Along the arc of `d`, sectors on the right of its corners and thin strips on the right of its
 segments link the sector clockwise of `d` at its tail with the sector anticlockwise of `d.symm` at its head
-(`PlanarBridge.fan_subset_chain`), which gives `dartFace_face`. For a connected graph every face of the drawing is on
+(`Complex.fan_subset_chain`), which gives `dartFace_face`. For a connected graph every face of the drawing is on
 the right of a dart, so the faces of the rotation system map onto those of the drawing; Euler's formula for the
 drawing (`euler`) against the bound `V - E + F ≤ 2C` for the map (`CombinatorialMap.eulerChar_le`) makes this map
 injective and the rotation system planar. A disconnected graph is planar component by component.
@@ -49,8 +51,7 @@ injective and the rotation system planar. A disconnected graph is planar compone
 
 @[expose] public noncomputable section
 
-open Set Topology Filter Metric Complex PlanarBridge
-open scoped Classical
+open Set Topology Filter Metric Complex
 
 namespace SimpleGraph.PlaneDrawing
 
@@ -76,14 +77,16 @@ theorem mem_dartsAt [Finite V] {v : V} (x : {d : G.Dart // d.fst = v}) : x ∈ D
   unfold dartsAt
   exact (List.mergeSort_perm _ _).mem_iff.2 (Finset.mem_toList.2 (@Finset.mem_univ _ (Fintype.ofFinite _) x))
 
+open scoped Classical in
 /-- The rotation system of the drawing: each dart goes to the next dart anticlockwise at its tail. -/
 def rotationSystem [Finite V] : G.RotationSystem where
   rot := (Equiv.sigmaFiberEquiv fun d : G.Dart => d.fst).permCongr
     (Equiv.Perm.sigmaCongrRight fun v => (D.dartsAt v).formPerm)
   fst_rot d := ((D.dartsAt d.fst).formPerm ⟨d, rfl⟩).2
-  isCycleOn v := isCycleOn_permCongr_sigmaCongrRight _ _ v fun x y =>
+  isCycleOn v := Equiv.Perm.isCycleOn_permCongr_sigmaCongrRight _ _ v fun x y =>
     (List.Nodup.isCycleOn_formPerm (D.nodup_dartsAt v)).2 (D.mem_dartsAt x) (D.mem_dartsAt y)
 
+open scoped Classical in
 theorem rot_rotationSystem_apply [Finite V] (d : G.Dart) :
     D.rotationSystem.rot d = ((D.dartsAt d.fst).formPerm ⟨d, rfl⟩).1 :=
   rfl
@@ -215,6 +218,7 @@ variable [Finite V]
 /-- The rotation sends each dart to the dart at its tail at the least gap anticlockwise from it. -/
 theorem gap_rot_le (d x : G.Dart) (hx : x.fst = d.fst) :
     gap (D.dir d) (D.dir (D.rotationSystem.rot d)) ≤ gap (D.dir d) (D.dir x) := by
+  classical
   have h1 : (D.dartsAt d.fst).Pairwise fun a b => arg (D.dir a.1) ≤ arg (D.dir b.1) := by
     unfold dartsAt
     exact (List.pairwise_mergeSort
@@ -321,7 +325,7 @@ private theorem exists_fan_subset_compl (x : G.Dart) : ∃ ρ > 0,
       linear_combination h
     obtain ⟨k, hk⟩ := exists_int_of_mul_exp_eq ht0 (by positivity) (D.dir_ne_zero x) h'
     have hspec := D.gap_rot_le x y hy
-    have := int_eq_zero_of (x := θ - gap (D.dir x) (D.dir y)) (k := k) (by linarith)
+    have := Real.int_eq_zero_of_mul_two_pi (x := θ - gap (D.dir x) (D.dir y)) (k := k) (by linarith)
       (by linarith [gap_le (D.dir x) (D.dir y)]) (by linarith [Real.pi_pos])
     rw [this] at hk
     simp at hk
@@ -474,7 +478,7 @@ theorem dartFace_mem_faces (d : G.Dart) : D.dartFace d ∈ D.faces := by
 
 /-- The next dart on the boundary walk of a face has the same face on its right. The right side of the arc of `d`,
 from the sector clockwise of `d` at its tail to the sector anticlockwise of `d.symm` at its head, lies in one face:
-sectors at the corners of the arc and strips along its segments link them (`PlanarBridge.fan_subset_chain`). -/
+sectors at the corners of the arc and strips along its segments link them (`Complex.fan_subset_chain`). -/
 theorem dartFace_face (d : G.Dart) : D.dartFace (D.rotationSystem.toMap.face d) = D.dartFace d := by
   rw [RotationSystem.face_toMap_apply]
   obtain ⟨γ, hc, hi, hs, hf, hd, hd'⟩ := D.exists_orientedArc d
@@ -1170,5 +1174,42 @@ theorem rot_rotationSystem_map {W : Type*} [Finite W] {G' : SimpleGraph W} (e : 
   · intro z hz
     rw [hdir, hdir, hdir, hinv]
     exact D.gap_rot_le _ _ (by simp [Hom.mapDart_apply, hz])
+
+/-! ### Faces bounded by a subgraph -/
+
+/-- The darts with a face `F` bounded by the point set of a subgraph `K` on their right are darts of edges of `K`: the
+arc of such a dart lies on the frontier of `F` (`arc_subset_frontier_iff`), and an edge off `K` meets the point set of
+`K` only in its ends. -/
+theorem mem_edgeSet_of_dartFace_eq {K : G.Subgraph} {F : Set ℂ} (hF : F ∈ D.faces)
+    (hfr : frontier F = D.subgraphPoints K) {d : G.Dart} (hd : D.dartFace d = F) : d.edge ∈ K.edgeSet := by
+  by_contra hdc
+  have hsub := (D.arc_subset_frontier_iff hF d).2 (Or.inl hd)
+  rw [hfr] at hsub
+  obtain ⟨y, hy⟩ := (D.arc d.edge).inner_nonempty
+  exact (disjoint_inner_subgraphPoints K d.edge_mem hdc).le_bot ⟨hy, hsub ((D.arc d.edge).inner_subset_carrier hy)⟩
+
+/-- Each edge of a subgraph `K` whose point set bounds a face `F` has a dart with `F` on its right. -/
+theorem exists_dartFace_eq_of_mem_edgeSet {K : G.Subgraph} {F : Set ℂ} (hF : F ∈ D.faces)
+    (hfr : frontier F = D.subgraphPoints K) {e : Sym2 V} (he : e ∈ K.edgeSet) :
+    ∃ d : G.Dart, d.edge = e ∧ D.dartFace d = F := by
+  have he' := K.edgeSet_subset he
+  induction e using Sym2.ind with
+  | h u v =>
+  set d : G.Dart := ⟨(u, v), he'⟩
+  have hsub : (D.arc d.edge).carrier ⊆ frontier F := by
+    rw [hfr]
+    exact (D.carrier_subset_subgraphPoints_iff K he').2 he
+  rcases (D.arc_subset_frontier_iff hF d).1 hsub with h | h
+  · exact ⟨d, rfl, h⟩
+  · exact ⟨d.symm, by rw [Dart.edge_symm]; rfl, h⟩
+
+/-- The two darts of an edge of a cycle of a connected plane graph have different faces on their right: an edge with
+both darts on one face is a bridge (`SimpleGraph.RotationSystem.isBridge_iff_sameFace`), and a bridge is on no cycle. -/
+theorem dartFace_ne_symm (hG : G.Connected) {u : V} {c : G.Walk u u} (hc : c.IsCycle) {d : G.Dart}
+    (hd : d.edge ∈ c.edges) : D.dartFace d ≠ D.dartFace d.symm := by
+  intro h
+  have hsf := (D.dartFace_eq_dartFace_iff hG d d.symm).1 h
+  have hbr := (D.rotationSystem.isBridge_iff_sameFace D.isPlanar_rotationSystem d).2 hsf
+  exact (isBridge_iff_forall_cycle_notMem d.edge_mem).1 hbr c hc hd
 
 end SimpleGraph.PlaneDrawing

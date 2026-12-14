@@ -17,15 +17,14 @@ vertex at most, and all of `B` but that vertex lies inside it, away from the out
 @[expose] public noncomputable section
 
 open Set Bornology Topology
-open scoped Classical
 
-namespace SimpleGraph.PlaneDrawing.Blocks
+namespace SimpleGraph.PlaneDrawing
 
 variable {V : Type*}
 
 /-- The points of a drawing lie in the points of the drawing of the spanning subgraph without the edge `e`, or in the
 interior of the arc of `e`. -/
-theorem points_subset_mono_union {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H ≤ G) {e : Sym2 V}
+private theorem points_subset_mono_union {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H ≤ G) {e : Sym2 V}
     (hHe : ∀ e' ∈ G.edgeSet, e' ≠ e → e' ∈ H.edgeSet) : D.points ⊆ (D.mono h).points ∪ (D.arc e).inner := by
   rintro z (hz | hz)
   · exact Or.inl (Or.inl hz)
@@ -40,7 +39,7 @@ theorem points_subset_mono_union {G H : SimpleGraph V} (D : G.PlaneDrawing) (h :
     · exact Or.inl (Or.inr (mem_biUnion (hHe e' he' hee) hz))
 
 /-- The points of a walk of a spanning subgraph are those of the walk in `G`. -/
-theorem subgraphPoints_mapLe {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H ≤ G) {u v : V} (p : H.Walk u v) :
+private theorem subgraphPoints_mapLe {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H ≤ G) {u v : V} (p : H.Walk u v) :
     (D.mono h).subgraphPoints p.toSubgraph = D.subgraphPoints (p.mapLe h).toSubgraph := by
   simp only [PlaneDrawing.subgraphPoints, Walk.verts_toSubgraph, Walk.support_mapLe_eq_support,
     Walk.edgeSet_toSubgraph, Walk.edgeSet_mapLe_eq_edgeSet]
@@ -49,7 +48,7 @@ theorem subgraphPoints_mapLe {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H �
 variable [Finite V]
 
 /-- A face of `G` whose frontier does not contain the arc of `e` is a face of `G` without `e`. -/
-theorem mem_faces_mono_of_not_subset {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H ≤ G) {e : Sym2 V}
+private theorem mem_faces_mono_of_not_subset {G H : SimpleGraph V} (D : G.PlaneDrawing) (h : H ≤ G) {e : Sym2 V}
     (he : e ∈ G.edgeSet) (hHe : ∀ e' ∈ G.edgeSet, e' ≠ e → e' ∈ H.edgeSet) {X : Set ℂ} (hX : X ∈ D.faces)
     (hXe : ¬ (D.arc e).carrier ⊆ frontier X) : X ∈ (D.mono h).faces := by
   rcases D.arc_subset_frontier_or_disjoint hX he with h1 | h1
@@ -103,7 +102,7 @@ private theorem exists_cycle_superset_of_isBounded_aux : ∀ (n : ℕ) (G : Simp
     · exact Or.inl h
     · right
       obtain ⟨x, hx⟩ := hne X hX
-      exact Set.Blocks.eq_of_mem_regions (mem_faces_mono_of_not_subset D hHG heG hHe hX h) hF' hx (hXF' hx)
+      exact Set.eq_of_mem_regions (mem_faces_mono_of_not_subset D hHG heG hHe hX h) hF' ⟨_, hx, hXF' hx⟩
   have hFe : (D.arc e).carrier ⊆ frontier F := (key F hF hFF').resolve_right fun h => hb' (h ▸ hb)
   -- the outer face of `G` lies in `F'`, and has `e` on its frontier
   have hOF' : D.outerFace ⊆ F' := by
@@ -117,7 +116,7 @@ private theorem exists_cycle_superset_of_isBounded_aux : ∀ (n : ℕ) (G : Simp
     · exact h
     · exfalso
       obtain ⟨x, hx⟩ := hne F hF
-      exact hFO (Set.Blocks.eq_of_mem_regions hF D.outerFace_mem_faces hx (h ▸ hFF' hx))
+      exact hFO (Set.eq_of_mem_regions hF D.outerFace_mem_faces ⟨_, hx, h ▸ hFF' hx⟩)
   -- the two faces at `e` lie in distinct regions of `C`
   obtain ⟨F₁, hF₁, F₂, hF₂, -, hiff, R₁, hR₁, R₂, hR₂, hR₁₂, hF₁R₁, hF₂R₂⟩ := D.exists_two_faces_of_mem_cycle hc hec
   obtain ⟨I, O, hreg, hIb, -, -, -⟩ := regions_cycle D hc
@@ -145,12 +144,12 @@ private theorem exists_cycle_superset_of_isBounded_aux : ∀ (n : ℕ) (G : Simp
 
 /-- A bounded face of a plane graph lies in a bounded region of the complement of one of its cycles.
 
-By induction on the number of edges. A forest has no bounded face (Lemma 4.2.4). Otherwise delete an edge `e` on a
+By induction on the number of edges. A forest has no bounded face (Proposition 4.2.4). Otherwise delete an edge `e` on a
 cycle `C`; the face `F` lies in a face `F'` of `G - e` (Lemma 4.2.1). If `F'` is bounded, a cycle of `G - e` encloses
 it. If not, `F'` is the outer face of `G - e`; every face of `G` in `F'` other than `F'` has `e` on its frontier
 (Lemma 4.2.1 (ii) and Lemma 4.2.2 (i)), so `F` and the outer face of `G` are the two faces at `e` (Lemma 4.2.2 (ii)),
 which lie in distinct regions of `C`; the outer face is in the unbounded one, so `F` is in the bounded one. -/
-theorem exists_cycle_superset_of_isBounded {G : SimpleGraph V} (D : G.PlaneDrawing) {F : Set ℂ}
+private theorem exists_cycle_superset_of_isBounded {G : SimpleGraph V} (D : G.PlaneDrawing) {F : Set ℂ}
     (hF : F ∈ D.faces) (hb : IsBounded F) :
     ∃ u, ∃ c : G.Walk u u, c.IsCycle ∧ ∃ I ∈ (D.subgraphPoints c.toSubgraph)ᶜ.regions, IsBounded I ∧ F ⊆ I :=
   exists_cycle_superset_of_isBounded_aux _ G D rfl F hF hb
@@ -180,9 +179,9 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
   have hOBb : ¬ IsBounded OB := by
     have := (D.restrict B).not_isBounded_outerFace
     rwa [outerFace_restrict] at this
-  have hfY : ∀ X' ∈ D.faces, X' ⊆ D.pointsᶜ := fun X' hX' => Set.Blocks.subset_compl_of_mem_regions hX'
+  have hfY : ∀ X' ∈ D.faces, X' ⊆ D.pointsᶜ := fun X' hX' => Set.subset_of_mem_regions hX'
   -- a point of the interior of `e`
-  obtain ⟨z, hz⟩ := PolygonalArc.Blocks.inner_nonempty (D.arc e)
+  obtain ⟨z, hz⟩ := PolygonalArc.inner_nonempty (D.arc e)
   have hzOB : z ∈ closure OB := frontier_subset_closure (he hz.1)
   -- near `z`, the drawing is the arc of `e`
   set Y' := D.pos '' univ ∪ ⋃ e' ∈ G.edgeSet \ {e}, (D.arc e').carrier
@@ -213,7 +212,7 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
     have h2 : OB ∩ Y'ᶜ ⊆ ⋃ F ∈ D.faces, (F ∩ OB) := by
       rintro w ⟨hwOB, hwY'⟩
       have hwY : w ∉ D.points := fun hw => (hYsub hw).elim hwY'
-        fun h => Set.Blocks.subset_compl_of_mem_regions hOB hwOB (Or.inr (mem_biUnion heB h))
+        fun h => Set.subset_of_mem_regions hOB hwOB (Or.inr (mem_biUnion heB h))
       exact mem_biUnion (⟨w, hwY, rfl⟩ : connectedComponentIn D.pointsᶜ w ∈ D.faces)
         ⟨mem_connectedComponentIn hwY, hwOB⟩
     have h3 := closure_mono h2 h1
@@ -226,8 +225,8 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
       rw [h, closure_empty] at hzF
       exact hzF
     refine ⟨F, hF, ?_, closure_mono inter_subset_left hzF⟩
-    exact Set.Blocks.subset_of_mem_regions hOB (D.isConnected_of_mem_faces hF).isPreconnected
-      ((hfY F hF).trans (compl_subset_compl.2 hXY)) hwF hwOB
+    exact (D.isConnected_of_mem_faces hF).isPreconnected.subset_of_mem_regions hOB
+      ((hfY F hF).trans (compl_subset_compl.2 hXY)) ⟨_, hwF, hwOB⟩
   -- `e` lies on the frontier of `F`
   have hzFr : z ∈ frontier F := by
     rw [(D.isOpen_of_mem_faces hF).frontier_eq]
@@ -246,24 +245,24 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
   set Cp := D.subgraphPoints C.toSubgraph
   have hCc : IsClosed Cp := isClosed_subgraphPoints D _
   have hCY : Cp ⊆ D.points := subgraphPoints_subset_points D _
-  have hIo : IsOpen I := Set.Blocks.isOpen_of_mem_regions hCc hI
+  have hIo : IsOpen I := Set.isOpen_of_mem_regions hCc.isOpen_compl hI
   obtain ⟨w₁, hw₁⟩ := (D.isConnected_of_mem_faces hF).nonempty
   -- the outer face of `G` misses `I`
   have hOI : Disjoint (closure D.outerFace) I := by
     have hO := D.isConnected_of_mem_faces D.outerFace_mem_faces
-    obtain ⟨R, hR, hOR⟩ := Set.Blocks.exists_mem_regions_superset hO.isPreconnected hO.nonempty
+    obtain ⟨R, hR, hOR⟩ := hO.isPreconnected.exists_mem_regions_superset hO.nonempty
       ((hfY _ D.outerFace_mem_faces).trans (compl_subset_compl.2 hCY))
     have hRI : R ≠ I := fun h => D.not_isBounded_outerFace (hIb.subset (h ▸ hOR))
     have hOI' : Disjoint D.outerFace I := Set.disjoint_left.2 fun w hwO hwI =>
-      hRI (Set.Blocks.eq_of_mem_regions hR hI (hOR hwO) hwI)
+      hRI (Set.eq_of_mem_regions hR hI ⟨_, hOR hwO, hwI⟩)
     exact hOI'.closure_left hIo
   -- the cycle is not in `B`
   by_cases hCB : C.toSubgraph ≤ B
-  · have hOBC : OB ⊆ Cpᶜ := (Set.Blocks.subset_compl_of_mem_regions hOB).trans
+  · have hOBC : OB ⊆ Cpᶜ := (Set.subset_of_mem_regions hOB).trans
       (compl_subset_compl.2 (subgraphPoints_mono D hCB))
-    have hOBc := Set.Blocks.isConnected_of_mem_regions hOB
-    obtain ⟨R, hR, hOBR⟩ := Set.Blocks.exists_mem_regions_superset hOBc.isPreconnected hOBc.nonempty hOBC
-    have : R = I := Set.Blocks.eq_of_mem_regions hR hI (hOBR (hFOB hw₁)) (hFI hw₁)
+    have hOBc := Set.isConnected_of_mem_regions hOB
+    obtain ⟨R, hR, hOBR⟩ := hOBc.isPreconnected.exists_mem_regions_superset hOBc.nonempty hOBC
+    have : R = I := Set.eq_of_mem_regions hR hI ⟨_, hOBR (hFOB hw₁), hFI hw₁⟩
     exact hOBb (hIb.subset (this ▸ hOBR))
   -- so it meets `B` in one vertex `v` at most
   have hone : ∀ a b, a ∈ C.support → b ∈ C.support → a ∈ B.verts → b ∈ B.verts → a = b := by
@@ -296,11 +295,11 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
     intro e' he'B w hwe hwv x hx hxI
     have he'G := B.edgeSet_subset he'B
     have hconn : IsPreconnected ((D.arc e').inner ∪ {D.pos w}) := by
-      refine (PolygonalArc.Blocks.isPreconnected_inner (D.arc e')).subset_closure subset_union_left ?_
+      refine (PolygonalArc.isPreconnected_inner (D.arc e')).subset_closure subset_union_left ?_
       refine union_subset subset_closure ?_
       rw [singleton_subset_iff]
-      exact PolygonalArc.Blocks.carrier_subset_closure_inner _ (D.pos_mem_carrier he'G hwe)
-    refine Set.Blocks.subset_of_mem_regions hI hconn ?_ hx hxI
+      exact PolygonalArc.carrier_subset_closure_inner _ (D.pos_mem_carrier he'G hwe)
+    refine hconn.subset_of_mem_regions hI ?_ ⟨_, hx, hxI⟩
     rintro y (hy | hy) hyC
     · obtain ⟨w', -, rfl⟩ := carrier_inter_subgraphPoints_subset D _ he'G (hBC e' he'B) ⟨hy.1, hyC⟩
       exact D.pos_notMem_inner e' he'G w' hy
@@ -314,14 +313,14 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
     rw [closure_eq_self_union_frontier] at hzcl
     refine hzcl.resolve_right fun hzC => ?_
     obtain ⟨w', -, rfl⟩ := carrier_inter_subgraphPoints_subset D _ heG (hBC e heB)
-      ⟨hz.1, Set.Blocks.frontier_subset_of_mem_regions hCc hI hzC⟩
+      ⟨hz.1, Set.frontier_subset_of_mem_regions hCc hI hzC⟩
     exact D.pos_notMem_inner e heG w' hz
   -- so every vertex of `B - v` lies in `I`
   have hstep : ∀ a b, B.Adj a b → a ≠ v → b ≠ v → D.pos a ∈ I → D.pos b ∈ I := by
     intro a b hab hav hbv haI
     have hs := B.mem_edgeSet.2 hab
     have h1 := hpiece _ hs a (Sym2.mem_mk_left _ _) hav _ (Or.inr rfl) haI
-    obtain ⟨y, hy⟩ := PolygonalArc.Blocks.inner_nonempty (D.arc s(a, b))
+    obtain ⟨y, hy⟩ := PolygonalArc.inner_nonempty (D.arc s(a, b))
     exact hpiece _ hs b (Sym2.mem_mk_right _ _) hbv y (Or.inl hy) (h1 (Or.inl hy)) (Or.inr rfl)
   have hwalk : ∀ {a b : V} (p : G.Walk a b), p.toSubgraph ≤ B.deleteVerts {v} → D.pos a ∈ I → D.pos b ∈ I := by
     intro a b p
@@ -332,7 +331,7 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
       have hadj : (B.deleteVerts {v}).Adj a a' := hp.2 (by simp)
       rw [Subgraph.deleteVerts_adj] at hadj
       exact ih (le_trans le_sup_right hp) (hstep a a' hadj.2.2.2.2 hadj.2.1 hadj.2.2.2.1 haI)
-  have hBv := SimpleGraph.Blocks.connected_deleteVerts_of_isTwoConnected hB.1 v
+  have hBv := Subgraph.connected_deleteVerts_of_isTwoConnected hB.1 v
   rw [Subgraph.connected_iff_forall_exists_walk_subgraph] at hBv
   have hall : ∀ w ∈ B.verts, w ≠ v → D.pos w ∈ I := by
     intro w hwB hwv
@@ -340,9 +339,9 @@ theorem arc_subset_frontier_outerFace_of_block {G : SimpleGraph V} (D : G.PlaneD
     exact hwalk p hp (hpiece e heB we hwe hwev z (Or.inl hz) hzI (Or.inr rfl))
   -- the interior of `e₀` lies in `I`, away from the outer face
   obtain ⟨w₀, hw₀, hw₀v⟩ := hend e₀ he₀B
-  obtain ⟨y, hy⟩ := PolygonalArc.Blocks.inner_nonempty (D.arc e₀)
+  obtain ⟨y, hy⟩ := PolygonalArc.inner_nonempty (D.arc e₀)
   have hyI := hpiece e₀ he₀B w₀ hw₀ hw₀v _ (Or.inr rfl) (hall w₀ (B.mem_verts_of_mem_edge he₀B hw₀) hw₀v)
     (Or.inl hy)
   exact Set.disjoint_left.1 hOI (frontier_subset_closure (he₀ hy.1)) hyI
 
-end SimpleGraph.PlaneDrawing.Blocks
+end SimpleGraph.PlaneDrawing

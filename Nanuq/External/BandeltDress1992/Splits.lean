@@ -183,13 +183,14 @@ private theorem exists_crossing_pairing {a b c d : ℕ} (h₁ : a ≠ b) (h₂ :
     simp only [h₁, h₂, h₃, h₄, h₅, h₆, and_true, not_lt_of_gt, not_true, and_false, or_false,
       not_false_eq_true, or_true]
 
-/-- **A circular collection is weakly compatible** (Section 3): for the splits of a convex `n`-gon, "It is clear that the
-forbidden configuration of partial splits on four points cannot occur here. Hence the collection of all these
+/-- **A circular collection is weakly compatible** (Section 3): for the splits of a convex `n`-gon, "It is clear that
+the forbidden configuration of partial splits on four points cannot occur here. Hence the collection of all these
 `n(n-1)/2` splits is weakly compatible", and a subset of a weakly compatible collection is weakly compatible. It is
-Huson, Rupp, Scornavacca 2010, Lemma 5.8.3. Of four points in the cyclic order `t, u, v, w`, no side of a split of the
-polygon, a run of consecutive vertices, contains `t` and `v` and neither `u` nor `w` (`BD.not_extends_of_crossing`);
-the three splits of the forbidden configuration separate the four points, and one of them extends the pairing of the
-points opposite in their cyclic order (`exists_crossing_pairing`). -/
+Huson, Rupp, Scornavacca 2010, Lemma 5.8.3, which argues by lines through a circle. The source gives no argument beyond
+"It is clear"; the argument here is the formalization's. Of four points in the cyclic order `t, u, v, w`, no side of a
+split of the polygon, a run of consecutive vertices, contains `t` and `v` and neither `u` nor `w`
+(`BD.not_extends_of_crossing`); the three splits of the forbidden configuration separate the four points, and one of
+them extends the pairing of the points opposite in their cyclic order (`exists_crossing_pairing`). -/
 theorem isWeaklyCompatible_of_isCircular {𝒮 : Set (Split X)} (h : IsCircular 𝒮) : IsWeaklyCompatible 𝒮 := by
   obtain ⟨Θ, hΘ, hall, hsub⟩ := h
   rintro ⟨t, u, v, w, S₁, h₁, S₂, h₂, S₃, h₃, e₁, e₂, e₃⟩

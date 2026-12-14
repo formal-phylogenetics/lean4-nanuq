@@ -7,8 +7,8 @@ public import Nanuq.Networks.QuartetNetwork
 /-!
 # The network of Figure 6
 
-The network `N⁺` of Table 1 (`tab:newick`, lines 2148-2166), in extended Newick format, whose topology is drawn in
-Figure 6 (`cl:fig-nanuq`, lines 1614-1628), left:
+The network `N⁺` of Table 1 (`tab:newick`, lines 2148-2167), in extended Newick format, whose topology is drawn in
+Figure 6 (`cl:fig-nanuq`, lines 1615-1628), left:
 
 `(((((a,(((b,h1#)x1,(c)h1#)x2)h2#)x3,(h2#,d)x4)x5,h3#)x6,(((e,(f,((g,h)x7)h4#)x8)x9,(h4#,i)x10)x11)h3#)x12,`
 `((((j,(k,((l,m)x13)h5#)x14)x15,((((n)h6#,h6#)x16,h5#)x17,(o,p)x18)x19)x20)h7#,h7#)x21)r;`

@@ -5,72 +5,69 @@ public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Geometry.Polygon.Basic
 public import Mathlib.Topology.Order.OrderClosed
+public import Nanuq.Basic.Analysis.Convex.Topology
 
 /-!
 # The parity of the crossings of a horizontal ray with a polygon
 
-For a polygon `Q` of the plane `ℂ` none of whose sides is horizontal, `Polygon.Jordan.parity Q z` is the parity of
+For a polygon `Q` of the plane `ℂ` none of whose sides is horizontal, `Polygon.crossingParity Q z` is the parity of
 the number of sides that the horizontal ray `{z + t | t > 0}` crosses. A side crosses the ray if exactly one of its
 ends lies at or below the height of `z`, and the point of the side at that height lies right of `z`. A corner on the
 ray then counts, modulo `2`, exactly when its two sides leave it on different sides of the ray.
 
-This is the parity of Diestel, *Graph Theory* (GTM 173), proof of Theorem 4.1.1, counted along horizontal rays.
+The parity of the crossings of a ray is the classical argument that the complement of a polygon has at least two
+regions; Diestel, *Graph Theory* (GTM 173), states Theorem 4.1.1 without proof.
 
 ## Main results
 
-* `Polygon.Jordan.parity_eventually_eq`: the parity is locally constant off the polygon.
-* `Polygon.Jordan.parity_flip`: the parity differs at two points on either side of the midpoint of a side, close to
+* `Polygon.crossingParity_eventually_eq`: the parity is locally constant off the polygon.
+* `Polygon.crossingParity_flip`: the parity differs at two points on either side of the midpoint of a side, close to
   it.
-* `Polygon.Jordan.exists_rotation`: a polygon with nondegenerate sides has a rotated copy with no horizontal side.
+* `Polygon.exists_rotation`: a polygon with nondegenerate sides has a rotated copy with no horizontal side.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 
-namespace Polygon.Jordan
+namespace Polygon
 
 /-- `1` if `v` lies on or below the horizontal line through `z`, `0` otherwise. -/
-noncomputable def below (v z : ℂ) : ZMod 2 := if v.im ≤ z.im then 1 else 0
+private noncomputable def below (v z : ℂ) : ZMod 2 := if v.im ≤ z.im then 1 else 0
 
 /-- The real part of the point at height `y` of the line through `a` and `b` (for `a.im ≠ b.im`). -/
-noncomputable def lineRe (a b : ℂ) (y : ℝ) : ℝ := a.re + (y - a.im) * (b.re - a.re) / (b.im - a.im)
+private noncomputable def lineRe (a b : ℂ) (y : ℝ) : ℝ := a.re + (y - a.im) * (b.re - a.re) / (b.im - a.im)
 
 /-- `1` if `z` lies strictly left of the line through `a` and `b`, at the height of `z`. -/
-noncomputable def leftOf (a b z : ℂ) : ZMod 2 := if z.re < lineRe a b z.im then 1 else 0
+private noncomputable def leftOf (a b z : ℂ) : ZMod 2 := if z.re < lineRe a b z.im then 1 else 0
 
 /-- The parity of the number of sides of `Q` that the horizontal ray from `z` to the right crosses: a side crosses
 it if exactly one of its ends lies at or below the height of `z`, and its point at that height lies right of `z`. -/
-noncomputable def parity {n : ℕ} (Q : Polygon ℂ n) (z : ℂ) : ZMod 2 :=
+noncomputable def crossingParity {n : ℕ} (Q : Polygon ℂ n) (z : ℂ) : ZMod 2 :=
   ∑ j, (below (Q j) z + below (Q (finRotate n j)) z) * leftOf (Q j) (Q (finRotate n j)) z
 
-/-- A segment of the plane is compact. -/
-theorem isCompact_segment (x y : ℂ) : IsCompact (segment ℝ x y) := by
-  rw [segment_eq_image]
-  exact isCompact_Icc.image (by fun_prop)
-
 /-- In `ZMod 2`, `x + x = 0`. -/
-theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
+private theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
   fin_cases x <;> rfl
 
 /-- The line through `a` and `b` passes through `a`. -/
-theorem lineRe_left (a b : ℂ) : lineRe a b a.im = a.re := by
+private theorem lineRe_left (a b : ℂ) : lineRe a b a.im = a.re := by
   simp [lineRe]
 
 /-- The line through `a` and `b` passes through `b`, if `a.im ≠ b.im`. -/
-theorem lineRe_right {a b : ℂ} (h : a.im ≠ b.im) : lineRe a b b.im = b.re := by
+private theorem lineRe_right {a b : ℂ} (h : a.im ≠ b.im) : lineRe a b b.im = b.re := by
   have : b.im - a.im ≠ 0 := sub_ne_zero.mpr h.symm
   unfold lineRe
   field_simp
   ring
 
 /-- The real part of the point of the line at the height of `z` depends continuously on `z`. -/
-theorem continuous_lineRe (a b : ℂ) : Continuous fun z : ℂ => lineRe a b z.im := by
+private theorem continuous_lineRe (a b : ℂ) : Continuous fun z : ℂ => lineRe a b z.im := by
   unfold lineRe
   fun_prop
 
 /-- On a side that is not horizontal, the real part of a point is given by its height. -/
-theorem lineRe_of_mem_segment {a b z : ℂ} (h : a.im ≠ b.im) (hz : z ∈ segment ℝ a b) :
+private theorem lineRe_of_mem_segment {a b z : ℂ} (h : a.im ≠ b.im) (hz : z ∈ segment ℝ a b) :
     lineRe a b z.im = z.re := by
   have hne : b.im - a.im ≠ 0 := sub_ne_zero.mpr h.symm
   rw [segment_eq_image'] at hz
@@ -81,7 +78,7 @@ theorem lineRe_of_mem_segment {a b z : ℂ} (h : a.im ≠ b.im) (hz : z ∈ segm
   ring
 
 /-- A point at a height between those of `a` and `b`, on the line through them, lies on the segment. -/
-theorem mem_segment_of_lineRe {a b z : ℂ} (h : a.im ≠ b.im) (hz : lineRe a b z.im = z.re)
+private theorem mem_segment_of_lineRe {a b z : ℂ} (h : a.im ≠ b.im) (hz : lineRe a b z.im = z.re)
     (hy : a.im ≤ z.im ∧ z.im ≤ b.im ∨ b.im ≤ z.im ∧ z.im ≤ a.im) : z ∈ segment ℝ a b := by
   have hne : b.im - a.im ≠ 0 := sub_ne_zero.mpr h.symm
   rw [segment_eq_image']
@@ -107,7 +104,7 @@ theorem mem_segment_of_lineRe {a b z : ℂ} (h : a.im ≠ b.im) (hz : lineRe a b
       ring
 
 /-- A corner off the horizontal line through `z₀` stays on its side of the horizontal line through `z` near `z₀`. -/
-theorem below_eventually_eq {v z₀ : ℂ} (h : v.im ≠ z₀.im) : ∀ᶠ z in 𝓝 z₀, below v z = below v z₀ := by
+private theorem below_eventually_eq {v z₀ : ℂ} (h : v.im ≠ z₀.im) : ∀ᶠ z in 𝓝 z₀, below v z = below v z₀ := by
   rcases h.lt_or_gt with h | h
   · filter_upwards [(Complex.continuous_im.tendsto z₀).eventually_const_lt h] with z hz
     simp [below, hz.le, h.le]
@@ -116,7 +113,7 @@ theorem below_eventually_eq {v z₀ : ℂ} (h : v.im ≠ z₀.im) : ∀ᶠ z in 
 
 /-- If `z₀` is not on the line through `a` and `b`, at its height, then near `z₀` the points stay on the same side of
 the line. -/
-theorem leftOf_eventually_eq {a b z₀ : ℂ} (h : lineRe a b z₀.im ≠ z₀.re) :
+private theorem leftOf_eventually_eq {a b z₀ : ℂ} (h : lineRe a b z₀.im ≠ z₀.re) :
     ∀ᶠ z in 𝓝 z₀, leftOf a b z = leftOf a b z₀ := by
   have hc := (continuous_lineRe a b).continuousAt (x := z₀)
   rcases h.lt_or_gt with h | h
@@ -127,7 +124,7 @@ theorem leftOf_eventually_eq {a b z₀ : ℂ} (h : lineRe a b z₀.im ≠ z₀.r
 
 /-- If the line through a side meets the horizontal line through `z₀` at `z₀`, but the side does not contain `z₀`,
 then near `z₀` both ends of the side lie on the same side of the horizontal line. -/
-theorem below_eventually_eq_below {a b z₀ : ℂ} (hab : a.im ≠ b.im) (hz : lineRe a b z₀.im = z₀.re)
+private theorem below_eventually_eq_below {a b z₀ : ℂ} (hab : a.im ≠ b.im) (hz : lineRe a b z₀.im = z₀.re)
     (hz' : z₀ ∉ segment ℝ a b) : ∀ᶠ z in 𝓝 z₀, below a z = below b z := by
   have hc := Complex.continuous_im.tendsto z₀
   by_cases h1 : z₀.im < a.im ∧ z₀.im < b.im
@@ -148,8 +145,8 @@ theorem below_eventually_eq_below {a b z₀ : ℂ} (hab : a.im ≠ b.im) (hz : l
 /-- **Local constancy.** Off a polygon with no horizontal side, the crossing parity is locally constant. Near `z₀`,
 the term of a side changes only if an end of the side has the height of `z₀`; a corner at that height lies on two
 sides, whose terms change together. -/
-theorem parity_eventually_eq {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im ≠ (Q (finRotate n j)).im) {z₀ : ℂ}
-    (hz : ∀ j, z₀ ∉ segment ℝ (Q j) (Q (finRotate n j))) : ∀ᶠ z in 𝓝 z₀, parity Q z = parity Q z₀ := by
+theorem crossingParity_eventually_eq {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im ≠ (Q (finRotate n j)).im) {z₀ : ℂ}
+    (hz : ∀ j, z₀ ∉ segment ℝ (Q j) (Q (finRotate n j))) : ∀ᶠ z in 𝓝 z₀, crossingParity Q z = crossingParity Q z₀ := by
   set σ := finRotate n
   set c : Fin n → ZMod 2 := fun j => leftOf (Q j) (Q (σ j)) z₀ with hc
   have key : ∀ z, ∑ j, (below (Q j) z + below (Q (σ j)) z) * c j =
@@ -184,16 +181,17 @@ theorem parity_eventually_eq {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im
     · filter_upwards [below_eventually_eq hk] with z hz
       rw [hz]
   filter_upwards [h1, h2] with z hz1 hz2
-  unfold parity
+  unfold crossingParity
   rw [Finset.sum_congr rfl fun j _ => hz1 j, key, Finset.sum_congr rfl fun k _ => hz2 k, ← key]
 
 /-- **The flip across a side.** At two points `m - ε` and `m + ε` on either side of the midpoint `m` of a side, and
 close to it, the crossing parities differ: the horizontal segment between them crosses that side and no other. -/
-theorem parity_flip {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im ≠ (Q (finRotate n j)).im) (j₀ : Fin n)
+theorem crossingParity_flip {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im ≠ (Q (finRotate n j)).im) (j₀ : Fin n)
     (hm : ∀ j ≠ j₀, (Q j₀ + Q (finRotate n j₀)) / 2 ∉ segment ℝ (Q j) (Q (finRotate n j))) :
     ∃ ε : ℝ, 0 < ε ∧ (∀ j, (Q j₀ + Q (finRotate n j₀)) / 2 - ε ∉ segment ℝ (Q j) (Q (finRotate n j))) ∧
       (∀ j, (Q j₀ + Q (finRotate n j₀)) / 2 + ε ∉ segment ℝ (Q j) (Q (finRotate n j))) ∧
-      parity Q ((Q j₀ + Q (finRotate n j₀)) / 2 - ε) = parity Q ((Q j₀ + Q (finRotate n j₀)) / 2 + ε) + 1 := by
+      crossingParity Q ((Q j₀ + Q (finRotate n j₀)) / 2 - ε) =
+        crossingParity Q ((Q j₀ + Q (finRotate n j₀)) / 2 + ε) + 1 := by
   set σ := finRotate n
   set a := Q j₀
   set b := Q (σ j₀)
@@ -212,7 +210,7 @@ theorem parity_flip {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im ≠ (Q (
     intro j
     by_cases hj : j = j₀
     · exact Eventually.of_forall fun _ h => absurd hj h
-    · filter_upwards [(isCompact_segment (Q j) (Q (σ j))).isClosed.isOpen_compl.mem_nhds (hm j hj)] with z hz _
+    · filter_upwards [(isCompact_segment ℝ (Q j) (Q (σ j))).isClosed.isOpen_compl.mem_nhds (hm j hj)] with z hz _
       exact hz
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp hev
   have him : ∀ ε : ℝ, (m - ε).im = m.im ∧ (m + ε).im = m.im := fun ε => by simp
@@ -310,19 +308,9 @@ theorem parity_flip {n : ℕ} {Q : Polygon ℂ n} (hQ : ∀ j, (Q j).im ≠ (Q (
           rw [this, Complex.norm_real, Real.norm_eq_abs, abs_lt]
           simp at hmid
           constructor <;> linarith
-    unfold parity
+    unfold crossingParity
     rw [Finset.sum_congr rfl fun j _ => hterm j, Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ j₀,
       ite_eq_left (Finset.mem_univ _)]
-
-/-- The segment between `x * w` and `y * w` is that between `x` and `y`, multiplied by `w ≠ 0`. -/
-theorem mul_mem_segment_iff {x y z w : ℂ} (hw : w ≠ 0) :
-    z * w ∈ segment ℝ (x * w) (y * w) ↔ z ∈ segment ℝ x y := by
-  constructor
-  · rintro ⟨s, t, hs, ht, hst, h⟩
-    refine ⟨s, t, hs, ht, hst, mul_right_cancel₀ hw ?_⟩
-    rw [← h, add_mul, smul_mul_assoc, smul_mul_assoc]
-  · rintro ⟨s, t, hs, ht, hst, rfl⟩
-    exact ⟨s, t, hs, ht, hst, by rw [add_mul, smul_mul_assoc, smul_mul_assoc]⟩
 
 /-- **The rotation.** A polygon whose consecutive corners are distinct has a rotated copy, by multiplication with
 some `w ≠ 0`, with no horizontal side. -/
@@ -347,4 +335,18 @@ theorem exists_rotation {n : ℕ} (P : Polygon ℂ n) (hP : ∀ j, P j ≠ P (fi
     simp only [Finset.mem_image, Finset.mem_univ, true_and]
     exact ⟨j, by field_simp; linarith⟩
 
-end Polygon.Jordan
+end Polygon
+
+namespace Complex
+
+/-- The segment between `x * w` and `y * w` is that between `x` and `y`, multiplied by `w ≠ 0`. -/
+theorem mul_mem_segment_iff {x y z w : ℂ} (hw : w ≠ 0) :
+    z * w ∈ segment ℝ (x * w) (y * w) ↔ z ∈ segment ℝ x y := by
+  constructor
+  · rintro ⟨s, t, hs, ht, hst, h⟩
+    refine ⟨s, t, hs, ht, hst, mul_right_cancel₀ hw ?_⟩
+    rw [← h, add_mul, smul_mul_assoc, smul_mul_assoc]
+  · rintro ⟨s, t, hs, ht, hst, rfl⟩
+    exact ⟨s, t, hs, ht, hst, by rw [add_mul, smul_mul_assoc, smul_mul_assoc]⟩
+
+end Complex

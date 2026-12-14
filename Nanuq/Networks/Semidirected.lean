@@ -50,7 +50,7 @@ structure IsSPath (u : V') (l : List (E' × V')) (w : V') : Prop where
   walk : IsSWalk S u l w
   nodup : (u :: l.map Prod.snd).Nodup
 
-/-- A simple trek between `a` and `b`: semidirected paths from `v` to `a` and from `v` to `b` that "intersect only at `v`" (line 271). -/
+/-- A simple trek between `a` and `b`: semidirected paths from `v` to `a` and from `v` to `b` that "intersect only at `v`" (lines 528-529). -/
 structure IsSSimpleTrek (a b v : V') (l₁ l₂ : List (E' × V')) : Prop where
   left : IsSPath S v l₁ a
   right : IsSPath S v l₂ b

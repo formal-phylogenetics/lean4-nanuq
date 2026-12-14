@@ -26,8 +26,11 @@ The proofs of `Nanuq/External/DressHuson2004/Correctness.lean` follow the source
   Algorithm 4 are parallelograms").
 * `Sides`: the sides of the splits at each vertex, a map `Φ` from the darts to sets of splits that changes by the colour
   of an edge across it, and such that some walk between two vertices has as many edges as splits separate them: the
-  colouring is isometric (the source's "Claim: `G_t` is a splits graph with isometric coloring").
-* `Inv`: the invariant. `StepHyp`: the hypotheses of a step (Algorithm 4's order of processing).
+  colouring is isometric. The source's "Claim: `G_t` is a splits graph with isometric coloring" is argued through it,
+  in place of the source's "clearly" and "by induction" (the departure is described at `Sides`).
+* `Inv`: the invariant. Besides what the source's induction needs, it carries facts on the blobs of the output, which
+  the source does not state and NANUQ's Lemma 28 uses. `StepHyp`: the hypotheses of a step (Algorithm 4's order of
+  processing).
 
 ## Representations
 
@@ -129,7 +132,18 @@ def IsQuad (st : State X) (k : ℕ) : Prop :=
 
 /-- **The sides of the splits** at the vertices: `Φ k` is the set of splits whose side avoiding `x₁` holds the vertex
 of the dart `k`. It is constant on vertices, changes by the colour of an edge across it, is read off the labels, and
-between any two vertices some walk has as many edges as splits separate them. -/
+between any two vertices some walk has as many edges as splits separate them. Then every walk has at least as many
+edges as splits separate its ends, and a walk with exactly that many uses each of them once and no other colour
+(`DartWalk.card_symmDiff_le`, `DartWalk.nodup_of_length_eq`): the colouring is isometric.
+
+Departure from the source: its proof of Theorem 3 ("Claim: `G_t` is a splits graph with isometric coloring") takes two
+vertices `v, w` of `G_t`. For `v, w` "in the same connected component of `G_t`", on one side of `S_t`, it says
+"clearly `d_{G_t}(v, w) = |C_t(v, w)|`"; for `v, w` on the two sides it reroutes a shortest path of `G_{t-1}` along
+the path `P` and inserts an edge of colour `S_t`; and it ends "by induction, no shortest path from `v` to `w` in `G_t`
+can use other colors". It gives no argument for "clearly" and for "by induction". The induction carries `Φ` instead:
+the lower bound above takes the place of "by induction", and `sides_step` builds a walk with as many edges as splits
+separate its ends in three cases, two with both ends on one side of `S_t` (`walk_off_off`, `walk_on_on`), in place of
+"clearly", and one with its ends on the two sides (`walk_on_off`), the source's construction. -/
 structure Sides (σ : Fin (Fintype.card X) ≃ X) (T : Set (Split X)) (st : State X) (Φ : ℕ → Finset (Split X)) :
     Prop where
   rot : ∀ k ∈ st.map.darts, Φ (st.map.rot k) = Φ k
@@ -150,8 +164,12 @@ structure Sides (σ : Fin (Fintype.card X) ≃ X) (T : Set (Split X)) (st : Stat
   (the count of the proof of Lemma 3);
 * the outer face is described by `OuterFace`, every other face is a parallelogram;
 * the sides `Φ` make the colouring isometric;
-* the edges of a split incompatible with another lie in one blob, and two incompatible splits colour edges in one blob
-  (the proof of NANUQ's Lemma 28). -/
+* the edges of a split incompatible with another lie in one blob, and two incompatible splits colour edges in one blob.
+
+The last two fields are facts about the source's algorithm, in its terms (the darts of the map of the state), which the
+source does not state: NANUQ's Lemma 28 uses them ("Then any two edges colored by the same split lie in the same blob,
+as do frontier edges coloring incompatible splits", NANUQ, lines 1368-1370, `Nanuq.lemma28`), and the induction on the
+splits added keeps them with the other fields (`blob_step`, `blob_pair_step`). -/
 structure Inv (σ : Fin (Fintype.card X) ≃ X) (T : Set (Split X)) (st : State X) : Prop where
   nontrivial : ∀ t ∈ T, ¬ IsTrivialSplit t
   realizable : ∀ t ∈ T, IsIntervalRealizable σ t

@@ -6,8 +6,9 @@ public import Nanuq.External.BryantMoultonSpillner2007.Reduction
 # Bryant, Moulton, Spillner 2007: Proposition 4.10
 
 The selection case of FINDORDERING: the clusters `C₁, C₂` selected by the `Q`-criterion are neighbours in an ordering
-compatible with the clusters and with `d` (Corollary 4.9 with Proposition 4.6), and the nodes `x₁ ∈ C₁`, `x₂ ∈ C₂`
-selected by `Q̂` ((4) of the source, `External.BryantMoulton2004.qHat`) can be made neighbours.
+compatible with the clusters and with `d` (Corollary 4.9 and Proposition 4.6, `BMS.exists_adjacent_clusters`), and
+the nodes `x₁ ∈ C₁`, `x₂ ∈ C₂` selected by `Q̂` ((4) of the source, `External.BryantMoulton2004.qHat`) can be made
+neighbours.
 
 * `BMS.prop4_10`: **Proposition 4.10**, "There exists an ordering of `Y` that is compatible with collection `𝒞'` and
   split weight function `ω`".

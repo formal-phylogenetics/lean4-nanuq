@@ -7,7 +7,7 @@ public import Nanuq.ConcordanceFactors.Proposition9
 
 "If `N⁻` has a `3₂`-cycle, then its concordance factor `CF` may or may not be tree-like. In particular, `CF` is on the
 extended line segment in `Δ₂` containing the tree-like concordance factors that support the quartet `N_c⁻`. Specifically,
-if `N_c⁻ = ab|cd`, then `CF_AB|CD ≥ 1/6`, and `CF_AC|BD = CF_AD|BC`, and any such tree-like `CF` supports `ab|cd`" (line 476).
+if `N_c⁻ = ab|cd`, then `CF_AB|CD ≥ 1/6`, and `CF_AC|BD = CF_AD|BC`, and any such tree-like `CF` supports `ab|cd`" (lines 698-703).
 
 * `proposition9_part2`: all of this, on a binary level-1 network, at any `0 ≤ ρ ≤ 1`.
 * `third_le_cherryMass_of_isTL`, `le_cherryMass_of_forall_lift`, `le_cherryMass_of_pair_lift`,
@@ -16,7 +16,7 @@ if `N_c⁻ = ab|cd`, then `CF_AB|CD ≥ 1/6`, and `CF_AC|BD = CF_AD|BC`, and any
 ## The argument
 
 The source takes the proposition from its references and prints no proof. The formula it prints for a `3₂`-cycle
-(line 585) reaches the bound in the limit: at `x₁ = x₂ = x₄ = 1`, `x₃ = 0`, `γ = 1/2`, the formula has `CF_AB|CD = 1/6`
+(lines 779-787) reaches the bound in the limit: at `x₁ = x₂ = x₄ = 1`, `x₃ = 0`, `γ = 1/2`, the formula has `CF_AB|CD = 1/6`
 (`figure5_one_sixth`), so that the constant cannot be improved, though valid parameters have `x₁ < 1`. The proof here has no formula. The lineages of `a`, `b` go up to the reticulation, if
 they have not coalesced, which decides for `ab|cd`. There they take the same parent with probability at least `1/2`
 (`half_le_cherryMass_two_reticulation`), whatever the inheritance probabilities and `ρ`. With both at one parent, the
@@ -204,7 +204,7 @@ theorem validInj_insert_pair {q : Finset X} {P : X → V} {x y : X} (hxq : x ∈
 /-- **Two lineages at a reticulation, a cherry of `s`.** They take one parent with probability at least `1/2`, whatever
 the inheritance probabilities and `ρ`. So a lower bound `c ≤ 1` on the mass of `s` with both at either parent gives the
 bound `c / 2`, the mass being nonnegative when they take different parents. This is the source's term
-`(1 - γ)² ... + γ² ...` of the line 585, with `(1 - γ)² + γ² ≥ 1/2`. -/
+`(1 - γ)² ... + γ² ...` of the formula of lines 779-787, with `(1 - γ)² + γ² ≥ 1/2`. -/
 theorem half_le_cherryMass_two_reticulation (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1)
     {q : Finset X} {P : X → V} {x y : X} (hxq : x ∈ q) (hyq : y ∈ q) (hxy : x ≠ y) {s : QuartetTree X}
     (hC : ({x, y} : Finset X) ∈ s.val) {h : V} (hhr : h ≠ N.root) (hPx : P x = h) (hPy : P y = h)

@@ -10,9 +10,10 @@ edge, and any two vertices joined by a walk with as many edges as colours separa
 (`External.HusonRuppScornavacca2010.IsSplitNetwork`), when its colours are the splits `K`, each colouring an edge, and
 the labels read the sides of the splits off `Φ`. Along any walk `Φ` changes by the colours of its edges, so a walk is
 at least as long as the number of colours separating its ends: the given walks are the shortest, they use each of these
-colours once, and so does every shortest walk. This is the isometric colouring of the source's proof of Theorem 3 ("If
-`v` and `w` lie in the same connected component of `G_t`, then clearly `d_{G_t}(v, w) = |C_t(v, w)|`"); deleting the
-edges of a colour `c` leaves two components, `c ∈ Φ v` and `c ∉ Φ v`; the graph is bipartite by the parity of `|Φ v|`.
+colours once, and so does every shortest walk. This gives the isometric colouring of the source's proof of Theorem 3
+("Claim: `G_t` is a splits graph with isometric coloring") from the sides, in place of its "by induction, no shortest
+path from `v` to `w` in `G_t` can use other colors" (the departure is described at `CNA.Sides`); deleting the edges of
+a colour `c` leaves two components, `c ∈ Φ v` and `c ∉ Φ v`; the graph is bipartite by the parity of `|Φ v|`.
 -/
 
 @[expose] public noncomputable section

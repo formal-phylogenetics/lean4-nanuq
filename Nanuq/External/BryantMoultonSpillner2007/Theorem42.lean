@@ -10,7 +10,7 @@ public import Nanuq.External.BryantMoultonSpillner2007.Proposition410
   is compatible with the clusters and with `d`, every ordering that FINDORDERING returns is compatible with `d`. The
   source's induction, here on the derivation of `External.BryantMoulton2004.FindOrdering`: the base case (at most
   three nodes, where every split is compatible with every ordering), the reduction case (Propositions 4.3 and 4.4)
-  and the selection case (Corollary 4.9 with Propositions 4.6 and 4.10).
+  and the selection case (Proposition 4.6, Corollary 4.9 and Proposition 4.10).
 -/
 
 @[expose] public noncomputable section
@@ -210,7 +210,7 @@ that is compatible with the collection of clusters `𝒞` and with the split wei
 ordering compatible with the clusters and with it. The source's induction ("first on `|Y|` [...] and then on `|𝒞|`"),
 on the derivation of FINDORDERING: the base case (`lcompat_of_card_le_three`), the reduction case (Proposition 4.3,
 `prop4_3`, gives the hypothesis for the recursive call, and Proposition 4.4, `prop4_4`, the conclusion), and the
-selection case (Corollary 4.9 with Proposition 4.6, `exists_adjacent_clusters`, and Proposition 4.10, `prop4_10`, give
+selection case (Corollary 4.9 and Proposition 4.6, `exists_adjacent_clusters`, and Proposition 4.10, `prop4_10`, give
 the hypothesis for the recursive call). -/
 theorem findOrdering_lcompat (c : ReductionCoeffs) {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞)
     {d : X → X → ℝ} {Θ : List X} (hΘ : FindOrdering c 𝒞 d Θ)

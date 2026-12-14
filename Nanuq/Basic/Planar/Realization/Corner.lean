@@ -14,15 +14,14 @@ so its two darts lie on two faces, which deleting it merges.
 
 @[expose] public noncomputable section
 
-open Set SimpleGraph
-open scoped Classical
+open Set SimpleGraph Complex
 
-namespace RealizationAux
+namespace SimpleGraph.RotationSystem
 
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- The edges of `H ⊔ edge u v` are those of `H` and `uv`. -/
-theorem mem_edgeSet_sup_edge {H : SimpleGraph V} {u v : V} (huv : u ≠ v) {e : Sym2 V} :
+theorem _root_.SimpleGraph.mem_edgeSet_sup_edge {H : SimpleGraph V} {u v : V} (huv : u ≠ v) {e : Sym2 V} :
     e ∈ (H ⊔ edge u v).edgeSet ↔ e ∈ H.edgeSet ∨ e = s(u, v) := by
   rw [edgeSet_sup, edgeSet_edge, Set.mem_union, Set.mem_sdiff, Set.mem_singleton_iff]
   constructor
@@ -34,7 +33,8 @@ theorem mem_edgeSet_sup_edge {H : SimpleGraph V} {u v : V} (huv : u ≠ v) {e : 
     · exact Or.inr ⟨rfl, by simpa [Sym2.mem_diagSet] using huv⟩
 
 /-- Adding an edge of `G` to a subgraph of `G` gives a subgraph of `G`. -/
-theorem sup_edge_le {H : SimpleGraph V} (hH : H ≤ G) {u v : V} (huv : G.Adj u v) : H ⊔ edge u v ≤ G := by
+theorem _root_.SimpleGraph.sup_edge_le {H : SimpleGraph V} (hH : H ≤ G) {u v : V} (huv : G.Adj u v) :
+    H ⊔ edge u v ≤ G := by
   refine sup_le hH fun x y h => ?_
   rw [edge_adj] at h
   obtain ⟨h | h, -⟩ := h
@@ -42,26 +42,26 @@ theorem sup_edge_le {H : SimpleGraph V} (hH : H ≤ G) {u v : V} (huv : G.Adj u 
   · rw [h.1, h.2]; exact huv.symm
 
 /-- Two maps with the same rotation and reversal are equal. -/
-theorem combinatorialMap_ext {D : Type*} {M₁ M₂ : CombinatorialMap D} (h₁ : M₁.rot = M₂.rot)
+private theorem combinatorialMap_ext {D : Type*} {M₁ M₂ : CombinatorialMap D} (h₁ : M₁.rot = M₂.rot)
     (h₂ : M₁.rev = M₂.rev) : M₁ = M₂ := by
   cases M₁; cases M₂; cases h₁; cases h₂; rfl
 
 variable [Finite V] (R : G.RotationSystem)
 
 /-- A deletion depends only on the darts it keeps. -/
-theorem delete_congr {M : CombinatorialMap G.Dart} {T₁ T₂ : Set G.Dart} (h : M.keep T₁ = M.keep T₂) :
+private theorem delete_congr {M : CombinatorialMap G.Dart} {T₁ T₂ : Set G.Dart} (h : M.keep T₁ = M.keep T₂) :
     M.delete T₁ = M.delete T₂ :=
   combinatorialMap_ext (by show M.rot.firstReturn _ = M.rot.firstReturn _; rw [h])
     (by show M.rev.firstReturn _ = M.rev.firstReturn _; rw [h])
 
 omit [Finite V] in
 /-- A dart is kept by the restriction to `H` iff its edge is an edge of `H`. -/
-theorem mem_keep_restrict {H : SimpleGraph V} {x : G.Dart} :
+private theorem mem_keep_restrict {H : SimpleGraph V} {x : G.Dart} :
     x ∈ R.toMap.keep {x : G.Dart | x.edge ∉ H.edgeSet} ↔ x.edge ∈ H.edgeSet := by
   rw [keep_restrict]; rfl
 
 /-- Two darts of `H` at one vertex are at one vertex of the restricted map. -/
-theorem sameVertex_restrict {H : SimpleGraph V} {x x' : G.Dart} (hx : x.edge ∈ H.edgeSet)
+private theorem sameVertex_restrict {H : SimpleGraph V} {x x' : G.Dart} (hx : x.edge ∈ H.edgeSet)
     (hx' : x'.edge ∈ H.edgeSet) (h : x.fst = x'.fst) : (restrict R H).SameVertex x x' := by
   unfold restrict
   rw [CombinatorialMap.sameVertex_delete_iff _ ((mem_keep_restrict R).2 hx) ((mem_keep_restrict R).2 hx')]
@@ -114,7 +114,7 @@ theorem corner_spec {H : SimpleGraph V} {u v : V} (huv : G.Adj u v) (hn : ¬ H.A
   exact haH (this ▸ hy''e)
 
 /-- In the map of a connected spanning subgraph with the edge `uv` added, the new edge is not a bridge. -/
-theorem not_isBridge_restrict {H : SimpleGraph V} (hH : H ≤ G) (hconn : H.Preconnected) {u v : V}
+private theorem not_isBridge_restrict {H : SimpleGraph V} (hH : H ≤ G) (hconn : H.Preconnected) {u v : V}
     (huv : G.Adj u v) (hn : ¬ H.Adj u v) : ¬ (restrict R (H ⊔ edge u v)).IsBridge ⟨(u, v), huv⟩ := by
   set H' := H ⊔ edge u v
   set M' := restrict R H'
@@ -209,7 +209,7 @@ theorem sameFace_corners (hR : R.IsPlanar) {H : SimpleGraph V} (hH : H ≤ G) (h
     refine ⟨?_, ?_⟩
     · rw [hrevz]; exact hdne' z hzH
     · rw [M'.rev_rev]; exact hdne z hzH
-  have hdel := (CombinatorialMap.sameFace_delete_iff ha hnf hky hkz).2 (Or.inr ⟨Or.inl hyf, Or.inr hzf⟩)
+  have hdel := (CombinatorialMap.sameFace_delete_iff hnf hky hkz).2 (Or.inr ⟨Or.inl hyf, Or.inr hzf⟩)
   -- deleting the new edge gives the restriction to `H`
   have hM : M'.delete {a} = restrict R H := by
     show (R.toMap.delete _).delete {a} = R.toMap.delete _
@@ -236,4 +236,4 @@ theorem sameFace_corners (hR : R.IsPlanar) {H : SimpleGraph V} (hH : H ≤ G) (h
   rw [← hfaceH y hyH, ← hfaceH z hzH]
   exact (Equiv.Perm.sameCycle_apply_left.2 (Equiv.Perm.sameCycle_apply_right.2 hdel))
 
-end RealizationAux
+end SimpleGraph.RotationSystem

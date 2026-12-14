@@ -15,13 +15,13 @@ is an outer-labelled planar splits graph on the other splits (`Nanuq.SGC.exists_
 ## The argument
 
 The argument is the plan of `Nanuq.exists_contract`, on the combinatorial map of the drawing
-(`SimpleGraph.PlaneDrawing.rotationSystem`). The colour class of `s` is a matching, so its classes are its edges and
-the other vertices (`Nanuq.SGC.contractRel_iff`). Contracting its edges in the map keeps the faces, without the
-contracted darts (`CombinatorialMap.setOf_sameFace_contract`), and identifies the ends of each contracted edge
-(`Nanuq.SGC.sameVertex_contract_matching_iff`). Two edges then joining the same two classes form a square with two
-edges of colour `s`, so they have one colour (`Nanuq.SGC.color_eq_of_square`) and bound a digon
-(`Nanuq.SGC.exists_square_face`); one edge of each such pair is removed (`Nanuq.SGC.digon_deletions`). The result is
-the map of a rotation system of the contracted graph of Huson, Rupp and Scornavacca
+(`SimpleGraph.PlaneDrawing.rotationSystem`). The colour class of `s` is a matching, so its classes are its edges and the
+other vertices (`External.HusonRuppScornavacca2010.contractRel_iff`). Contracting its edges in the map keeps the faces,
+without the contracted darts (`CombinatorialMap.setOf_sameFace_contract`), and identifies the ends of each contracted
+edge (`Nanuq.SGC.sameVertex_contract_matching_iff`). Two edges then joining the same two classes form a square with two
+edges of colour `s`, so they have one colour (`External.HusonRuppScornavacca2010.color_eq_of_square`) and bound a digon
+(`Nanuq.SGC.exists_square_face`); one edge of each such pair is removed (`Nanuq.SGC.digon_deletions`). The result is the
+map of a rotation system of the contracted graph of Huson, Rupp and Scornavacca
 (`SimpleGraph.RotationSystem.exists_toMap_eq_comap`), planar, which is drawn with the face of the outer face of the
 splits graph unbounded (`SimpleGraph.RotationSystem.exists_planeDrawing`). It is a splits graph on the other splits
 (`External.HusonRuppScornavacca2010.isSplitNetwork_contractSplit`); its frontier edges come from frontier edges of the
@@ -130,11 +130,11 @@ theorem exists_contract_one (h : Nanuq.IsOuterLabelledPlanarSplitsGraph S G σ l
     intro u w
     rw [Quotient.eq]
     show contractRel G κ sH u w ↔ _
-    rw [contractRel_iff hb hc hi, hsH]
+    rw [contractRel_iff hb hi, hsH]
   have hm : ∀ u v w, G.Adj u v → G.Adj u w → σ s(u, v) = s → σ s(u, w) = s → v = w := by
     intro u v w huv huw h1 h2
     by_contra hvw
-    exact color_ne_of_adj_adj hb hc hi huv huw hvw ((hκ _ _).2 (h1.trans h2.symm))
+    exact color_ne_of_adj_adj hb hi huv huw hvw ((hκ _ _).2 (h1.trans h2.symm))
   -- the contracted graph of Huson, Rupp and Scornavacca
   set GQ := (contractSplit G κ lab sH).1 with hGQdef
   set σQ : Sym2 (Quotient (contractSetoid G κ sH)) → Nanuq.Split X :=
@@ -179,7 +179,7 @@ theorem exists_contract_one (h : Nanuq.IsOuterLabelledPlanarSplitsGraph S G σ l
     intro u v u' v' huv huv' hσ hσ' h1 h2
     rcases hsq u v u' v' huv huv' hσ hσ' h1 h2 with ⟨rfl, rfl⟩ | ⟨ha, hb', hsa, hsb⟩
     · rfl
-    · refine (hκ _ _).1 (color_eq_of_square hb hc hi huv ha hb' huv' ?_ ((hκ _ _).2 (hsa.trans hsb.symm)))
+    · refine (hκ _ _).1 (color_eq_of_square hb hi huv ha hb' huv' ?_ ((hκ _ _).2 (hsa.trans hsb.symm)))
       rw [Ne, hκ, hsa]
       exact hσ
   set E₀ : Set (Sym2 W) := {e | e ∈ G.edgeSet ∧ σ e ≠ s} with hE₀

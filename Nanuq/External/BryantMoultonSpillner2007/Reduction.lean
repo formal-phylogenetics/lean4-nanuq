@@ -687,15 +687,18 @@ theorem prop4_4_core (c : ReductionCoeffs) {x y z a b : X} {R L R' : List X} (hN
 
 /-- **Proposition 4.4**: "The ordering `Θ` is compatible with collection `𝒞` and with the distance function `d`", for
 `Θ` the expansion (line 14 of FINDORDERING, (2) of the source) of an ordering `Θ'` compatible with the reduced
-distance, `Θ₀` an ordering compatible with `d` with the neighbours `x, y, z`. The source's proof: for a split `S` of
-positive weight with a side `A = {y_i, …, y_j}` of `Θ₀ = x, y, z, y₄, …, yₙ` (here the side avoiding `x`),
+distance, `Θ₀` an ordering compatible with `d` with the neighbours `x, y, z`. The source's proof takes a split `S` of
+positive weight and its side `A = {y_i, …, y_j}` of `Θ₀ = x, y, z, y₄, …, yₙ` avoiding `yₙ`. The side `A` here avoids
+`x`, so a side here holding `yₙ` is the complement of a side of the source, `{x, …, y_{i-1}}`. The cases:
 
-* `A ⊆ {y, z}`, or `A` holds every node but `x`, or `x, y`, or `x, y, z` (the source's Case 1 and the cases with
-  `i = 1`, `j < n` read on the other side): `S` is compatible with `Θ`, where `x, y, z` are neighbours;
-* `A = {y, z, y₄, …, y_j}` or `{z, y₄, …, y_j}` (the source's Cases 2 and 3): the reduced split
+* `A ⊆ {y, z}`, or `A` holds every node but `x`, or `x, y`, or `x, y, z` (the source's Case 1, `j ≤ 3`, the last three
+  read on the other side): `S` is compatible with `Θ`, where `x, y, z` are neighbours;
+* `A = {y, z, y₄, …, y_j}` or `{z, y₄, …, y_j}`, `A` not holding `yₙ` (the source's Case 3): the reduced split
   `{z, y₄, …, y_j}` has the weight `(α + β) ω({y, …, y_j}) + (β + γ) ω({z, …, y_j}) > 0` (`sw_dred_one`);
-* `A = {y₄, …, y_j}` (Case 4): `ω' ≥ ω(S)` (`sw_dred_two`); `A = {y_i, …, y_j}`, `i ≥ 5` (Case 5): `ω' = ω(S)`, or
-  `ω' ≥ ω(S)` when `A` holds `yₙ` (`sw_dred_ge`, `sw_dred_last`);
+* `A = {y₄, …, y_j}`, not holding `yₙ` (Case 4): `ω' ≥ ω(S)` (`sw_dred_two`); `A = {y_i, …, y_j}`, `i ≥ 5`, not
+  holding `yₙ` (Case 5): `ω' = ω(S)` (`sw_dred_ge`);
+* `A = {y_i, …, yₙ}`, `i ≥ 5` (the source's Case 2, read on the other side: `{x, …, y_{i-1}}`, `i - 1 ≥ 4`):
+  `ω' ≥ ω(S)` by Kalmanson's inequality, as the source computes (`sw_dred_last`);
 
 so the reduced split has positive weight, is compatible with `Θ'` (`isRun_or_sdiff`, the uniqueness of the
 representation), and `S` is compatible with `Θ` (`isRun_expand`). -/

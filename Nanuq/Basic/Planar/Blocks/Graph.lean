@@ -10,8 +10,9 @@ public import Mathlib.Order.Preorder.Finite
 # Ears and blocks
 
 Diestel, *Graph Theory* (GTM 173), Section 3.1. A 2-connected graph is built from a cycle by adding ears, paths whose
-ends lie in the graph built so far and whose other vertices and edges do not (**Proposition 3.1.1**). A cycle that
-meets a maximal 2-connected subgraph in two vertices lies in it.
+ends lie in the graph built so far and whose other vertices and edges do not (**Proposition 3.1.1**, the direction from
+2-connected to built from a cycle, which Proposition 4.2.6 uses). A cycle that meets a maximal 2-connected subgraph in
+two vertices lies in it.
 
 ## Main definitions
 
@@ -19,15 +20,13 @@ meets a maximal 2-connected subgraph in two vertices lies in it.
 
 ## Main results
 
-* `SimpleGraph.Blocks.earBuilt_top`: **Proposition 3.1.1** (Diestel), a 2-connected graph is built from a cycle by
-  adding ears.
+* `SimpleGraph.Blocks.earBuilt_top`: **Proposition 3.1.1** (Diestel), the direction used: a 2-connected graph is built
+  from a cycle by adding ears.
 * `SimpleGraph.Blocks.toSubgraph_le_of_isMaximalTwoConnected`: a cycle with two vertices in a maximal 2-connected
   subgraph lies in it.
 -/
 
 @[expose] public section
-
-open scoped Classical
 
 namespace SimpleGraph
 
@@ -63,7 +62,7 @@ theorem not_isBridge_of_isTwoConnected (hG : G.IsTwoConnected) (u w : V) : ¬ G.
   exact hb (r₁.trans r₂)
 
 /-- A 2-connected graph contains a cycle: it has an edge, and no edge is a bridge. -/
-theorem exists_isCycle_of_isTwoConnected (hG : G.IsTwoConnected) : ∃ u, ∃ c : G.Walk u u, c.IsCycle := by
+private theorem exists_isCycle_of_isTwoConnected (hG : G.IsTwoConnected) : ∃ u, ∃ c : G.Walk u u, c.IsCycle := by
   obtain ⟨a, b, -, hab, -, -⟩ := hG.1
   obtain ⟨p⟩ := hG.2.1.preconnected a b
   cases p with
@@ -95,6 +94,7 @@ theorem connected_induce_compl_iff {K : G.Subgraph} (v : K.verts) :
 /-- Removing a vertex from the subgraph of a cycle leaves a connected subgraph. -/
 theorem connected_deleteVerts_toSubgraph {u : V} {c : G.Walk u u} (hc : c.IsCycle) (v : V) :
     (c.toSubgraph.deleteVerts {v}).Connected := by
+  classical
   by_cases hv : v ∈ c.support
   · have key : ∀ c' : G.Walk v v, c'.IsCycle → (c'.toSubgraph.deleteVerts {v}).Connected := by
       intro c' hc'c
@@ -162,11 +162,13 @@ theorem connected_deleteVerts_toSubgraph {u : V} {c : G.Walk u u} (hc : c.IsCycl
     rw [this]
     exact c.toSubgraph_connected
 
+end Blocks
+
 /-- Removing a vertex from a 2-connected subgraph leaves a connected subgraph. -/
-theorem connected_deleteVerts_of_isTwoConnected {B : G.Subgraph} (hB : B.coe.IsTwoConnected) (v : V) :
+theorem Subgraph.connected_deleteVerts_of_isTwoConnected {B : G.Subgraph} (hB : B.coe.IsTwoConnected) (v : V) :
     (B.deleteVerts {v}).Connected := by
   by_cases hv : v ∈ B.verts
-  · exact (connected_induce_compl_iff ⟨v, hv⟩).1 (hB.2.2 ⟨v, hv⟩)
+  · exact (Blocks.connected_induce_compl_iff ⟨v, hv⟩).1 (hB.2.2 ⟨v, hv⟩)
   · have : B.deleteVerts {v} = B := by
       rw [← Subgraph.deleteVerts_inter_verts_left_eq]
       convert Subgraph.deleteVerts_empty
@@ -177,8 +179,10 @@ theorem connected_deleteVerts_of_isTwoConnected {B : G.Subgraph} (hB : B.coe.IsT
     rw [this]
     exact Subgraph.connected_iff'.2 hB.2.1
 
+namespace Blocks
+
 /-- Deleting vertices from a union of subgraphs deletes them from each. -/
-theorem deleteVerts_sup (H K : G.Subgraph) (s : Set V) :
+private theorem deleteVerts_sup (H K : G.Subgraph) (s : Set V) :
     (H ⊔ K).deleteVerts s = H.deleteVerts s ⊔ K.deleteVerts s := by
   ext
   · simp [Set.union_sdiff_distrib]
@@ -196,6 +200,7 @@ theorem deleteVerts_sup (H K : G.Subgraph) (s : Set V) :
 theorem toSubgraph_le_of_isMaximalTwoConnected {B : G.Subgraph} (hB : B.IsMaximalTwoConnected) {u : V}
     {c : G.Walk u u} (hc : c.IsCycle) {a b : V} (ha : a ∈ c.support) (hb : b ∈ c.support) (haB : a ∈ B.verts)
     (hbB : b ∈ B.verts) (hab : a ≠ b) : c.toSubgraph ≤ B := by
+  classical
   set B' := B ⊔ c.toSubgraph
   have hle : B ≤ B' := le_sup_left
   suffices h2 : B'.coe.IsTwoConnected by
@@ -208,7 +213,7 @@ theorem toSubgraph_le_of_isMaximalTwoConnected {B : G.Subgraph} (hB : B.IsMaxima
       c.toSubgraph_connected.preconnected ⟨a, haB, (Walk.mem_verts_toSubgraph c).2 ha⟩)
   · intro v
     rw [connected_induce_compl_iff, deleteVerts_sup]
-    have h₁ := connected_deleteVerts_of_isTwoConnected hB.1 v
+    have h₁ := Subgraph.connected_deleteVerts_of_isTwoConnected hB.1 v
     have h₂ := connected_deleteVerts_toSubgraph hc v
     have key : ∀ w, w ∈ c.support → w ∈ B.verts → w ≠ v →
         ((B.deleteVerts {(v : V)}) ⊔ (c.toSubgraph.deleteVerts {(v : V)})).Connected := fun w hw hwB hwv =>
@@ -229,7 +234,7 @@ inductive EarBuilt : G.Subgraph → Prop
       EarBuilt (H ⊔ P.toSubgraph)
 
 /-- A subgraph built from a cycle has two distinct vertices. -/
-theorem EarBuilt.exists_ne {H : G.Subgraph} (hH : EarBuilt H) : ∃ a ∈ H.verts, ∃ b ∈ H.verts, a ≠ b := by
+private theorem EarBuilt.exists_ne {H : G.Subgraph} (hH : EarBuilt H) : ∃ a ∈ H.verts, ∃ b ∈ H.verts, a ≠ b := by
   induction hH with
   | cycle c hc =>
     cases c with
@@ -242,7 +247,7 @@ theorem EarBuilt.exists_ne {H : G.Subgraph} (hH : EarBuilt H) : ∃ a ∈ H.vert
 
 /-- Along a path to a vertex of `S`, the first vertex of `S`: a path from the start to a vertex `c` of `S`, through
 vertices of the given one, meeting `S` only in `c`. -/
-theorem exists_isPath_first (S : Set V) {a b : V} (p : G.Walk a b) (hp : p.IsPath) (hb : b ∈ S) :
+private theorem exists_isPath_first (S : Set V) {a b : V} (p : G.Walk a b) (hp : p.IsPath) (hb : b ∈ S) :
     ∃ c ∈ S, ∃ q : G.Walk a c, q.IsPath ∧ q.support ⊆ p.support ∧ ∀ v ∈ q.support, v ∈ S → v = c := by
   induction p with
   | nil =>
@@ -262,7 +267,7 @@ theorem exists_isPath_first (S : Set V) {a b : V} (p : G.Walk a b) (hp : p.IsPat
       · exact hqS v hv hvS
 
 /-- A walk from a vertex outside `S` to a vertex of `S` has an edge from outside `S` into `S`. -/
-theorem exists_adj_of_walk (S : Set V) {a b : V} (p : G.Walk a b) (ha : a ∉ S) (hb : b ∈ S) :
+private theorem exists_adj_of_walk (S : Set V) {a b : V} (p : G.Walk a b) (ha : a ∉ S) (hb : b ∈ S) :
     ∃ x ∉ S, ∃ y ∈ S, G.Adj x y := by
   induction p with
   | nil => exact absurd hb ha
@@ -272,7 +277,7 @@ theorem exists_adj_of_walk (S : Set V) {a b : V} (p : G.Walk a b) (ha : a ∉ S)
     · exact ih ha' hb
 
 /-- If only the end `c` of a walk `q` is a vertex of `H`, no edge of `q` is an edge of `H`. -/
-theorem notMem_edgeSet_of_support {H : G.Subgraph} {a c : V} (q : G.Walk a c)
+private theorem notMem_edgeSet_of_support {H : G.Subgraph} {a c : V} (q : G.Walk a c)
     (hq : ∀ v ∈ q.support, v ∈ H.verts → v = c) : ∀ e ∈ q.edges, e ∉ H.edgeSet := by
   intro e he heH
   induction e using Sym2.ind with
@@ -284,13 +289,15 @@ theorem notMem_edgeSet_of_support {H : G.Subgraph} {a c : V} (q : G.Walk a c)
     have hyc := hq y hy (H.edge_vert (H.adj_symm heH))
     exact hxy (hxc.trans hyc.symm)
 
-/-- **Proposition 3.1.1** (Diestel). A 2-connected graph is built from a cycle by adding ears.
+/-- **Proposition 3.1.1** (Diestel), the direction used: a 2-connected graph is built from a cycle by adding ears.
+Diestel's proposition is an equivalence; Proposition 4.2.6 uses this direction only.
 
 Diestel's proof: `G` contains a cycle, so it has a maximal subgraph `H` built from a cycle by adding ears. An edge of
 `G` between two vertices of `H` that is not in `H` would be an ear, so `H` is induced. If `H ≠ G`, then by the
 connectedness of `G` there is an edge `vw` with `v ∉ H` and `w ∈ H`; as `G` is 2-connected, `G - w` contains a path
 `P` from `v` to `H`, and `wvP` is an ear of `H`, contradicting the maximality of `H`. -/
 theorem earBuilt_top [Finite V] (hG : G.IsTwoConnected) : EarBuilt (⊤ : G.Subgraph) := by
+  classical
   obtain ⟨u, c, hc⟩ := exists_isCycle_of_isTwoConnected hG
   obtain ⟨H, hH, hmax⟩ := Set.Finite.exists_maximal (s := {H : G.Subgraph | EarBuilt H}) (Set.toFinite _)
     ⟨_, EarBuilt.cycle c hc⟩
@@ -363,7 +370,7 @@ theorem earBuilt_top [Finite V] (hG : G.IsTwoConnected) : EarBuilt (⊤ : G.Subg
 /-! ### Cycles and paths -/
 
 /-- The start of a path is not among its later vertices. -/
-theorem notMem_support_tail {a b : V} {p : G.Walk a b} (hp : p.IsPath) : a ∉ p.support.tail := by
+private theorem notMem_support_tail {a b : V} {p : G.Walk a b} (hp : p.IsPath) : a ∉ p.support.tail := by
   have h := hp.support_nodup
   rw [← Walk.cons_tail_support, List.nodup_cons] at h
   exact h.1
@@ -406,12 +413,15 @@ theorem isCycle_append_reverse {x y : V} (p q : G.Walk x y) (hp : p.IsPath) (hq 
         | cons _ _ => simp at h
     exact hep hep'
 
+end Blocks
+
 /-- A cycle through two distinct vertices `x` and `y` is the union of two paths from `x` to `y` that meet only in `x`
 and `y` and have no common edge. -/
 theorem exists_split_cycle {u : V} {C : G.Walk u u} (hC : C.IsCycle) {x y : V} (hx : x ∈ C.support)
     (hy : y ∈ C.support) (hxy : x ≠ y) :
     ∃ C₁ C₂ : G.Walk x y, C₁.IsPath ∧ C₂.IsPath ∧ C₁.toSubgraph ⊔ C₂.toSubgraph = C.toSubgraph ∧
       (∀ w ∈ C₁.support, w ∈ C₂.support → w = x ∨ w = y) ∧ ∀ e ∈ C₁.edges, e ∉ C₂.edges := by
+  classical
   set c' := C.rotate x hx
   have hc' : c'.IsCycle := hC.rotate hx
   have hsub : c'.toSubgraph = C.toSubgraph := Walk.toSubgraph_rotate C hx
@@ -445,7 +455,5 @@ theorem exists_split_cycle {u : V} {C : G.Walk u u} (hC : C.IsCycle) {x y : V} (
     have hnd := hcyc.edges_nodup
     rw [Walk.edges_append, List.nodup_append'] at hnd
     exact hnd.2.2 he₁ he₂
-
-end Blocks
 
 end SimpleGraph

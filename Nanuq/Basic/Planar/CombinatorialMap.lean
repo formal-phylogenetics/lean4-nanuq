@@ -8,11 +8,12 @@ public import Nanuq.Basic.Planar.CombinatorialMap.Orbits
 /-!
 # Combinatorial maps
 
-An embedding of a graph in an orientable surface is described, up to homeomorphism, by its rotation system: the
-anticlockwise order of the edges at each vertex (Mohar, Thomassen, *Graphs on Surfaces*, Chapter 3). On
-darts (half-edges) this is a combinatorial map: a permutation `rot`, whose cycles are the vertices, and an involution
-`rev`, whose 2-cycles are the edges. The faces are the cycles of `face = rot * rev`: the boundary walk of a face leaves
-`x` along its edge and turns, at the other end, to the next dart in the rotation. Loops and parallel edges are
+An embedding of a graph in an orientable surface is described, up to homeomorphism, by its rotation system, the
+anticlockwise order of the edges at each vertex, and its faces are traced by the face traversal procedure (Mohar,
+Thomassen, *Graphs on Surfaces*, Chapter 3). The encoding here is the formalization's own: a combinatorial map on
+darts (half-edges), a permutation `rot`, whose cycles are the vertices, and an involution `rev`, whose 2-cycles are
+the edges. The faces are the cycles of `face = rot * rev`, the face traversal procedure: the boundary walk of a face
+leaves `x` along its edge and turns, at the other end, to the next dart in the rotation. Loops and parallel edges are
 allowed, so that edges can be deleted and contracted freely.
 
 The points fixed by `rev` are not darts, and `rot` fixes them: deleting or contracting edges makes their darts such
@@ -67,8 +68,6 @@ dual. The counting tools are in `Nanuq.Basic.Planar.CombinatorialMap.Orbits`.
 
 @[expose] public noncomputable section
 
-open scoped Classical
-
 namespace Equiv.Perm
 
 variable {α : Type*} [Finite α]
@@ -77,6 +76,7 @@ variable {α : Type*} [Finite α]
 theorem exists_pos_pow_apply_mem (f : Perm α) {s : Set α} {x : α} (hx : x ∈ s) : ∃ k, 0 < k ∧ (f ^ k) x ∈ s :=
   ⟨orderOf f, (isOfFinOrder_of_finite f).orderOf_pos, by rw [pow_orderOf_eq_one]; exact hx⟩
 
+open scoped Classical in
 /-- The return time of `x` to `s` under `f`: the least `k > 0` with `f ^ k x ∈ s`, and `0` if there is none. -/
 def returnTime (f : Perm α) (s : Set α) (x : α) : ℕ :=
   if h : ∃ k, 0 < k ∧ (f ^ k) x ∈ s then Nat.find h else 0
@@ -84,10 +84,12 @@ def returnTime (f : Perm α) (s : Set α) (x : α) : ℕ :=
 theorem returnTime_spec (f : Perm α) {s : Set α} {x : α} (hx : x ∈ s) :
     0 < returnTime f s x ∧ (f ^ returnTime f s x) x ∈ s ∧
       ∀ k, 0 < k → k < returnTime f s x → (f ^ k) x ∉ s := by
+  classical
   have h := exists_pos_pow_apply_mem f hx
   simp only [returnTime, h, ↓reduceDIte]
   exact ⟨(Nat.find_spec h).1, (Nat.find_spec h).2, fun k hk hlt hmem => Nat.find_min h hlt ⟨hk, hmem⟩⟩
 
+open scoped Classical in
 theorem firstReturn_bijective (f : Perm α) (s : Set α) :
     Function.Bijective fun x => if x ∈ s then (f ^ returnTime f s x) x else x := by
   rw [← Finite.injective_iff_bijective]
@@ -113,14 +115,17 @@ theorem firstReturn_bijective (f : Perm α) (s : Set α) :
   · exact absurd (hxy.symm ▸ (returnTime_spec f hy).2.1) hx
   · exact hxy
 
+open scoped Classical in
 /-- The first-return map of `f` to `s`, the permutation that `f` induces on `s`: a point `x` of `s` goes to the first
 of `f x, f² x, …` that lies in `s`, and the points outside `s` stay. -/
 def firstReturn (f : Perm α) (s : Set α) : Perm α :=
   Equiv.ofBijective _ (firstReturn_bijective f s)
 
+open scoped Classical in
 theorem firstReturn_apply_of_notMem (f : Perm α) {s : Set α} {x : α} (hx : x ∉ s) : f.firstReturn s x = x := by
   simp [firstReturn, hx]
 
+open scoped Classical in
 theorem firstReturn_apply_of_mem (f : Perm α) {s : Set α} {x : α} (hx : x ∈ s) (hfx : f x ∈ s) :
     f.firstReturn s x = f x := by
   have h1 : returnTime f s x = 1 := by
@@ -129,11 +134,13 @@ theorem firstReturn_apply_of_mem (f : Perm α) {s : Set α} {x : α} (hx : x ∈
     exact hmin 1 Nat.one_pos (by omega) (by simpa using hfx)
   simp [firstReturn, hx, h1]
 
+open scoped Classical in
 /-- The points strictly between `x` and `y` on the cycle of `f` through `x`: `f x, f² x, …`, up to and without the
 first return to `y`; empty when `y` is not on that cycle. -/
 def between (f : Perm α) (x y : α) : Set α :=
   {z | ∃ i, 0 < i ∧ i < returnTime f {y} x ∧ (f ^ i) x = z}
 
+open scoped Classical in
 /-- The first-return map at a point of `s`: the iterate of `f` at the return time. -/
 theorem firstReturn_apply (f : Perm α) {s : Set α} {x : α} (hx : x ∈ s) :
     f.firstReturn s x = (f ^ returnTime f s x) x := by
@@ -144,6 +151,7 @@ omit [Finite α] in
 theorem returnTime_spec_of_exists (f : Perm α) {s : Set α} {x : α} (h : ∃ k, 0 < k ∧ (f ^ k) x ∈ s) :
     0 < returnTime f s x ∧ (f ^ returnTime f s x) x ∈ s ∧
       ∀ k, 0 < k → k < returnTime f s x → (f ^ k) x ∉ s := by
+  classical
   simp only [returnTime, h, ↓reduceDIte]
   exact ⟨(Nat.find_spec h).1, (Nat.find_spec h).2, fun k hk hlt hmem => Nat.find_min h hlt ⟨hk, hmem⟩⟩
 
@@ -297,6 +305,7 @@ theorem firstReturn_mul (f g : Perm α) {s : Set α} (hgs : ∀ x ∈ s, g x ∈
     exact rmin i hi hlt
   · rw [firstReturn_apply_of_notMem _ hx, mul_apply, hg x hx, firstReturn_apply_of_notMem _ hx]
 
+open scoped Classical in
 /-- Inserting a fixed point `p` after `q` and returning to the other points gives back `f`. -/
 theorem firstReturn_mul_swap_compl (f : Perm α) {p : α} (hp : f p = p) (q : α) :
     (f * swap q p).firstReturn {p}ᶜ = f := by
@@ -397,6 +406,7 @@ theorem mem_between_apply_iff (hne : p ≠ q) (h : σ.SameCycle q p) (u : α) :
     · exact ⟨_, h0, by omega, hk⟩
     · exact ⟨i, hi, by omega, rfl⟩
 
+open scoped Classical in
 /-- In `σ * swap p q`, the iterates of `p` follow those of `q` under `σ` until `p` comes back. -/
 theorem pow_mul_swap_apply_left (h : σ.SameCycle q p) {i : ℕ} (hi : 0 < i)
     (hik : i ≤ returnTime σ {p} q) : ((σ * swap p q) ^ i) p = (σ ^ i) q := by
@@ -409,6 +419,7 @@ theorem pow_mul_swap_apply_left (h : σ.SameCycle q p) {i : ℕ} (hi : 0 < i)
     · rw [pow_succ', mul_apply, ih hi' (by omega), mul_apply,
         swap_apply_of_ne_of_ne (hminp i hi' (by omega)) (hminq i hi' (by omega)), pow_succ' σ, mul_apply]
 
+open scoped Classical in
 /-- In `σ * swap p q`, with `p ≠ q` on one cycle of `σ`, the cycle of `p` is `p` and the points strictly between `q`
 and `p`. -/
 theorem sameCycle_mul_swap_left_iff (hne : p ≠ q) (h : σ.SameCycle p q) (u : α) :
@@ -421,7 +432,8 @@ theorem sameCycle_mul_swap_left_iff (hne : p ≠ q) (h : σ.SameCycle p q) (u : 
   constructor
   · intro hu
     obtain ⟨n, rfl⟩ := hu.exists_nat_pow_eq
-    rw [pow_apply_eq_pow_mod_apply hper n]
+    rw [show ((σ * swap p q) ^ n) p = ((σ * swap p q) ^ (n % returnTime σ {p} q)) p from
+      ((show Function.IsPeriodicPt (σ * swap p q) (returnTime σ {p} q) p from hper).iterate_mod_apply n).symm]
     rcases Nat.eq_zero_or_pos (n % returnTime σ {p} q) with h0' | hpos
     · left
       rw [h0', pow_zero, one_apply]
@@ -433,6 +445,7 @@ theorem sameCycle_mul_swap_left_iff (hne : p ≠ q) (h : σ.SameCycle p q) (u : 
     · rw [← pow_mul_swap_apply_left h' hi hlt.le]
       exact sameCycle_pow_apply _ _ _
 
+open scoped Classical in
 /-- In `σ * swap p q`, with `p ≠ q` on one cycle of `σ`, the points `p` and `q` are on different cycles. -/
 theorem not_sameCycle_mul_swap (hne : p ≠ q) (h : σ.SameCycle p q) : ¬ (σ * swap p q).SameCycle p q := by
   rw [sameCycle_mul_swap_left_iff hne h]
@@ -440,6 +453,7 @@ theorem not_sameCycle_mul_swap (hne : p ≠ q) (h : σ.SameCycle p q) : ¬ (σ *
   · exact hne h'.symm
   · exact (mem_between h.symm h').2.2 rfl
 
+open scoped Classical in
 /-- In `σ * swap p q`, with `p ≠ q` on one cycle of `σ`, each point of that cycle follows `p` or `q`. -/
 theorem sameCycle_mul_swap_or {w : α} (hw : σ.SameCycle p w) :
     (σ * swap p q).SameCycle p w ∨ (σ * swap p q).SameCycle q w := by
@@ -461,6 +475,7 @@ theorem sameCycle_mul_swap_or {w : α} (hw : σ.SameCycle p w) :
     rw [show σ ((σ ^ n) p) = (σ * swap p q) ((σ ^ n) p) by rw [mul_apply, swap_apply_of_ne_of_ne hp hq']]
     exact ih.imp sameCycle_apply_right.2 sameCycle_apply_right.2
 
+open scoped Classical in
 /-- Multiplying `σ` on the right by the transposition of two distinct points of one cycle splits this cycle in two:
 `p` with the points strictly between `q` and `p`, and `q` with those strictly between `p` and `q`. -/
 theorem sameCycle_mul_swap_iff_of_sameCycle (hne : p ≠ q) (h : σ.SameCycle p q) (u v : α) :
@@ -492,6 +507,7 @@ theorem sameCycle_mul_swap_iff_of_sameCycle (hne : p ≠ q) (h : σ.SameCycle p 
     · exact hu.symm.trans hv
     · exact hu.symm.trans hv
 
+open scoped Classical in
 /-- Inserting a fixed point `q` after `p` keeps the cycles of the other points. -/
 theorem sameCycle_mul_swap_iff_of_apply_eq (hq : σ q = q) (hpq : p ≠ q) {u v : α} (hu : u ≠ q) (hv : v ≠ q) :
     (σ * swap p q).SameCycle u v ↔ σ.SameCycle u v := by
@@ -509,9 +525,11 @@ end Split
 
 end Equiv.Perm
 
-/-- A combinatorial map (Mohar, Thomassen, Chapter 3): a permutation `rot` of the darts, whose cycles are
-the vertices (the darts at a vertex, in anticlockwise order), and an involution `rev`, whose 2-cycles are the edges
-(the two darts of an edge). The points fixed by `rev` are not darts, and `rot` fixes them. -/
+/-- A combinatorial map: a permutation `rot` of the darts, whose cycles are the vertices (the darts at a vertex, in
+anticlockwise order), and an involution `rev`, whose 2-cycles are the edges (the two darts of an edge). The points
+fixed by `rev` are not darts, and `rot` fixes them. This encoding of a rotation system as a pair of permutations, with
+the non-darts among the points, is the formalization's own; Mohar and Thomassen, *Graphs on Surfaces*, Chapter 3,
+give the rotation systems and the face traversal procedure (`face`). -/
 structure CombinatorialMap (D : Type*) where
   /-- The next dart anticlockwise at the same vertex. -/
   rot : Equiv.Perm D
@@ -591,6 +609,7 @@ theorem rot_mem_darts_iff {x : D} : M.rot x ∈ M.darts ↔ x ∈ M.darts := by
 /-- The Euler genus `2C - (V - E + F)`: twice the sum of the genera of the components. -/
 def eulerGenus : ℤ := 2 * M.components.ncard - M.eulerChar
 
+open scoped Classical in
 /-- The map pulled back along an injection `f : D' → D` whose range contains the darts. -/
 def comap {D' : Type*} (f : D' → D) (hf : Function.Injective f) (h : M.darts ⊆ Set.range f) :
     CombinatorialMap D' where
@@ -627,6 +646,7 @@ def comap {D' : Type*} (f : D' → D) (hf : Function.Injective f) (h : M.darts �
     apply hf
     simpa [Equiv.permCongr_apply, Equiv.apply_ofInjective_symm] using M.rot_eq_self _ h1
 
+open scoped Classical in
 theorem swap_mul_rev_involutive {a b : D} (ha : M.rev a = a) (hb : M.rev b = b) (x : D) :
     (Equiv.swap a b * M.rev) ((Equiv.swap a b * M.rev) x) = x := by
   simp only [Equiv.Perm.mul_apply]
@@ -640,6 +660,7 @@ theorem swap_mul_rev_involutive {a b : D} (ha : M.rev a = a) (hb : M.rev b = b) 
   have h2 : M.rev x ≠ b := fun h' => hxb (by rw [← M.rev_rev x, h', hb])
   rw [Equiv.swap_apply_of_ne_of_ne h1 h2, M.rev_rev, Equiv.swap_apply_of_ne_of_ne hxa hxb]
 
+open scoped Classical in
 theorem eq_of_swap_mul_rev_eq {a b x : D} (ha : M.rev a = a) (hb : M.rev b = b) (hab : a ≠ b)
     (h : (Equiv.swap a b * M.rev) x = x) : x ≠ a ∧ x ≠ b ∧ M.rev x = x := by
   simp only [Equiv.Perm.mul_apply] at h
@@ -656,6 +677,7 @@ theorem eq_of_swap_mul_rev_eq {a b x : D} (ha : M.rev a = a) (hb : M.rev b = b) 
   rw [Equiv.swap_apply_of_ne_of_ne h1 h2] at h
   exact ⟨hxa, hxb, h⟩
 
+open scoped Classical in
 /-- Inserting an edge with the new darts `a` and `b`, two points that are not darts: `a` goes into the corner after
 `y` at its vertex, and `b` into the corner after `z`. With `y = a`, `a` is alone at a new vertex, and so is `b` with
 `z = b`. Deleting the new edge gives back `M` (`delete_insertEdge`). -/
@@ -677,6 +699,7 @@ def insertEdge (a b y z : D) (ha : M.rev a = a) (hb : M.rev b = b) (hab : a ≠ 
     simp [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hxz hxb, Equiv.swap_apply_of_ne_of_ne hxy hxa,
       M.rot_eq_self x hrx]
 
+open scoped Classical in
 /-- Splitting the vertex of `y` and `z` at the corners after `y` and after `z`, with a new edge of darts `a` and `b`,
 two points that are not darts: the darts from `rot y` to `z` go to one new vertex, with `a` after `z`, and those from
 `rot z` to `y` to the other, with `b` after `y`. Contracting the new edge gives back `M` (`contract_splitVertex`).
@@ -700,18 +723,21 @@ def splitVertex (a b y z : D) (ha : M.rev a = a) (hb : M.rev b = b) (hab : a ≠
 
 variable [Finite D]
 
+open scoped Classical in
 theorem firstReturn_rev_apply (T : Set D) (x : D) :
     M.rev.firstReturn (M.keep T) x = if x ∈ M.keep T then M.rev x else x := by
   split_ifs with hx
   · exact Equiv.Perm.firstReturn_apply_of_mem _ hx (M.rev_mem_keep_iff.2 hx)
   · exact Equiv.Perm.firstReturn_apply_of_notMem _ hx
 
+open scoped Classical in
 theorem firstReturn_rev_involutive (T : Set D) (x : D) :
     M.rev.firstReturn (M.keep T) (M.rev.firstReturn (M.keep T) x) = x := by
   by_cases hx : x ∈ M.keep T
   · simp [M.firstReturn_rev_apply, hx, M.rev_mem_keep_iff.2 hx, M.rev_rev]
   · simp [M.firstReturn_rev_apply, hx]
 
+open scoped Classical in
 /-- Deletion of the edges with a dart in `T`: the rotation skips their darts. -/
 def delete (T : Set D) : CombinatorialMap D where
   rot := M.rot.firstReturn (M.keep T)
@@ -724,6 +750,7 @@ def delete (T : Set D) : CombinatorialMap D where
       rw [Equiv.Perm.firstReturn_apply_of_mem _ hx (by rw [hrot]; exact hx), hrot]
     · exact Equiv.Perm.firstReturn_apply_of_notMem _ hx
 
+open scoped Classical in
 /-- Contraction of the edges with a dart in `T`: the face permutation skips their darts. It is the dual of the
 deletion in the dual map (`contract_eq_dual_delete_dual`); for a single edge that is not a loop, it merges its two
 ends into one vertex, whose rotation runs around one end and then around the other. -/
@@ -920,6 +947,7 @@ private theorem eulerGenus_dual : M.dual.eulerGenus = M.eulerGenus := by
 omit [Finite D] in
 private theorem mem_keep_iff {T : Set D} {x : D} : x ∈ M.keep T ↔ x ∉ T ∧ M.rev x ∉ T := Iff.rfl
 
+open scoped Classical in
 private theorem rev_delete_apply (T : Set D) (x : D) :
     (M.delete T).rev x = if x ∈ M.keep T then M.rev x else x := M.firstReturn_rev_apply T x
 
@@ -931,17 +959,20 @@ private theorem rev_firstReturn_notMem (T : Set D) :
     ∀ x, x ∉ M.keep T → M.rev.firstReturn (M.keep T) x = x :=
   fun _ hx => Equiv.Perm.firstReturn_apply_of_notMem _ hx
 
+open scoped Classical in
 /-- After a deletion, the face permutation turns at each vertex past the removed darts. -/
 private theorem face_delete (T : Set D) :
     (M.delete T).face = (M.rot * M.rev.firstReturn (M.keep T)).firstReturn (M.keep T) := by
   rw [Equiv.Perm.firstReturn_mul _ _ (rev_firstReturn_mem T) (rev_firstReturn_notMem T)]
   rfl
 
+open scoped Classical in
 private theorem face_contract (T : Set D) : (M.contract T).face = M.face.firstReturn (M.keep T) := by
   ext x
   show M.face.firstReturn (M.keep T) (M.rev.firstReturn (M.keep T) (M.rev.firstReturn (M.keep T) x)) = _
   rw [M.firstReturn_rev_involutive]
 
+open scoped Classical in
 /-- After a contraction, the rotation crosses the removed edges. -/
 private theorem rot_contract (T : Set D) :
     (M.contract T).rot = (M.face * M.rev.firstReturn (M.keep T)).firstReturn (M.keep T) := by
@@ -968,15 +999,18 @@ private theorem keep_union (T T' : Set D) : M.keep (T ∪ T') = M.keep T ∩ M.k
   tauto
 
 private theorem darts_delete' (T : Set D) : (M.delete T).darts = M.darts ∩ M.keep T := by
+  classical
   ext x
   show (M.delete T).rev x ≠ x ↔ M.rev x ≠ x ∧ x ∈ M.keep T
   rw [rev_delete_apply]
   by_cases hx : x ∈ M.keep T <;> simp [hx]
 
+open scoped Classical in
 private theorem sameVertex_delete_iff' (T : Set D) {x y : D} (hx : x ∈ M.keep T) (hy : y ∈ M.keep T) :
     (M.delete T).SameVertex x y ↔ M.SameVertex x y :=
   Equiv.Perm.sameCycle_firstReturn_iff _ hx hy
 
+open scoped Classical in
 private theorem delete_delete' (T T' : Set D) : (M.delete T).delete T' = M.delete (T ∪ T') := by
   apply ext'
   · show (M.rot.firstReturn (M.keep T)).firstReturn ((M.delete T).keep T') = M.rot.firstReturn (M.keep (T ∪ T'))
@@ -1002,6 +1036,7 @@ private theorem sameFace_of_face_eq {u v : D} (h : M.face u = v) : M.SameFace u 
   subst h
   exact sameFace_face u
 
+open scoped Classical in
 theorem contract_eq_dual_delete_dual (T : Set D) : M.contract T = (M.dual.delete T).dual := by
   rfl
 
@@ -1039,6 +1074,7 @@ private theorem keep_rev_singleton : M.keep {M.rev x} = M.keep {x} := by
   rw [mem_keep_singleton, mem_keep_singleton, M.rev_rev]
   exact and_comm
 
+open scoped Classical in
 /-- After deleting the edge of `x`, the face permutation is `face * swap x (rev x)` with `x` and `rev x` cut out. -/
 private theorem face_delete_singleton :
     (M.delete {x}).face = (M.face * Equiv.swap x (M.rev x)).firstReturn (M.keep {x}) := by
@@ -1056,6 +1092,7 @@ private theorem face_delete_singleton :
     simp
   · simp [h1, h2, Equiv.swap_apply_of_ne_of_ne h1 h2]
 
+open scoped Classical in
 private theorem sameFace_delete_singleton_iff {u v : D} (hu : u ∈ M.keep {x}) (hv : v ∈ M.keep {x}) :
     (M.delete {x}).SameFace u v ↔ (M.face * Equiv.swap x (M.rev x)).SameCycle u v := by
   unfold SameFace
@@ -1068,6 +1105,7 @@ private theorem sameFace_delete_singleton_of_notMem {u : D} (hu : u ∉ M.keep {
   rw [face_delete_singleton]
   exact Equiv.Perm.sameCycle_firstReturn_of_notMem _ hu v
 
+open scoped Classical in
 private theorem sameVertex_rot_delete (T : Set D) (b : D) : M.SameVertex b ((M.delete T).rot b) := by
   show M.rot.SameCycle b (M.rot.firstReturn (M.keep T) b)
   by_cases hb : b ∈ M.keep T
@@ -1076,6 +1114,7 @@ private theorem sameVertex_rot_delete (T : Set D) (b : D) : M.SameVertex b ((M.d
   · rw [Equiv.Perm.firstReturn_apply_of_notMem _ hb]
 
 private theorem linked_of_linked_delete {T : Set D} {u v : D} (h : (M.delete T).Linked u v) : M.Linked u v := by
+  classical
   rw [linked_iff] at h
   induction h with
   | refl => exact linked_equivalence.refl _
@@ -1088,6 +1127,7 @@ private theorem linked_of_linked_delete {T : Set D} {u v : D} (h : (M.delete T).
       · exact linked_rev _
       · exact linked_equivalence.refl _
 
+open scoped Classical in
 /-- A step between remaining darts is a step after the deletion. -/
 private theorem linked_delete_of_step {T : Set D} {a c : D} (ha : a ∈ M.keep T) (hc : c ∈ M.keep T)
     (h : c = M.rot a ∨ c = M.rev a) : (M.delete T).Linked a c := by
@@ -1169,7 +1209,11 @@ private theorem sameFace_of_isBridge (h : M.IsBridge x) : M.SameFace x (M.rev x)
   by_contra hf
   rw [isBridge_iff_avoid] at h
   apply h
-  obtain ⟨n, hn0, hnq, hmin⟩ := Equiv.Perm.exists_minimal_pow_apply_eq M.face (M.rev x)
+  set n := Function.minimalPeriod M.face (M.rev x)
+  have hn0 : 0 < n := Function.minimalPeriod_pos_of_mem_periodicPts (M.face.injective.mem_periodicPts _)
+  have hnq : (M.face ^ n) (M.rev x) = M.rev x := Function.isPeriodicPt_minimalPeriod M.face (M.rev x)
+  have hmin : ∀ i, 0 < i → i < n → (M.face ^ i) (M.rev x) ≠ M.rev x := fun i hi hlt =>
+    Function.not_isPeriodicPt_of_pos_of_lt_minimalPeriod hi.ne' hlt
   have step : ∀ i, 0 < i → i ≤ n → Relation.ReflTransGen (M.AvoidStep x) x ((M.face ^ i) (M.rev x)) := by
     intro i hi hin
     induction i with
@@ -1254,6 +1298,7 @@ private theorem exists_linked_delete_of_not_isBridge (hx : x ∈ M.darts) (hl : 
 /-- After deleting a bridge, its two ends are not linked. -/
 private theorem not_linked_delete_of_isBridge (hbr : M.IsBridge x) {u v : D} (hux : M.SameVertex x u)
     (hvx : M.SameVertex (M.rev x) v) : ¬ (M.delete {x}).Linked u v := by
+  classical
   intro huv
   rw [isBridge_iff_avoid] at hbr
   apply hbr
@@ -1271,6 +1316,7 @@ private theorem not_linked_delete_of_isBridge (hbr : M.IsBridge x) {u v : D} (hu
         · exact ih
   exact ((avoid_of_sameVertex hux).trans (key v (linked_iff.1 huv))).trans (avoid_of_sameVertex hvx.symm)
 
+open scoped Classical in
 omit [Finite D] in
 /-- The classes of an equivalence at the points of `S` related to `p` or `q`: two, less one if `p` and `q` are
 related. -/
@@ -1292,6 +1338,7 @@ private theorem ncard_classes_two {r : D → D → Prop} (hr : Equivalence r) {S
   simp only [hA, hB, ↓reduceIte, hc] at h
   omega
 
+open scoped Classical in
 /-- Deleting the edge of `x` changes the classes of a relation as the classes at the ends of the edge. -/
 private theorem ncard_delete_one {r r' : D → D → Prop} (hr : Equivalence r) (hr' : Equivalence r')
     (hx : x ∈ M.darts)
@@ -1331,6 +1378,7 @@ private theorem image_setOf_eq_of_cover {r : D → D → Prop} (hr : Equivalence
 private def endDarts (M : CombinatorialMap D) (x e : D) : Set D :=
   {u | u ∈ M.darts ∩ M.keep {x} ∧ M.SameVertex e u}
 
+open scoped Classical in
 private theorem vertices_delete_one (hx : x ∈ M.darts) :
     (M.delete {x}).vertices.ncard + 2 +
       (if (M.endDarts x x).Nonempty ∧ (M.endDarts x (M.rev x)).Nonempty ∧ M.SameVertex x (M.rev x) then 1 else 0) =
@@ -1382,6 +1430,7 @@ private theorem vertices_delete_one (hx : x ∈ M.darts) :
 
 private theorem setOf_sameFace_delete_one {u : D} (huk : u ∈ M.keep {x}) (hxu : ¬ M.SameFace x u)
     (hxu' : ¬ M.SameFace (M.rev x) u) : {w | (M.delete {x}).SameFace u w} = {w | M.SameFace u w} := by
+  classical
   ext w
   simp only [Set.mem_ofPred_eq]
   by_cases hw : w ∈ M.keep {x}
@@ -1406,6 +1455,7 @@ private theorem setOf_sameFace_delete_one {u : D} (huk : u ∈ M.keep {x}) (hxu 
       · exact absurd h.symm hxu
       · exact absurd h.symm hxu'
 
+open scoped Classical in
 private theorem faces_delete_one_of_not_sameFace (hx : x ∈ M.darts) (hxf : ¬ M.SameFace x (M.rev x)) :
     (M.delete {x}).faces.ncard + 2 =
       M.faces.ncard + (if M.rot x = M.rev x ∧ M.rot (M.rev x) = x then 0 else 1) := by
@@ -1457,6 +1507,7 @@ private theorem faces_delete_one_of_not_sameFace (hx : x ∈ M.darts) (hxf : ¬ 
   simp only [Set.union_empty] at h2
   split_ifs at h h2 h3 ⊢ <;> simp_all
 
+open scoped Classical in
 private theorem faces_delete_one_of_sameFace (hx : x ∈ M.darts) (hxf : M.SameFace x (M.rev x)) :
     (M.delete {x}).faces.ncard + 1 =
       M.faces.ncard + (if M.rot x = x then 0 else 1) + (if M.rot (M.rev x) = M.rev x then 0 else 1) := by
@@ -1540,6 +1591,7 @@ private theorem faces_delete_one_of_sameFace (hx : x ∈ M.darts) (hxf : M.SameF
   show _ + 1 = ((fun u => {w | M.SameFace u w}) '' M.darts).ncard + _ + _
   split_ifs at h h2 hA hB ⊢ <;> simp_all
 
+open scoped Classical in
 private theorem components_delete_one (hx : x ∈ M.darts) :
     (M.delete {x}).components.ncard + 1 +
       (if ∃ u ∈ M.endDarts x x, ∃ w ∈ M.endDarts x (M.rev x), (M.delete {x}).Linked u w then 1 else 0) =
@@ -1671,6 +1723,7 @@ private theorem endDarts_rev_nonempty_iff (hx : x ∈ M.darts) :
   rw [h]
   tauto
 
+open scoped Classical in
 /-- Deleting one edge keeps the Euler genus, but for an edge whose darts lie on one face and that is not a bridge,
 which lowers it by two. -/
 private theorem eulerGenus_delete_one (hx : x ∈ M.darts) :
@@ -1768,6 +1821,7 @@ private theorem eulerGenus_delete_one (hx : x ∈ M.darts) :
 
 end DeleteOne
 
+open scoped Classical in
 /-- Contracting an edge that is not a loop keeps the Euler genus: it is the deletion, in the dual, of an edge whose
 darts lie on two faces. -/
 private theorem eulerGenus_contract_one {x : D} (hx : x ∈ M.darts) (hl : ¬ M.SameVertex x (M.rev x)) :
@@ -1779,6 +1833,7 @@ private theorem eulerGenus_contract_one {x : D} (hx : x ∈ M.darts) (hl : ¬ M.
   simp only [hf, false_and, ↓reduceIte, add_zero] at h
   rw [contract_eq_dual_delete_dual, eulerGenus_dual, h, eulerGenus_dual]
 
+open scoped Classical in
 /-- The genus is nonnegative: `V - E + F ≤ 2C`. By induction on the number of darts: contracting an edge that is not
 a loop keeps the genus (`eulerGenus_contract_of_not_sameVertex`); when every edge is a loop, the map is a bouquet of
 loops at each vertex, and deleting a loop does not increase the genus; the map without darts has genus `0`. -/
@@ -1817,6 +1872,7 @@ theorem eulerChar_le : M.eulerChar ≤ 2 * M.components.ncard := by
 theorem IsBridge.sameFace {x : D} (h : M.IsBridge x) : M.SameFace x (M.rev x) :=
   sameFace_of_isBridge h
 
+open scoped Classical in
 /-- In a planar map, an edge is a bridge iff its two darts lie on one face. Conversely to `IsBridge.sameFace`:
 deleting an edge whose darts lie on one face and that is not a bridge would lower the genus below `0`. -/
 theorem isBridge_iff_sameFace (hM : M.IsPlanar) {x : D} (hx : x ∈ M.darts) :
@@ -1848,21 +1904,22 @@ theorem sameFace_contract_iff (T : Set D) {x y : D} (hx : x ∈ M.keep T) (hy : 
   rw [face_contract]
   exact Equiv.Perm.sameCycle_firstReturn_iff _ hx hy
 
-set_option linter.unusedVariables false in
 /-- Deleting an edge whose darts lie on two different faces merges these two faces and keeps the others. -/
-theorem sameFace_delete_iff {x : D} (hx : x ∈ M.darts) (hxf : ¬ M.SameFace x (M.rev x)) {y z : D}
+theorem sameFace_delete_iff {x : D} (hxf : ¬ M.SameFace x (M.rev x)) {y z : D}
     (hy : y ∈ M.keep {x}) (hz : z ∈ M.keep {x}) :
     (M.delete {x}).SameFace y z ↔ M.SameFace y z ∨
       ((M.SameFace y x ∨ M.SameFace y (M.rev x)) ∧ (M.SameFace z x ∨ M.SameFace z (M.rev x))) := by
   rw [sameFace_delete_singleton_iff hy hz]
   exact Equiv.Perm.sameCycle_mul_swap_iff_of_not_sameCycle hxf y z
 
-/-- Contracting an edge that is not a loop merges its two ends into one vertex and keeps the other vertices. -/
+set_option linter.unusedVariables false in
+/-- Contracting an edge that is not a loop merges its two ends into one vertex and keeps the other vertices. The
+hypothesis `hx` follows from `hxv`: a point fixed by `rev` is on one vertex with its image. -/
 theorem sameVertex_contract_iff {x : D} (hx : x ∈ M.darts) (hxv : ¬ M.SameVertex x (M.rev x)) {y z : D}
     (hy : y ∈ M.keep {x}) (hz : z ∈ M.keep {x}) :
     (M.contract {x}).SameVertex y z ↔ M.SameVertex y z ∨
       ((M.SameVertex y x ∨ M.SameVertex y (M.rev x)) ∧ (M.SameVertex z x ∨ M.SameVertex z (M.rev x))) := by
-  have h := sameFace_delete_iff (M := M.dual) (x := x) hx (by rw [sameFace_dual]; exact hxv) (y := y) (z := z) hy hz
+  have h := sameFace_delete_iff (M := M.dual) (x := x) (by rw [sameFace_dual]; exact hxv) (y := y) (z := z) hy hz
   have e : M.dual.rev = M.rev := rfl
   rw [e] at h
   simp only [sameFace_dual] at h
@@ -1886,6 +1943,7 @@ private theorem delete_eq_self {T : Set D} (h : ∀ u, u ∉ M.keep T → M.rev 
   · exact Equiv.Perm.firstReturn_eq_self _ fun u hu => M.rot_eq_self u (h u hu)
   · exact Equiv.Perm.firstReturn_eq_self _ h
 
+open scoped Classical in
 /-- Deletion does not increase the Euler genus. The edges are deleted one at a time: deleting one edge keeps the genus,
 or lowers it by two for an edge whose darts lie on one face and that is not a bridge. -/
 theorem eulerGenus_delete_le (T : Set D) : (M.delete T).eulerGenus ≤ M.eulerGenus := by
@@ -1912,6 +1970,7 @@ theorem eulerGenus_contract_le (T : Set D) : (M.contract T).eulerGenus ≤ M.eul
   rw [contract_eq_dual_delete_dual, eulerGenus_dual, ← eulerGenus_dual (M := M)]
   exact eulerGenus_delete_le T
 
+open scoped Classical in
 /-- Deleting an edge whose darts lie on two faces keeps the Euler genus. -/
 theorem eulerGenus_delete_of_not_sameFace {x : D} (hx : x ∈ M.darts) (hxf : ¬ M.SameFace x (M.rev x)) :
     (M.delete {x}).eulerGenus = M.eulerGenus := by
@@ -1919,6 +1978,7 @@ theorem eulerGenus_delete_of_not_sameFace {x : D} (hx : x ∈ M.darts) (hxf : ¬
   simp only [hxf, false_and, ↓reduceIte, add_zero] at h
   exact h
 
+open scoped Classical in
 /-- Deleting a bridge keeps the Euler genus. -/
 theorem eulerGenus_delete_of_isBridge {x : D} (hx : x ∈ M.darts) (hb : M.IsBridge x) :
     (M.delete {x}).eulerGenus = M.eulerGenus := by
@@ -1944,7 +2004,6 @@ theorem isPlanar_contract (hM : M.IsPlanar) (T : Set D) : (M.contract T).IsPlana
   have h1 := eulerGenus_contract_le (M := M) T
   have h2 := (M.contract T).eulerGenus_nonneg
   omega
-
 
 /-! ### Composition -/
 
@@ -2073,7 +2132,7 @@ theorem sameFace_delete_of_digon {x y : D} (hx : x ∈ M.darts) (hxy : M.face x 
       exacts [absurd h' (mem_keep_singleton.1 hu).1, h']
     · rintro rfl
       exact sameFace_of_face_eq hyx
-  rw [sameFace_delete_iff hx hxf hz hw, key z hz, key w hw]
+  rw [sameFace_delete_iff hxf hz hw, key z hz, key w hw]
 
 /-! ### Pulling back along an injection -/
 
@@ -2204,12 +2263,14 @@ private theorem ne_of_mem_darts {u c : D} (hu : u ∈ M.darts) (hc : M.rev c = c
   rintro rfl
   exact hu hc
 
+open scoped Classical in
 omit [Finite D] in
 private theorem swap_rev_apply_of_mem_darts (ha : M.rev a = a) (hb : M.rev b = b) {u : D} (hu : u ∈ M.darts) :
     (Equiv.swap a b * M.rev) u = M.rev u := by
   rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (ne_of_mem_darts (rev_mem_darts_iff.2 hu) ha)
     (ne_of_mem_darts (rev_mem_darts_iff.2 hu) hb)]
 
+open scoped Classical in
 omit [Finite D] in
 private theorem setOf_swap_rev (ha : M.rev a = a) (hb : M.rev b = b) (hab : a ≠ b) :
     {u | (Equiv.swap a b * M.rev) u ≠ u} = insert a (insert b M.darts) := by
@@ -2232,6 +2293,7 @@ theorem darts_insertEdge {hy : y ∈ M.darts ∨ y = a} {hz : z ∈ M.darts ∨ 
     (M.insertEdge a b y z ha hb hab hy hz).darts = insert a (insert b M.darts) :=
   M.setOf_swap_rev ha hb hab
 
+open scoped Classical in
 omit [Finite D] in
 private theorem keep_swap_rev (hb : M.rev b = b) {N : CombinatorialMap D}
     (hN : N.rev = Equiv.swap a b * M.rev) : N.keep {a} = {b}ᶜ ∩ {a}ᶜ := by
@@ -2248,6 +2310,7 @@ private theorem keep_swap_rev (hb : M.rev b = b) {N : CombinatorialMap D}
     rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_left] at h3
     exact h1 (by rw [← M.rev_rev u, h3, hb])
 
+open scoped Classical in
 omit [Finite D] in
 private theorem mem_keep_swap_rev (ha : M.rev a = a) (hb : M.rev b = b) {N : CombinatorialMap D}
     (hN : N.rev = Equiv.swap a b * M.rev) {u : D} (hu : u ∈ M.darts) : u ∈ N.keep {a} := by
@@ -2257,6 +2320,7 @@ private theorem mem_keep_swap_rev (ha : M.rev a = a) (hb : M.rev b = b) {N : Com
 /-- Deleting the inserted edge gives back the map. -/
 theorem delete_insertEdge {hy : y ∈ M.darts ∨ y = a} {hz : z ∈ M.darts ∨ z = b} :
     (M.insertEdge a b y z ha hb hab hy hz).delete {a} = M := by
+  classical
   have hkeep := keep_swap_rev hb (N := M.insertEdge a b y z ha hb hab hy hz) rfl
   have hyb : y ≠ b := by
     rcases hy with hy | rfl
@@ -2284,6 +2348,7 @@ theorem delete_insertEdge {hy : y ∈ M.darts ∨ y = a} {hz : z ∈ M.darts ∨
     show (Equiv.swap a b) (M.rev u) = M.rev u
     rw [Equiv.swap_apply_of_ne_of_ne h1 h2]
 
+open scoped Classical in
 omit [Finite D] in
 private theorem swap_three {p q c d : D} (hpq : p ≠ q) (hpc : p ≠ c) (hpd : p ≠ d) (hqc : q ≠ c) (hqd : q ≠ d)
     (hcd : c ≠ d) :
@@ -2310,6 +2375,7 @@ private theorem swap_three {p q c d : D} (hpq : p ≠ q) (hpc : p ≠ c) (hpd : 
     simp [Equiv.swap_apply_def, *]
   simp [Equiv.swap_apply_def, *]
 
+open scoped Classical in
 omit [Finite D] in
 private theorem swap_rev_apply' {p q w : D} (hq : M.rev q = q) :
     Equiv.swap p q (M.rev w) = M.rev (Equiv.swap (M.rev p) q w) := by
@@ -2323,6 +2389,7 @@ private theorem swap_rev_apply' {p q w : D} (hq : M.rev q = q) :
   have h2' : M.rev w ≠ q := fun h => h2 (by rw [← M.rev_rev w, h, hq])
   rw [Equiv.swap_apply_of_ne_of_ne h1' h2', Equiv.swap_apply_of_ne_of_ne h1 h2]
 
+open scoped Classical in
 omit [Finite D] in
 private theorem face_insertEdge {hy : y ∈ M.darts ∨ y = a} {hz : z ∈ M.darts ∨ z = b} :
     (M.insertEdge a b y z ha hb hab hy hz).face =
@@ -2337,6 +2404,7 @@ on the face of `rev y`. -/
 theorem eulerGenus_insertEdge {hy : y ∈ M.darts ∨ y = a} {hz : z ∈ M.darts ∨ z = b}
     (hyz : y = a ∨ z = b ∨ M.SameFace (M.rev y) (M.rev z)) :
     (M.insertEdge a b y z ha hb hab hy hz).eulerGenus = M.eulerGenus := by
+  classical
   set N := M.insertEdge a b y z ha hb hab hy hz with hN
   have hNa : a ∈ N.darts := by
     rw [hN, darts_insertEdge]
@@ -2413,6 +2481,7 @@ theorem sameFace_insertEdge_iff (hy : y ∈ M.darts) (hz : z ∈ M.darts) (hyz :
       (M.SameFace u w ∧ ¬ M.SameFace (M.rev y) u) ∨
       (u ∈ M.face.between (M.rev z) (M.rot y) ∧ w ∈ M.face.between (M.rev z) (M.rot y)) ∨
       (u ∈ M.face.between (M.rev y) (M.rot z) ∧ w ∈ M.face.between (M.rev y) (M.rot z)) := by
+  classical
   have hne : M.rev y ≠ M.rev z := fun h => hyz (M.rev.injective h)
   have hya' : M.rev y ≠ a := ne_of_mem_darts (rev_mem_darts_iff.2 hy) ha
   have hyb' : M.rev y ≠ b := ne_of_mem_darts (rev_mem_darts_iff.2 hy) hb
@@ -2455,6 +2524,7 @@ theorem darts_splitVertex {hy : y ∈ M.darts} {hz : z ∈ M.darts} :
     (M.splitVertex a b y z ha hb hab hy hz).darts = insert a (insert b M.darts) :=
   M.setOf_swap_rev ha hb hab
 
+open scoped Classical in
 omit [Finite D] in
 private theorem swap_four {y z a b : D} (hyz : y ≠ z) (hya : y ≠ a) (hyb : y ≠ b) (hza : z ≠ a) (hzb : z ≠ b)
     (hab : a ≠ b) (v : D) :
@@ -2469,6 +2539,7 @@ private theorem splitVertex_dual {hy : y ∈ M.darts} {hz : z ∈ M.darts} (hyz 
       M.dual.insertEdge a b (M.rev z) (M.rev y) (show M.dual.rev a = a from ha) (show M.dual.rev b = b from hb)
         hab (Or.inl (show M.rev z ∈ M.dual.darts from rev_mem_darts_iff.2 hz))
         (Or.inl (show M.rev y ∈ M.dual.darts from rev_mem_darts_iff.2 hy)) := by
+  classical
   apply ext'
   · ext u
     show M.rot (Equiv.swap y z (Equiv.swap z a (Equiv.swap y b (Equiv.swap a b (M.rev u))))) =
@@ -2480,19 +2551,18 @@ private theorem splitVertex_dual {hy : y ∈ M.darts} {hz : z ∈ M.darts} (hyz 
       (ne_of_mem_darts hz hb) hab v
   · rfl
 
-set_option linter.unusedVariables false in
 /-- Contracting the new edge gives back the map. -/
-theorem contract_splitVertex {hy : y ∈ M.darts} {hz : z ∈ M.darts} (hyz : y ≠ z) (hv : M.SameVertex y z) :
+theorem contract_splitVertex {hy : y ∈ M.darts} {hz : z ∈ M.darts} (hyz : y ≠ z) :
     (M.splitVertex a b y z ha hb hab hy hz).contract {a} = M := by
   rw [contract_eq_dual_delete_dual, splitVertex_dual hyz, delete_insertEdge, dual_dual]
 
 /-- Splitting a vertex keeps the faces, each with a new dart in a corner of the split. -/
-theorem sameFace_splitVertex_iff {hy : y ∈ M.darts} {hz : z ∈ M.darts} (hyz : y ≠ z) (hv : M.SameVertex y z)
-    {u w : D} (hu : u ∈ M.darts) (hw : w ∈ M.darts) :
+theorem sameFace_splitVertex_iff {hy : y ∈ M.darts} {hz : z ∈ M.darts} (hyz : y ≠ z) {u w : D} (hu : u ∈ M.darts)
+    (hw : w ∈ M.darts) :
     (M.splitVertex a b y z ha hb hab hy hz).SameFace u w ↔ M.SameFace u w := by
   have := sameFace_contract_iff (M := M.splitVertex a b y z ha hb hab hy hz) {a}
     (mem_keep_swap_rev ha hb rfl hu) (mem_keep_swap_rev ha hb rfl hw)
-  rw [contract_splitVertex hyz hv] at this
+  rw [contract_splitVertex hyz] at this
   exact this.symm
 
 /-- Splitting a vertex: the darts from `rot y` to `z` form one vertex, those from `rot z` to `y` the other, and the

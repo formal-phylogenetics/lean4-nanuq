@@ -8,7 +8,8 @@ public import Nanuq.ConcordanceFactors.Proposition9
 The source's consistency theorem, with Proposition 9 proved on binary level-1 networks
 (`proposition9`): `theorem36`, `theorem36_output`, `theorem36_generic`, and `t3Detectable` for the T3
 option. The argument is `theorem36_of_proposition9`, in `Nanuq/Algorithm/Consistency.lean`, which
-has the source's proof and its two corrections.
+has the source's proof and its two corrections. The whole conclusion, through Steps 4 and 5 and the
+reading of the output by Theorem 34, is `theorem36_full` in `Nanuq/Algorithm/Theorem36Full.lean`.
 -/
 
 @[expose] public noncomputable section
@@ -36,7 +37,8 @@ NANUQ algorithm with significance levels `α_m` and `β` on a data set of `m` ge
 approaching 1 as `m → ∞`, infer the binary unrooted phylogenetic network associated to `N⁺` by Theorem 34."
 
 The conclusion here is what the source's proof shows: the distance of Step 3 exactly agrees with the theoretical
-quartet distance (line 2009). `theorem36_output` gives the steps after it. The hypotheses are as follows.
+quartet distance (lines 1967-1970). `theorem36_output` gives the steps after it for any function of the distance, and
+`theorem36_full` gives Steps 4 and 5 and the reading of their output by Theorem 34. The hypotheses are as follows.
 
 * `h32`, the hypothesis of the theorem as printed.
 * `hcen`, not in the source. **Correction of the statement**: tree-like in the sense of Definition 8 includes the
@@ -61,11 +63,13 @@ theorem theorem36 [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLev
           atTop (𝓝 1) :=
   theorem36_of_proposition9 hN hLevel hθ (proposition9 hN hBin hLevel hθ ⟨le_rfl, zero_le_one⟩) h32 hcen
 
-/-- **The steps after the distance** (`thm:statcons`). NeighborNet and the Circular Network algorithm (Steps 4, 5), with
-the reading of the splits graph by Theorem 34, are not formalized. Whatever they are, they compute a function `A` of the
-distance, so that if they give the wanted object `y` on the theoretical distance, as the source's Corollary 24 and
-Theorem 34 and the references [6, 7] say, they give it with probability tending to one on the sample. The hypothesis
-`hA` is that statement. -/
+/-- **The steps after the distance** (`thm:statcons`), for any function of the distance. Steps 4 and 5 and the reading
+of their output compute a function `A` of the distance, so that if they give the wanted object `y` on the theoretical
+distance, they give it with probability tending to one on the sample; the hypothesis `A (networkDistance N) = y` is
+that they give it on the theoretical distance. For NeighborNet, the Circular Network Algorithm and the reading by
+Theorem 34 this is `theorem36_full` (`Nanuq/Algorithm/Theorem36Full.lean`): on the theoretical distance Step 4 returns
+`2^{-k} ω_{N⁻}` (`step4_networkDistance`), and Step 5 a frontier-minimal splits graph whose frontier is the graph of
+Theorem 34 (`step5_output`). -/
 theorem theorem36_output [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N)
     (hθ : N.IsMetric θ) (h32 : ThreeTwoTreelike N (nmscCF N θ 0)) (hcen : Tinnik.NoCentroidCF (nmscCF N θ 0)) :
     ∃ α : ℕ → ℝ, (∀ m, 0 < α m) ∧ (∀ m, 1 ≤ m → α m < 1) ∧ Tendsto α atTop (𝓝 0) ∧

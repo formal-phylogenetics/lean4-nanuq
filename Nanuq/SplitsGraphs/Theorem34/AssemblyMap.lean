@@ -8,7 +8,8 @@ public import Nanuq.SplitsGraphs.Theorem34.AssemblyProfile
 
 Facts for the assembly of the proof of Theorem 34 (lines 1577-1613), the map from `dartGraph` to a frontier-minimal
 splits graph `G` for `𝒮(N⁻)` (`Nanuq/SplitsGraphs/Theorem34/AssemblyIso.lean`). "By Corollary 31, the tree of blobs of
-`N⁻` and the tree of blobs of `G` are isomorphic, so we identify them": a vertex of `N_c^u` off the cycles matches the
+`N⁻` and the tree of blobs of `G` are isomorphic, so we identify them". The formalization identifies them through the
+cut splits, from the ingredients of Corollary 31 (see `Nanuq.theorem34`): a vertex of `N_c^u` off the cycles matches the
 common end of the bridges of the cut splits of its edges, which form a star. "This establishes a one-to-one
 correspondence between cycles in `N⁻` and blobs in `G`": the dart of a cycle `C` of size `m ≥ 4` matches the frontier
 `Z_C` of the blob of `C`, "an `m`-dart" with its corners in the order of `C` (`Nanuq.T34.exists_isDartFrontier`).

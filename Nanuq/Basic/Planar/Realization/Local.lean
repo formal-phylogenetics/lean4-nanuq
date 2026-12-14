@@ -1,7 +1,6 @@
 module
 
 public import Nanuq.Basic.Planar.Bridge
-public import Nanuq.Basic.Planar.Realization.Gap
 
 /-!
 # A drawing near a vertex
@@ -15,35 +14,21 @@ of `x'`, `dartFace x'`.
 @[expose] public noncomputable section
 
 open Set Complex Metric Topology Filter
-open scoped Classical
 
-namespace RealizationAux
+namespace SimpleGraph.PlaneDrawing
 
 variable {V : Type*} {H : SimpleGraph V} (D : H.PlaneDrawing)
 
 /-- A property of radii that passes to smaller radii, and holds for one positive radius, holds for all small positive
 radii. -/
-theorem eventually_of_exists {P : ℝ → Prop} (hmono : ∀ ε ε', ε' ≤ ε → P ε → P ε') (h : ∃ ε > 0, P ε) :
+private theorem eventually_of_exists {P : ℝ → Prop} (hmono : ∀ ε ε', ε' ≤ ε → P ε → P ε') (h : ∃ ε > 0, P ε) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ), P ε := by
   obtain ⟨ε₀, hε₀, hP⟩ := h
   filter_upwards [Ioo_mem_nhdsGT hε₀] with ε hε
   exact hmono ε₀ ε hε.2.le hP
 
-/-- The rotation of a drawing turns a dart `x` to the dart at its tail at the least anticlockwise angle from `x`
-(`SimpleGraph.PlaneDrawing.gap_rot_le`). -/
-theorem gap_rot_le [Finite V] (x y : H.Dart) (hy : y.fst = x.fst) :
-    gap (D.dir x) (D.dir (D.rotationSystem.rot x)) ≤ gap (D.dir x) (D.dir y) :=
-  D.gap_rot_le x y hy
-
-/-- A face contains every preconnected set that meets it and misses the drawing. -/
-theorem subset_of_mem_faces {F : Set ℂ} (hF : F ∈ D.faces) {C : Set ℂ} (hC : IsPreconnected C) {z : ℂ}
-    (hzC : z ∈ C) (hzF : z ∈ F) (hCp : C ⊆ D.pointsᶜ) : C ⊆ F := by
-  obtain ⟨y, -, rfl⟩ := hF
-  rw [connectedComponentIn_eq hzF]
-  exact hC.subset_connectedComponentIn hzC hCp
-
 /-- The face on the right of a dart misses the drawing. -/
-theorem dartFace_subset_compl (d : H.Dart) : D.dartFace d ⊆ D.pointsᶜ := by
+private theorem dartFace_subset_compl (d : H.Dart) : D.dartFace d ⊆ D.pointsᶜ := by
   intro z hz
   simp only [SimpleGraph.PlaneDrawing.dartFace, mem_ofPred_eq] at hz
   obtain ⟨r, hr⟩ := hz.exists
@@ -51,8 +36,8 @@ theorem dartFace_subset_compl (d : H.Dart) : D.dartFace d ⊆ D.pointsᶜ := by
 
 /-- The arc of an edge at `u` is, near the point of `u`, the ray of the dart from `u`; an edge not at `u` stays away
 from it. -/
-theorem exists_ball_carrier (u : V) (e : Sym2 V) :
-    ∃ ε > 0, e ∈ H.edgeSet → ∀ z, dist z (D.pos u) < ε → z ∈ (D.arc e).carrier →
+private theorem exists_ball_carrier (u : V) (e : Sym2 V) :
+    ∃ ε > 0, e ∈ H.edgeSet → ∀ z, Dist.dist z (D.pos u) < ε → z ∈ (D.arc e).carrier →
       z = D.pos u ∨ ∃ x : H.Dart, x.fst = u ∧ ∃ t : ℝ, 0 < t ∧ z = D.pos u + t * D.dir x := by
   by_cases he : e ∈ H.edgeSet
   swap
@@ -77,7 +62,7 @@ theorem exists_ball_carrier (u : V) (e : Sym2 V) :
     obtain ⟨ε, hε, hball⟩ := γ.exists_ball_inter_carrier
     refine ⟨ε, hε, fun _ z hz hzc => ?_⟩
     rw [← hγc] at hzc
-    have hz' : z ∈ ball γ.start ε ∩ γ.carrier := ⟨by rw [hγs]; exact hz, hzc⟩
+    have hz' : z ∈ Metric.ball γ.start ε ∩ γ.carrier := ⟨by rw [hγs]; exact hz, hzc⟩
     rw [hball] at hz'
     obtain ⟨t, ht, hzt⟩ := hz'.2
     rcases eq_or_lt_of_le ht with h0 | hpos
@@ -94,23 +79,23 @@ theorem exists_ball_carrier (u : V) (e : Sym2 V) :
         exact D.pos_notMem_inner e he u ⟨hc, by simp [hse.1, hse.2]⟩
     obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.1
       ((D.arc e).isCompact_carrier.isClosed.isOpen_compl.mem_nhds hnot)
-    exact ⟨ε, hε, fun _ z hz hzc => absurd hzc (hsub (mem_ball.2 hz))⟩
+    exact ⟨ε, hε, fun _ z hz hzc => absurd hzc (hsub (Metric.mem_ball.2 hz))⟩
 
 variable [Finite V]
 
 /-- Near the point of a vertex `u`, the drawing is the union of the rays of the darts at `u`. -/
-theorem exists_ball_points (u : V) : ∃ ε > 0, ∀ z, dist z (D.pos u) < ε → z ∈ D.points →
+theorem exists_ball_points (u : V) : ∃ ε > 0, ∀ z, Dist.dist z (D.pos u) < ε → z ∈ D.points →
     z = D.pos u ∨ ∃ x : H.Dart, x.fst = u ∧ ∃ t : ℝ, 0 < t ∧ z = D.pos u + t * D.dir x := by
-  have he : ∀ e : Sym2 V, ∀ᶠ ε in 𝓝[>] (0 : ℝ), e ∈ H.edgeSet → ∀ z, dist z (D.pos u) < ε →
+  have he : ∀ e : Sym2 V, ∀ᶠ ε in 𝓝[>] (0 : ℝ), e ∈ H.edgeSet → ∀ z, Dist.dist z (D.pos u) < ε →
       z ∈ (D.arc e).carrier →
       z = D.pos u ∨ ∃ x : H.Dart, x.fst = u ∧ ∃ t : ℝ, 0 < t ∧ z = D.pos u + t * D.dir x := fun e =>
     eventually_of_exists (fun ε ε' h hP he z hz => hP he z (hz.trans_le h)) (exists_ball_carrier D u e)
-  have hv : ∀ w : V, ∀ᶠ ε in 𝓝[>] (0 : ℝ), w ≠ u → ε ≤ dist (D.pos w) (D.pos u) := by
+  have hv : ∀ w : V, ∀ᶠ ε in 𝓝[>] (0 : ℝ), w ≠ u → ε ≤ Dist.dist (D.pos w) (D.pos u) := by
     intro w
     by_cases hw : w = u
     · exact Eventually.of_forall fun _ h => absurd hw h
     · exact eventually_of_exists (fun ε ε' h hP hne => h.trans (hP hne))
-        ⟨_, dist_pos.2 (D.pos_injective.ne hw), fun _ => le_rfl⟩
+        ⟨_, _root_.dist_pos.2 (D.pos_injective.ne hw), fun _ => le_rfl⟩
   obtain ⟨ε, ⟨hE, hV⟩, hε⟩ := ((eventually_all.2 he).and (eventually_all.2 hv) |>.and self_mem_nhdsWithin).exists
   refine ⟨ε, hε, fun z hz hzp => ?_⟩
   rcases hzp with ⟨w, rfl⟩ | hzp
@@ -124,7 +109,7 @@ theorem exists_ball_points (u : V) : ∃ ε > 0, ∀ z, dist z (D.pos u) < ε �
 /-- The open sector of a small disc about the point of `u = x.fst`, from the ray of `x` anticlockwise to the ray of the
 next dart `x'` of the rotation, misses the drawing and lies in the face on the right of `x'`. -/
 theorem exists_sector (x : H.Dart) :
-    ∃ ε > 0, ∀ z, z ≠ D.pos x.fst → dist z (D.pos x.fst) < ε →
+    ∃ ε > 0, ∀ z, z ≠ D.pos x.fst → Dist.dist z (D.pos x.fst) < ε →
       gap (D.dir x) (z - D.pos x.fst) < gap (D.dir x) (D.dir (D.rotationSystem.rot x)) →
       z ∈ D.dartFace (D.rotationSystem.rot x) := by
   set p := D.pos x.fst
@@ -136,14 +121,14 @@ theorem exists_sector (x : H.Dart) :
   have hnx : 0 < ‖D.dir x‖ := norm_pos_iff.2 hdx
   have hnx' : 0 < ‖D.dir x'‖ := norm_pos_iff.2 hdx'
   have hg := gap_mem_Ioc (D.dir x) (D.dir x')
-  set Sec : Set ℂ := {z | z ≠ p ∧ dist z p < ε ∧ gap (D.dir x) (z - p) < g}
+  set Sec : Set ℂ := {z | z ≠ p ∧ Dist.dist z p < ε ∧ gap (D.dir x) (z - p) < g}
   -- the sector misses the drawing
   have hSec : Sec ⊆ D.pointsᶜ := by
     rintro z ⟨hzp, hzd, hzg⟩ hz
     rcases hball z hzd hz with h | ⟨y, hy, t, ht, rfl⟩
     · exact hzp h
     · rw [add_sub_cancel_left, gap_ofReal_mul_right ht] at hzg
-      exact absurd (gap_rot_le D x y hy) (not_le.2 hzg)
+      exact absurd (D.gap_rot_le x y hy) (not_le.2 hzg)
   -- the sector is preconnected, the image of a rectangle in polar coordinates
   set ux : ℂ := ((‖D.dir x‖⁻¹ : ℝ) : ℂ) * D.dir x
   have hux : ‖ux‖ = 1 := by
@@ -155,10 +140,10 @@ theorem exists_sector (x : H.Dart) :
     · rintro ⟨hzp, hzd, hzg⟩
       have hz0 : z - p ≠ 0 := sub_ne_zero.2 hzp
       have hθ := gap_mem_Ioc (D.dir x) (z - p)
-      refine ⟨(dist z p, gap (D.dir x) (z - p)), ⟨⟨dist_pos.2 hzp, hzd⟩, ⟨hθ.1, hzg⟩⟩, ?_⟩
+      refine ⟨(Dist.dist z p, gap (D.dir x) (z - p)), ⟨⟨_root_.dist_pos.2 hzp, hzd⟩, ⟨hθ.1, hzg⟩⟩, ?_⟩
       have h := eq_of_gap_eq hdx hz0 rfl
       simp only [φ, ux]
-      rw [dist_eq_norm]
+      rw [_root_.dist_eq_norm]
       have h' : z = p + (z - p) := by ring
       conv_rhs => rw [h', h]
       congr 1
@@ -176,7 +161,7 @@ theorem exists_sector (x : H.Dart) :
         · exact hs.ne' h
         · exact hdx h
         · exact hdx h
-      · rw [dist_eq_norm, add_sub_cancel_left, norm_mul, norm_mul, hux, norm_exp_ofReal_mul_I,
+      · rw [_root_.dist_eq_norm, add_sub_cancel_left, norm_mul, norm_mul, hux, norm_exp_ofReal_mul_I,
           Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs]
         simpa using hsε
       · rw [add_sub_cancel_left, mul_assoc, ← mul_assoc, ← Complex.ofReal_mul,
@@ -208,7 +193,7 @@ theorem exists_sector (x : H.Dart) :
       rcases this with h | h
       · exact hr.ne' h
       · exact hdx' h
-    · rw [dist_eq_norm, add_sub_cancel_left, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    · rw [_root_.dist_eq_norm, add_sub_cancel_left, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos hr]
       have : ‖exp (-((r : ℂ) * I))‖ = 1 := by
         rw [show -((r : ℂ) * I) = ((-r : ℝ) : ℂ) * I by push_cast; ring]
@@ -229,4 +214,4 @@ theorem exists_sector (x : H.Dart) :
   have hqS := hq r hr.1 (hr.2.trans_le (min_le_left _ _)) hrε
   exact hpre.subset_connectedComponentIn hqS hSec hzS
 
-end RealizationAux
+end SimpleGraph.PlaneDrawing

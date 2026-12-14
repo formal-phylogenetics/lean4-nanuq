@@ -859,9 +859,15 @@ hybrid node; so the hypothesis gives the length, and `three_two_treelike_of_leng
 `3₂`-cycle, Proposition 9, part 1 (`nmscCF_lt_of_no_three_two`) gives a tree-like concordance factor, and with a
 `4₁`-cycle Proposition 9, part 3 gives one that is not tree-like.
 
-Departure from the paper: the concordance factor is the marginal of the gene tree on the whole network, so the argument
-after (eq:CFdiff) runs on `N⁺` itself, with the arc leaving the hybrid node in place of the edge of length `t₁` of
-`N⁻_abcd`, and the comparison `t₁ ≥ t` is not needed. -/
+Departure from the paper: the paper applies the argument after (eq:CFdiff) to the induced quartet network `N⁻_abcd`.
+That route rests on three facts the formalization does not have: that `CF_abcd` depends only on the metric quartet
+network `Q_abcd`, which the paper cites from its references (lines 631-633); the formula of Figure 5 for that quartet
+network, also cited (lines 769-787), which the formalization derives for the network of Figure 5 alone, at `ρ = 0`
+(`ThreeTwo.nmscCF_N₃_abcd`); and its extension to quartet networks that also have `2₁`-, `2₂`- or `3₁`-cycles, which the
+paper asserts "without difficulty" (lines 822-825) and does not prove. The proof here runs the argument after
+(eq:CFdiff) on `N⁺` itself, from the definition of the concordance factor `nmscCF` (`three_two_treelike_of_length`),
+with the arc leaving the hybrid node in place of the edge of length `t₁` of `N⁻_abcd`; the comparison `t₁ ≥ t` is then
+not needed. -/
 theorem proposition10 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) (hθ : N.IsMetric θ)
     (hρ : 0 ≤ ρ ∧ ρ ≤ 1)
     (hlen : ∀ h : V, 2 ≤ N.graph.indegree h → 3 ≤ (N.graph.blobArcs h).ncard →

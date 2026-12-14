@@ -39,7 +39,7 @@ Here a plane graph is a finite `SimpleGraph V` with a polygonal drawing.
   frontier of exactly two faces, which lie in distinct faces of the cycle; a bridge lies on the frontier of exactly one
   face.
 * `subgraphPoints_boundary`: **Corollary 4.2.3**, the frontier of a face is the point set of its boundary.
-* `faces_eq_of_isAcyclic`: **Lemma 4.2.4**, a plane forest has exactly one face.
+* `faces_eq_of_isAcyclic`: **Proposition 4.2.4**, a plane forest has exactly one face.
 * `euler`: **Theorem 4.2.9**, Euler's formula `n - m + ℓ = 2` for a connected plane graph.
 * `exists_isSimple_cycle`: the point set of a cycle is a polygon.
 * `points_map`, `faces_map`, `outerFace_map`, `frontierEdges_map`, `frontierVerts_map`: transport along an
@@ -54,112 +54,18 @@ At a point `x` of the interior of an edge, a small disc minus the edge falls int
 points of the edge in the disc in its closure (`Nanuq/Basic/Planar/PlaneGraph/Local.lean`). A face with `x` on its
 frontier contains a side. This gives Lemma 4.2.2: the faces with the edge on their frontier are the faces of the two
 sides; for an edge on a cycle these lie in distinct faces of the cycle, by the Jordan curve theorem, and for a bridge
-in one face, by Lemma 4.1.3.
+in one face, by Lemma 4.1.3. Departure from Diestel's proof of Lemma 4.2.2: Diestel carries the two faces from one
+inner point of the edge to the others along a chain of discs; here the inner points of the edge on the frontier of a
+face form an open and closed subset of the connected interior of the edge (`arc_subset_frontier_or_disjoint`).
 -/
 
 @[expose] public noncomputable section
 
 open Set Bornology Metric
 
-/-! ### Regions of the complement of a closed set -/
-
-namespace PlaneGraphAux
-
-variable {X Y R R' : Set ℂ}
-
-/-- A region of the complement of a closed set of the plane is open. -/
-theorem isOpen_of_mem_regions (hX : IsClosed X) (hR : R ∈ Xᶜ.regions) : IsOpen R := by
-  obtain ⟨x, -, rfl⟩ := hR
-  exact hX.isOpen_compl.connectedComponentIn
-
-/-- A region of the complement of `X` misses `X`. -/
-theorem subset_compl_of_mem_regions (hR : R ∈ Xᶜ.regions) : R ⊆ Xᶜ := by
-  obtain ⟨x, -, rfl⟩ := hR
-  exact connectedComponentIn_subset _ _
-
-/-- A region is nonempty. -/
-theorem nonempty_of_mem_regions (hR : R ∈ Xᶜ.regions) : R.Nonempty := by
-  obtain ⟨x, hx, rfl⟩ := hR
-  exact ⟨x, mem_connectedComponentIn hx⟩
-
-/-- A region is connected. -/
-theorem isPreconnected_of_mem_regions (hR : R ∈ Xᶜ.regions) : IsPreconnected R := by
-  obtain ⟨x, -, rfl⟩ := hR
-  exact isPreconnected_connectedComponentIn
-
-/-- A region is the connected component of each of its points. -/
-theorem eq_connectedComponentIn_of_mem_regions (hR : R ∈ Xᶜ.regions) {y : ℂ} (hy : y ∈ R) :
-    R = connectedComponentIn Xᶜ y := by
-  obtain ⟨x, -, rfl⟩ := hR
-  exact connectedComponentIn_eq hy
-
-/-- The connected component of a point off `X` in the complement of `X` is a region. -/
-theorem connectedComponentIn_mem_regions {y : ℂ} (hy : y ∉ X) : connectedComponentIn Xᶜ y ∈ Xᶜ.regions :=
-  ⟨y, hy, rfl⟩
-
-/-- Two regions that meet are equal. -/
-theorem eq_of_mem_regions (hR : R ∈ Xᶜ.regions) (hR' : R' ∈ Xᶜ.regions) (h : (R ∩ R').Nonempty) : R = R' := by
-  obtain ⟨y, hy, hy'⟩ := h
-  rw [eq_connectedComponentIn_of_mem_regions hR hy, eq_connectedComponentIn_of_mem_regions hR' hy']
-
-/-- A preconnected set off `X` that meets a region lies in it. -/
-theorem subset_of_mem_regions {S : Set ℂ} (hR : R ∈ Xᶜ.regions) (hS : IsPreconnected S) (hSX : S ⊆ Xᶜ)
-    (h : (S ∩ R).Nonempty) : S ⊆ R := by
-  obtain ⟨y, hyS, hyR⟩ := h
-  rw [eq_connectedComponentIn_of_mem_regions hR hyR]
-  exact hS.subset_connectedComponentIn hyS hSX
-
-/-- The frontier of a region of the complement of a closed set `X` lies in `X`. -/
-theorem frontier_subset_of_mem_regions (hX : IsClosed X) (hR : R ∈ Xᶜ.regions) : frontier R ⊆ X := by
-  intro y hy
-  by_contra hyX
-  have hU : IsOpen (connectedComponentIn Xᶜ y) := hX.isOpen_compl.connectedComponentIn
-  have hyU : y ∈ connectedComponentIn Xᶜ y := mem_connectedComponentIn hyX
-  obtain ⟨z, hzU, hzR⟩ := mem_closure_iff.1 (frontier_subset_closure hy) _ hU hyU
-  have := eq_of_mem_regions hR (connectedComponentIn_mem_regions hyX) ⟨z, hzR, hzU⟩
-  rw [this] at hy
-  exact (hU.inter_frontier_eq).subset ⟨hyU, hy⟩
-
-/-- The points off a closed set `X` in the closure of a region of its complement lie in the region. -/
-theorem closure_inter_compl_subset (hX : IsClosed X) (hR : R ∈ Xᶜ.regions) : closure R ∩ Xᶜ ⊆ R := by
-  rintro y ⟨hy, hyX⟩
-  by_contra hyR
-  exact hyX (frontier_subset_of_mem_regions hX hR ⟨hy, by rwa [(isOpen_of_mem_regions hX hR).interior_eq]⟩)
-
-/-- A point of the frontier of a region `R` lies in the closure of `R` and not in `R`. -/
-theorem mem_frontier_of_mem_regions (hX : IsClosed X) (hR : R ∈ Xᶜ.regions) {y : ℂ} (hy : y ∈ closure R)
-    (hyR : y ∉ R) : y ∈ frontier R :=
-  ⟨hy, by rwa [(isOpen_of_mem_regions hX hR).interior_eq]⟩
-
-/-- **Lemma 4.2.1 (i)**, for point sets: for `X ⊆ Y`, a region of `ℂ \ Y` lies in a region of `ℂ \ X`. -/
-theorem exists_mem_regions_superset (hXY : X ⊆ Y) (hR : R ∈ Yᶜ.regions) : ∃ R' ∈ Xᶜ.regions, R ⊆ R' := by
-  obtain ⟨x, hx, rfl⟩ := hR
-  exact ⟨_, ⟨x, fun h => hx (hXY h), rfl⟩, connectedComponentIn_mono x (compl_subset_compl.2 hXY)⟩
-
-/-- **Lemma 4.2.1 (ii)**, for point sets: for closed `X ⊆ Y`, a region of `ℂ \ Y` whose frontier lies in `X` is a
-region of `ℂ \ X`. Diestel's argument: the region `R'` of `ℂ \ X` containing it is connected and misses its
-frontier, so it lies in it. -/
-theorem mem_regions_of_frontier_subset (hY : IsClosed Y) (hXY : X ⊆ Y) (hR : R ∈ Yᶜ.regions)
-    (hfr : frontier R ⊆ X) : R ∈ Xᶜ.regions := by
-  obtain ⟨R', hR', hRR'⟩ := exists_mem_regions_superset hXY hR
-  suffices R' ⊆ R by rwa [hRR'.antisymm this]
-  have hRo := isOpen_of_mem_regions hY hR
-  have hsub : R' ⊆ R ∪ (closure R)ᶜ := by
-    intro y hy
-    by_cases hyR : y ∈ closure R
-    · left
-      by_contra h
-      exact subset_compl_of_mem_regions hR' hy (hfr ⟨hyR, by rwa [hRo.interior_eq]⟩)
-    · exact Or.inr hyR
-  rcases (isPreconnected_of_mem_regions hR').subset_or_subset hRo isClosed_closure.isOpen_compl
-    (disjoint_compl_right_iff_subset.2 subset_closure) hsub with h | h
-  · exact h
-  · obtain ⟨z, hz⟩ := nonempty_of_mem_regions hR
-    exact absurd (subset_closure hz) (h (hRR' hz))
-
-end PlaneGraphAux
-
-open PlaneGraphAux
+/-- A region of the complement of `X` misses `X` (`Set.subset_of_mem_regions`). -/
+theorem PlaneGraphAux.subset_compl_of_mem_regions {X R : Set ℂ} (hR : R ∈ Xᶜ.regions) : R ⊆ Xᶜ :=
+  Set.subset_of_mem_regions hR
 
 namespace SimpleGraph
 
@@ -343,7 +249,7 @@ private theorem compl_points_eq_deleteEdges {e : Sym2 V} (he : e ∈ G.edgeSet) 
   constructor
   · intro hy
     rw [D.points_eq_union_deleteEdges he, mem_union, not_or] at hy
-    exact ⟨hy.1, fun h => hy.2 (PlaneGraphAux.inner_subset_carrier _ h)⟩
+    exact ⟨hy.1, fun h => hy.2 (PolygonalArc.inner_subset_carrier _ h)⟩
   · rintro ⟨hy, hyi⟩ hyP
     exact hy (D.points_diff_inner_subset he ⟨hyP, hyi⟩)
 
@@ -359,7 +265,7 @@ private theorem isClosed_points : IsClosed D.points := D.isCompact_points.isClos
 
 /-- A face is open. -/
 theorem isOpen_of_mem_faces {F : Set ℂ} (hF : F ∈ D.faces) : IsOpen F :=
-  isOpen_of_mem_regions D.isClosed_points hF
+  isOpen_of_mem_regions D.isClosed_points.isOpen_compl hF
 
 omit [Finite V] in
 /-- A face is connected. -/
@@ -398,13 +304,13 @@ private theorem exists_sides {e : Sym2 V} (he : e ∈ G.edgeSet) {x : ℂ} (hx :
       Metric.ball x ε \ (D.arc e).carrier = S₁ ∪ S₂ ∧ IsPreconnected S₁ ∧ IsPreconnected S₂ ∧
       Metric.ball x ε ∩ (D.arc e).carrier ⊆ closure S₁ ∩ closure S₂ := by
   obtain ⟨ε₁, hε₁, h₁⟩ := D.exists_ball_inter_points he hx
-  obtain ⟨ε₂, hε₂, d₁, d₂, hd₁, hd, h₂⟩ := PlaneGraphAux.exists_ball_inter_carrier_eq_rays _ hx
+  obtain ⟨ε₂, hε₂, d₁, d₂, hd₁, hd, h₂⟩ := PolygonalArc.exists_ball_inter_carrier_eq_rays _ hx
   have hε : 0 < min ε₁ ε₂ := lt_min hε₁ hε₂
   have hb : Metric.ball x (min ε₁ ε₂) ∩ (D.arc e).carrier =
-      Metric.ball x (min ε₁ ε₂) ∩ (ray x d₁ ∪ ray x d₂) := by
+      Metric.ball x (min ε₁ ε₂) ∩ (Complex.ray x d₁ ∪ Complex.ray x d₂) := by
     have hsub : Metric.ball x (min ε₁ ε₂) ⊆ Metric.ball x ε₂ := Metric.ball_subset_ball (min_le_right _ _)
     rw [← inter_eq_left.2 hsub, inter_assoc, h₂, ← inter_assoc]
-  obtain ⟨S₁, S₂, hS, hS₁, hS₂, hcl⟩ := PlaneGraphAux.exists_sides hd₁ hd hε
+  obtain ⟨S₁, S₂, hS, hS₁, hS₂, hcl⟩ := Complex.exists_sides hd₁ hd hε
   refine ⟨min ε₁ ε₂, hε, fun y hy => h₁ ⟨Metric.ball_subset_ball (min_le_left _ _) hy.1, hy.2⟩, S₁, S₂, ?_, hS₁,
     hS₂, by rw [hb]; exact hcl⟩
   rw [← hS]
@@ -423,7 +329,7 @@ private theorem sides_subset_compl {e : Sym2 V} {x : ℂ} {ε : ℝ} {S₁ S₂ 
     S₁ ∪ S₂ ⊆ D.pointsᶜ := by
   rw [← hS]
   rintro y ⟨hy, hyc⟩ hyP
-  exact hyc (PlaneGraphAux.inner_subset_carrier _ (hpts ⟨hy, hyP⟩))
+  exact hyc (PolygonalArc.inner_subset_carrier _ (hpts ⟨hy, hyP⟩))
 
 omit [Finite V] in
 /-- A face with a point `x` of the interior of an edge in its closure contains one of the two sides at `x`. -/
@@ -432,12 +338,12 @@ private theorem side_subset_face {F : Set ℂ} (hF : F ∈ D.faces) {e : Sym2 V}
     (hS : Metric.ball x ε \ (D.arc e).carrier = S₁ ∪ S₂) (hS₁ : IsPreconnected S₁) (hS₂ : IsPreconnected S₂)
     (hxF : x ∈ closure F) : S₁ ⊆ F ∨ S₂ ⊆ F := by
   obtain ⟨z, hzB, hzF⟩ := mem_closure_iff.1 hxF _ Metric.isOpen_ball (Metric.mem_ball_self hε)
-  have hzP : z ∉ D.points := subset_compl_of_mem_regions hF hzF
+  have hzP : z ∉ D.points := subset_of_mem_regions hF hzF
   have hz : z ∈ S₁ ∪ S₂ := hS ▸ ⟨hzB, fun h => hzP (D.carrier_subset_points he h)⟩
   have hsub := D.sides_subset_compl hpts hS
   rcases hz with hz | hz
-  · exact Or.inl (subset_of_mem_regions hF hS₁ (subset_union_left.trans hsub) ⟨z, hz, hzF⟩)
-  · exact Or.inr (subset_of_mem_regions hF hS₂ (subset_union_right.trans hsub) ⟨z, hz, hzF⟩)
+  · exact Or.inl (hS₁.subset_of_mem_regions hF (subset_union_left.trans hsub) ⟨z, hz, hzF⟩)
+  · exact Or.inr (hS₂.subset_of_mem_regions hF (subset_union_right.trans hsub) ⟨z, hz, hzF⟩)
 
 /-- The outer face is the unbounded region of the complement of the drawing, which is unique since the drawing is
 compact (`IsCompact.existsUnique_not_isBounded`). -/
@@ -451,7 +357,7 @@ private theorem outerFace_spec : ∃ R ∈ D.faces, ¬ IsBounded R ∧ (∀ F �
     have := huniq _ ⟨connectedComponentIn_mem_regions hy, hyb⟩
     exact this ▸ mem_connectedComponentIn hy
   · intro hy
-    refine ⟨subset_compl_of_mem_regions hR hy, ?_⟩
+    refine ⟨subset_of_mem_regions hR hy, ?_⟩
     rw [← eq_connectedComponentIn_of_mem_regions hR hy]
     exact hRb
 
@@ -479,7 +385,7 @@ omit [Finite V] in
 /-- **Lemma 4.2.1 (i)** (Diestel). A face of `G` lies in a face of any spanning subgraph `H`. -/
 theorem exists_face_mono_superset {H : SimpleGraph V} (h : H ≤ G) {F : Set ℂ} (hF : F ∈ D.faces) :
     ∃ F' ∈ (D.mono h).faces, F ⊆ F' :=
-  exists_mem_regions_superset (D.points_mono_subset h) hF
+  exists_mem_regions_superset (compl_subset_compl.2 (D.points_mono_subset h)) hF
 
 /-- **Lemma 4.2.1 (ii)** (Diestel). A face of `G` whose frontier lies in the spanning subgraph `H` is a face of `H`. -/
 theorem mem_faces_mono {H : SimpleGraph V} (h : H ≤ G) {F : Set ℂ} (hF : F ∈ D.faces)
@@ -490,7 +396,13 @@ theorem mem_faces_mono {H : SimpleGraph V} (h : H ≤ G) {F : Set ℂ} (hF : F �
 the interior of the edge on the frontier of `F`, the face contains one of the two sides of the edge at `x`
 (`exists_sides`), so the frontier of `F` contains the points of the interior near `x`: the points of the interior on
 the frontier form an open and closed subset of the interior, which is connected, and the arc is the closure of its
-interior. -/
+interior.
+
+Departure from Diestel's proof: Diestel proves (i) to (iii) together, finding the two faces at one inner point `x₀` of a
+straight segment of the edge and carrying them to every other inner point `x₁` along a chain of discs, by an induction
+he leaves to the reader. Here the two sides exist at every inner point, corners included, and the open and closed
+subset of the connected interior replaces the chain of discs; (ii) and (iii) are proved at one inner point and carried
+along the edge by (i). -/
 theorem arc_subset_frontier_or_disjoint {F : Set ℂ} (hF : F ∈ D.faces) {e : Sym2 V} (he : e ∈ G.edgeSet) :
     (D.arc e).carrier ⊆ frontier F ∨ Disjoint (D.arc e).inner (frontier F) := by
   rw [or_iff_not_imp_right, not_disjoint_iff]
@@ -503,9 +415,9 @@ theorem arc_subset_frontier_or_disjoint {F : Set ℂ} (hF : F ∈ D.faces) {e : 
     refine ⟨ε, hε, ?_⟩
     have hSF := D.side_subset_face hF he hε hpts hS hS₁ hS₂ (frontier_subset_closure hxF)
     rintro y ⟨hyB, hyi⟩
-    have hyc := hcl ⟨hyB, PlaneGraphAux.inner_subset_carrier _ hyi⟩
-    refine mem_frontier_of_mem_regions D.isClosed_points hF ?_ fun hyF =>
-      subset_compl_of_mem_regions hF hyF (D.carrier_subset_points he (PlaneGraphAux.inner_subset_carrier _ hyi))
+    have hyc := hcl ⟨hyB, PolygonalArc.inner_subset_carrier _ hyi⟩
+    refine mem_frontier_of_mem_regions D.isClosed_points.isOpen_compl hF ?_ fun hyF =>
+      subset_of_mem_regions hF hyF (D.carrier_subset_points he (PolygonalArc.inner_subset_carrier _ hyi))
     rcases hSF with h | h
     · exact closure_mono h hyc.1
     · exact closure_mono h hyc.2
@@ -513,7 +425,7 @@ theorem arc_subset_frontier_or_disjoint {F : Set ℂ} (hF : F ∈ D.faces) {e : 
   have hinner : (D.arc e).inner ⊆ frontier F := by
     by_contra hns
     obtain ⟨y, hy, hyF⟩ := not_subset.1 hns
-    obtain ⟨z, hz, hzu, hzv⟩ := PlaneGraphAux.isPreconnected_inner (D.arc e)
+    obtain ⟨z, hz, hzu, hzv⟩ := PolygonalArc.isPreconnected_inner (D.arc e)
       (⋃ x ∈ (D.arc e).inner ∩ frontier F, Metric.ball x (ε x)) (frontier F)ᶜ
       (isOpen_biUnion fun _ _ => Metric.isOpen_ball) isClosed_frontier.isOpen_compl
       (fun z hz => by
@@ -523,7 +435,7 @@ theorem arc_subset_frontier_or_disjoint {F : Set ℂ} (hF : F ∈ D.faces) {e : 
       ⟨x₀, hx₀, mem_biUnion ⟨hx₀, hx₀F⟩ (Metric.mem_ball_self (hε x₀ hx₀ hx₀F))⟩ ⟨y, hy, hyF⟩
     obtain ⟨x, hx, hzx⟩ := mem_iUnion₂.1 hzu
     exact hzv (hball x hx.1 hx.2 ⟨hzx, hz⟩)
-  exact (PlaneGraphAux.carrier_subset_closure_inner _).trans (closure_minimal hinner isClosed_frontier)
+  exact (PolygonalArc.carrier_subset_closure_inner _).trans (closure_minimal hinner isClosed_frontier)
 
 /-- At a point `x` of the interior of an edge, the faces with the edge on their frontier are the faces of the two
 sides at `x`. -/
@@ -536,7 +448,7 @@ private theorem faces_at_edge {e : Sym2 V} (he : e ∈ G.edgeSet) {x : ℂ} (hx 
       F = connectedComponentIn D.pointsᶜ y₁ ∨ F = connectedComponentIn D.pointsᶜ y₂ := by
   have hsub := D.sides_subset_compl hpts hS
   have hxc : x ∈ Metric.ball x ε ∩ (D.arc e).carrier :=
-    ⟨Metric.mem_ball_self hε, PlaneGraphAux.inner_subset_carrier _ hx⟩
+    ⟨Metric.mem_ball_self hε, PolygonalArc.inner_subset_carrier _ hx⟩
   have hxP : x ∈ D.points := D.carrier_subset_points he hxc.2
   constructor
   · intro h
@@ -548,8 +460,8 @@ private theorem faces_at_edge {e : Sym2 V} (he : e ∈ G.edgeSet) {x : ℂ} (hx 
       intro S y hS hSc hy hxS hF'
       have hSF : S ⊆ F := hF' ▸ hS.subset_connectedComponentIn hy hSc
       have hxF : x ∈ frontier F :=
-        mem_frontier_of_mem_regions D.isClosed_points hF (closure_mono hSF hxS)
-          fun h => subset_compl_of_mem_regions hF h hxP
+        mem_frontier_of_mem_regions D.isClosed_points.isOpen_compl hF (closure_mono hSF hxS)
+          fun h => subset_of_mem_regions hF h hxP
       rcases D.arc_subset_frontier_or_disjoint hF he with h | h
       · exact h
       · exact absurd hxF (Set.disjoint_left.1 h hx)
@@ -595,7 +507,7 @@ private theorem exists_arc_path {u v : V} (p : G.Walk u v) (hp : p.IsPath) (hne 
       refine ⟨γ₁, h1s, h1f, ?_⟩
       rw [hedges, h1c]; simp
     · obtain ⟨γ₂, h2s, h2f, h2c⟩ := ih hp.1 hwb
-      obtain ⟨γ, hs, hf, hc⟩ := PlaneGraphAux.exists_append (γ₁ := γ₁) (γ₂ := γ₂) (h1f.trans h2s.symm) (by
+      obtain ⟨γ, hs, hf, hc⟩ := PolygonalArc.exists_append (γ₁ := γ₁) (γ₂ := γ₂) (h1f.trans h2s.symm) (by
         rintro y ⟨hy1, hy2⟩
         rw [h1c] at hy1
         rw [h2c] at hy2
@@ -625,7 +537,7 @@ theorem exists_isSimple_cycle {u : V} {c : G.Walk u u} (hc : c.IsCycle) :
       (by rw [PolygonalArc.start_reverse, hdf, hs]) (by rw [PolygonalArc.finish_reverse, hds, hf]) (by
         rw [PolygonalArc.inner_reverse, hinn, Set.disjoint_left]
         intro y hy hy'
-        have hy'' := PlaneGraphAux.inner_subset_carrier _ hy'
+        have hy'' := PolygonalArc.inner_subset_carrier _ hy'
         rw [hdc] at hy''
         obtain ⟨e', he', hy''⟩ := mem_iUnion₂.1 hy''
         exact (D.disjoint_inner _ h _ (p.edges_subset_edgeSet he') (fun h' => hc'.2 (by rw [h']; exact he'))).le_bot
@@ -670,10 +582,10 @@ theorem exists_two_faces_of_mem_cycle {u : V} {c : G.Walk u u} (hc : c.IsCycle) 
   have hCP : C ⊆ D.points := D.subgraphPoints_subset _
   have heC : (D.arc e).carrier ⊆ C := fun y hy =>
     Or.inr (mem_iUnion₂.2 ⟨e, (Walk.mem_edges_toSubgraph c).2 he, hy⟩)
-  obtain ⟨x, hx⟩ := PlaneGraphAux.inner_nonempty (D.arc e)
+  obtain ⟨x, hx⟩ := PolygonalArc.inner_nonempty (D.arc e)
   obtain ⟨ε, hε, hpts, S₁, S₂, hS, hS₁, hS₂, hcl⟩ := D.exists_sides he' hx
   have hxc : x ∈ Metric.ball x ε ∩ (D.arc e).carrier :=
-    ⟨Metric.mem_ball_self hε, PlaneGraphAux.inner_subset_carrier _ hx⟩
+    ⟨Metric.mem_ball_self hε, PolygonalArc.inner_subset_carrier _ hx⟩
   obtain ⟨y₁, hy₁⟩ := closure_nonempty_iff.1 ⟨x, (hcl hxc).1⟩
   obtain ⟨y₂, hy₂⟩ := closure_nonempty_iff.1 ⟨x, (hcl hxc).2⟩
   have hsub := D.sides_subset_compl hpts hS
@@ -697,7 +609,7 @@ theorem exists_two_faces_of_mem_cycle {u : V} {c : G.Walk u u} (hc : c.IsCycle) 
       intro R hR' hRf
       have hxR : x ∈ closure R := frontier_subset_closure (hRf ▸ heC hxc.2)
       obtain ⟨z, hzB, hzR⟩ := mem_closure_iff.1 hxR _ Metric.isOpen_ball (Metric.mem_ball_self hε)
-      have hzC : z ∉ C := subset_compl_of_mem_regions hR' hzR
+      have hzC : z ∉ C := subset_of_mem_regions hR' hzR
       have hz : z ∈ S₁ ∪ S₂ := hS ▸ ⟨hzB, fun h => hzC (heC h)⟩
       have hzR₁ : z ∈ connectedComponentIn Cᶜ y₁ := by
         rcases hz with h | h
@@ -717,7 +629,8 @@ omit [Finite V] in
 /-- The point set of a set of vertices and edges is a finite union of segments. -/
 private theorem isSegmentUnion_image_union [Finite V] (U : Set V) (E : Set (Sym2 V)) :
     (D.pos '' U ∪ ⋃ e ∈ E, (D.arc e).carrier).IsSegmentUnion := by
-  refine isSegmentUnion_union ?_ (isSegmentUnion_biUnion (toFinite E) fun e _ => isSegmentUnion_carrier _)
+  refine Set.IsSegmentUnion.union ?_
+    (isSegmentUnion_biUnion (toFinite E) fun e _ => PolygonalArc.isSegmentUnion_carrier _)
   rw [image_eq_iUnion]
   exact isSegmentUnion_biUnion (toFinite U) fun v _ => isSegmentUnion_singleton _
 
@@ -801,12 +714,12 @@ theorem existsUnique_face_of_isBridge {e : Sym2 V} (he : e ∈ G.edgeSet) (hb : 
   -- the face `O` of `G - e` containing `e̊` gives the face `O \ e̊` of `G` (Lemma 4.1.3), which contains both sides
   -- of `e` at a point of its interior
   set D' := D.mono (G.deleteEdges_le {e})
-  obtain ⟨x, hx⟩ := PlaneGraphAux.inner_nonempty (D.arc e)
+  obtain ⟨x, hx⟩ := PolygonalArc.inner_nonempty (D.arc e)
   have hdis := D.inner_disjoint_points_deleteEdges he
   have hxP' : x ∉ D'.points := fun h => hdis.le_bot ⟨hx, h⟩
   have hO : connectedComponentIn D'.pointsᶜ x ∈ D'.faces := connectedComponentIn_mem_regions hxP'
   have hinO : (D.arc e).inner ⊆ connectedComponentIn D'.pointsᶜ x :=
-    (PlaneGraphAux.isPreconnected_inner _).subset_connectedComponentIn hx
+    (PolygonalArc.isPreconnected_inner _).subset_connectedComponentIn hx
       fun y hy h => hdis.le_bot ⟨hy, h⟩
   have hface := D.diff_inner_mem_faces_of_isBridge he hb hO hinO
   obtain ⟨ε, hε, hpts, S₁, S₂, hS, hS₁, hS₂, hcl⟩ := D.exists_sides he hx
@@ -817,9 +730,9 @@ theorem existsUnique_face_of_isBridge {e : Sym2 V} (he : e ∈ G.edgeSet) (hb : 
   have hSO : S₁ ∪ S₂ ⊆ connectedComponentIn D'.pointsᶜ x \ (D.arc e).inner := by
     rw [← hS]
     rintro y ⟨hy, hyc⟩
-    exact ⟨hBO hy, fun h => hyc (PlaneGraphAux.inner_subset_carrier _ h)⟩
+    exact ⟨hBO hy, fun h => hyc (PolygonalArc.inner_subset_carrier _ h)⟩
   have hxc : x ∈ Metric.ball x ε ∩ (D.arc e).carrier :=
-    ⟨Metric.mem_ball_self hε, PlaneGraphAux.inner_subset_carrier _ hx⟩
+    ⟨Metric.mem_ball_self hε, PolygonalArc.inner_subset_carrier _ hx⟩
   obtain ⟨y₁, hy₁⟩ := closure_nonempty_iff.1 ⟨x, (hcl hxc).1⟩
   obtain ⟨y₂, hy₂⟩ := closure_nonempty_iff.1 ⟨x, (hcl hxc).2⟩
   have h₁ := eq_connectedComponentIn_of_mem_regions hface (hSO (Or.inl hy₁))
@@ -878,7 +791,7 @@ private theorem isPreconnected_compl_points_of_isAcyclic :
     set D' := D.mono (G.deleteEdges_le {e})
     have hpre := ih _ (hn ▸ ncard_deleteEdges_lt he) (G.deleteEdges {e}) D' rfl
       (hG.anti (G.deleteEdges_le _))
-    obtain ⟨x, hx⟩ := PlaneGraphAux.inner_nonempty (D.arc e)
+    obtain ⟨x, hx⟩ := PolygonalArc.inner_nonempty (D.arc e)
     have hdis := D.inner_disjoint_points_deleteEdges he
     have hxP' : x ∉ D'.points := fun h => hdis.le_bot ⟨hx, h⟩
     have hO : D'.pointsᶜ ∈ D'.faces := ⟨x, hxP', hpre.connectedComponentIn hxP'⟩
@@ -886,7 +799,7 @@ private theorem isPreconnected_compl_points_of_isAcyclic :
     rw [← D.compl_points_eq_deleteEdges he] at hface
     exact isPreconnected_of_mem_regions hface
 
-/-- **Lemma 4.2.4** (Diestel). A plane forest has exactly one face. Diestel's proof, by induction on the number of
+/-- **Proposition 4.2.4** (Diestel). A plane forest has exactly one face. Diestel's proof, by induction on the number of
 edges with Lemma 4.1.3 (`isPreconnected_compl_points_of_isAcyclic`). -/
 theorem faces_eq_of_isAcyclic (hG : G.IsAcyclic) : D.faces = {D.outerFace} := by
   have hpre := isPreconnected_compl_points_of_isAcyclic _ G D rfl hG
@@ -910,19 +823,19 @@ private theorem faces_deleteEdges_of_mem_cycle {u : V} {c : G.Walk u u} (hc : c.
   have he' : e ∈ G.edgeSet := c.edges_subset_edgeSet he
   set D' := D.mono (G.deleteEdges_le {e})
   obtain ⟨F₁, hF₁, F₂, hF₂, hne, hiff, -⟩ := D.exists_two_faces_of_mem_cycle hc he
-  obtain ⟨x, hx⟩ := PlaneGraphAux.inner_nonempty (D.arc e)
+  obtain ⟨x, hx⟩ := PolygonalArc.inner_nonempty (D.arc e)
   have hdis := D.inner_disjoint_points_deleteEdges he'
   have hxP' : x ∉ D'.points := fun h => hdis.le_bot ⟨hx, h⟩
-  have hxP : x ∈ D.points := D.carrier_subset_points he' (PlaneGraphAux.inner_subset_carrier _ hx)
+  have hxP : x ∈ D.points := D.carrier_subset_points he' (PolygonalArc.inner_subset_carrier _ hx)
   have hFe : connectedComponentIn D'.pointsᶜ x ∈ D'.faces := connectedComponentIn_mem_regions hxP'
   have hinFe : (D.arc e).inner ⊆ connectedComponentIn D'.pointsᶜ x :=
-    (PlaneGraphAux.isPreconnected_inner _).subset_connectedComponentIn hx fun y hy h => hdis.le_bot ⟨hy, h⟩
+    (PolygonalArc.isPreconnected_inner _).subset_connectedComponentIn hx fun y hy h => hdis.le_bot ⟨hy, h⟩
   -- a face of `G` with `e` on its frontier lies in `F_e`
   have hsubFe : ∀ F ∈ D.faces, (D.arc e).carrier ⊆ frontier F → F ⊆ connectedComponentIn D'.pointsᶜ x := by
     intro F hF hFe'
     obtain ⟨F'', hF'', hFF''⟩ := D.exists_face_mono_superset (G.deleteEdges_le {e}) hF
-    have hxF'' : x ∈ F'' := closure_inter_compl_subset D'.isClosed_points hF''
-      ⟨closure_mono hFF'' (frontier_subset_closure (hFe' (PlaneGraphAux.inner_subset_carrier _ hx))), hxP'⟩
+    have hxF'' : x ∈ F'' := closure_inter_subset_of_mem_regions D'.isClosed_points.isOpen_compl hF''
+      ⟨closure_mono hFF'' (frontier_subset_closure (hFe' (PolygonalArc.inner_subset_carrier _ hx))), hxP'⟩
     rwa [eq_of_mem_regions hF'' hFe ⟨x, hxF'', mem_connectedComponentIn hxP'⟩] at hFF''
   refine ⟨_, hFe, F₁, hF₁, F₂, hF₂, hne, ?_⟩
   ext F
@@ -939,7 +852,7 @@ private theorem faces_deleteEdges_of_mem_cycle {u : V} {c : G.Walk u u} (hc : c.
       D.points_diff_inner_subset he' ⟨D.frontier_subset_points hF hy, fun h => hdisj.le_bot ⟨h, hy⟩⟩
     refine ⟨D.mem_faces_mono _ hF hfr, fun h => ?_⟩
     rw [← h] at hinFe
-    exact subset_compl_of_mem_regions hF (hinFe hx) hxP
+    exact subset_of_mem_regions hF (hinFe hx) hxP
   · rintro ⟨hF', hFne⟩
     have hdF : Disjoint F (connectedComponentIn D'.pointsᶜ x) := by
       rw [Set.disjoint_iff_inter_eq_empty]
@@ -948,7 +861,7 @@ private theorem faces_deleteEdges_of_mem_cycle {u : V} {c : G.Walk u u} (hc : c.
     have hFc : F ⊆ D.pointsᶜ := by
       rw [D.compl_points_eq_deleteEdges he']
       intro y hy
-      exact ⟨subset_compl_of_mem_regions hF' hy, fun h => hdF.le_bot ⟨hy, hinFe h⟩⟩
+      exact ⟨subset_of_mem_regions hF' hy, fun h => hdF.le_bot ⟨hy, hinFe h⟩⟩
     obtain ⟨y, hy⟩ := nonempty_of_mem_regions hF'
     have hG : connectedComponentIn D.pointsᶜ y ∈ D.faces := connectedComponentIn_mem_regions (hFc hy)
     have hFG : F ⊆ connectedComponentIn D.pointsᶜ y :=
@@ -992,7 +905,7 @@ private theorem exists_mem_cycle_of_not_isAcyclic {G : SimpleGraph V} (hG : ¬ G
   obtain ⟨u, c, hc⟩ := hG
   exact ⟨u, c, hc, c.edges.exists_mem_of_ne_nil (by simp [hc.not_nil])⟩
 
-/-- Finitely many faces, by induction on the number of edges: a forest has one face (Lemma 4.2.4), and deleting an
+/-- Finitely many faces, by induction on the number of edges: a forest has one face (Proposition 4.2.4), and deleting an
 edge on a cycle removes one face (`faces_ncard_of_mem_cycle`). -/
 private theorem faces_finite_aux :
     ∀ (n : ℕ) (G : SimpleGraph V) (D : G.PlaneDrawing), G.edgeSet.ncard = n → D.faces.Finite := by
@@ -1008,7 +921,7 @@ private theorem faces_finite_aux :
       _ _ rfl)).1
 
 /-- A plane graph has finitely many faces. By induction on the number of edges along the proof of Euler's formula
-(Diestel, Theorem 4.2.9): a forest has one face (Lemma 4.2.4), and deleting an edge on a cycle merges exactly two
+(Diestel, Theorem 4.2.9): a forest has one face (Proposition 4.2.4), and deleting an edge on a cycle merges exactly two
 faces. -/
 theorem faces_finite : D.faces.Finite := faces_finite_aux _ G D rfl
 
@@ -1049,8 +962,8 @@ private theorem euler_aux : ∀ (m : ℕ) (G : SimpleGraph V) (D : G.PlaneDrawin
     linarith
 
 /-- **Theorem 4.2.9** (Diestel, Euler's formula). A connected plane graph with `n` vertices, `m` edges and `ℓ` faces
-has `n - m + ℓ = 2`. Diestel's proof: induction on `m`; for `m ≤ n - 1`, `G` is a tree with one face (Lemma 4.2.4);
-otherwise an edge `e` lies on a cycle, `G - e` is connected, and it has one face less (`(∗)`). -/
+has `n - m + ℓ = 2`. Diestel's proof: induction on `m`; for `m ≤ n - 1`, `G` is a tree with one face
+(Proposition 4.2.4); otherwise an edge `e` lies on a cycle, `G - e` is connected, and it has one face less (`(∗)`). -/
 theorem euler (hG : G.Connected) : (Nat.card V : ℤ) - G.edgeSet.ncard + D.faces.ncard = 2 :=
   euler_aux _ G D hG rfl
 
@@ -1101,7 +1014,7 @@ omit [Finite V] in
 of the subgraph. -/
 theorem exists_face_comap_superset {W : Type*} {H : SimpleGraph W} (f : H →g G) (hf : Function.Injective f)
     {F : Set ℂ} (hF : F ∈ D.faces) : ∃ F' ∈ (D.comap f hf).faces, F ⊆ F' :=
-  exists_mem_regions_superset (D.points_comap_subset f hf) hF
+  exists_mem_regions_superset (compl_subset_compl.2 (D.points_comap_subset f hf)) hF
 
 /-- **Lemma 4.2.1 (ii)** (Diestel), for any subgraph, given by an injective homomorphism: a face of `G` whose frontier
 lies in the subgraph is a face of the subgraph. -/
@@ -1183,8 +1096,8 @@ theorem arc_subset_frontier_subgraphOuterFace (H : G.Subgraph) {e : Sym2 V} (he 
     rw [points_restrict]
     exact fun y hy => Or.inr (mem_iUnion₂.2 ⟨e, he, hy⟩)
   intro y hy
-  refine mem_frontier_of_mem_regions (D.restrict H).isClosed_points (D.restrict H).outerFace_mem_faces ?_
-    fun h => subset_compl_of_mem_regions (D.restrict H).outerFace_mem_faces h (hcP hy)
+  refine mem_frontier_of_mem_regions (D.restrict H).isClosed_points.isOpen_compl (D.restrict H).outerFace_mem_faces ?_
+    fun h => subset_of_mem_regions (D.restrict H).outerFace_mem_faces h (hcP hy)
   rw [← hF'o]
   exact closure_mono hsub (frontier_subset_closure (hf.2 hy))
 

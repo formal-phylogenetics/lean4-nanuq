@@ -9,8 +9,8 @@ public import Nanuq.QuartetDistance.Form
 The bridges of the definitions of `Nanuq/Algorithm/Consistency.lean`, stated by cut edges and the grove, with the source's definitions by contraction
 (`Nanuq/QuartetDistance/Contract.lean`).
 
-* `rhoTilde`: `ρ_xy` of Definition 20 (line 1026), with the source's extension to a star tree (lines 1964-1968), on the graph `Q̃`.
-* `sourceDistance`: the distance `d_{Q,N⁻}` of Definition 22 (line 1125) with this `ρ_xy`.
+* `rhoTilde`: `ρ_xy` of Definition 20 (lines 1096-1108), with the source's extension to a star tree (lines 1914-1918), on the graph `Q̃`.
+* `sourceDistance`: the distance `d_{Q,N⁻}` of Definition 22 (lines 1131-1135) with this `ρ_xy`.
 * `networkClass_eq_tree_iff`, `networkClass_eq_cycle_iff`: **`networkClass N q` is `.tree s` when `Q̃` is the tree `s`, and `.cycle s` when
   `Q̃` is the 4-cycle with the cherries of `s` opposite.**
 * `qTilde_tree_or_cycle`: "a network `Q̃_xyzw` that is either a tree or has a single 4-cycle".
@@ -34,7 +34,7 @@ variable {V E X : Type*}
 /-! ### The source's definitions -/
 
 /-- **Definition 20** (`def:rhonet`), `ρ_xy(Q_xyzw)`, read on `Q̃`: `0` if `Q̃` "has form `xy|zw`", `1/2` if `Q̃` "has a 4-cycle with `x, y` adjacent", and
-`1` otherwise; so also on a star tree, by the extension at lines 1964-1968. -/
+`1` otherwise; so also on a star tree, by the extension at lines 1914-1918. -/
 def rhoTilde {W Y : Type*} (T : LabelledGraph W Y) (x y : Y) : ℝ :=
   if ∃ z w, T.HasQuartetTopology x y z w then 0 else if ∃ z w, HasFourCycleTopology T x y z w then 1 / 2 else 1
 
@@ -42,7 +42,7 @@ def rhoTilde {W Y : Type*} (T : LabelledGraph W Y) (x y : Y) : ℝ :=
 def rhoOn {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (q : Finset X) (x y : X) : ℝ :=
   if h : 2 ≤ #q ∧ x ∈ q ∧ y ∈ q then rhoTilde (qTilde hN h.1) ⟨x, h.2.1⟩ ⟨y, h.2.2⟩ else 1
 
-/-- **Definition 22** (`def:quartet distance`), the quartet distance `d_{Q,N⁻}` (line 1125): for `x ≠ y`,
+/-- **Definition 22** (`def:quartet distance`), the quartet distance `d_{Q,N⁻}` (lines 1131-1135): for `x ≠ y`,
 `2 ∑_{z,w} ρ_xy(Q_xyzw) + 2n - 4`. -/
 def sourceDistance [Fintype X] [DecidableEq X] {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (x y : X) : ℝ :=
   if x = y then 0 else
@@ -212,7 +212,7 @@ theorem CycleData.networkClass_eq {a : X} {h T : V} {k₁ k₂ : E} {pL pR : Lis
   exact networkClass_eq_cycle hN hBin hLevel hnt (not_groveDisplays_of_cycle hN hBin hLevel D H₁₂ H₂₃ hc)
 
 /-- **`networkClass` is the 4-cycle of `Q̃`**: on a set of four taxa of a binary level-1 network, `networkClass N q` is `.cycle` of `ac|bd`
-exactly when `Q̃` is the 4-cycle "joining taxa in circular order `a, b, c, d`" (line 491). -/
+exactly when `Q̃` is the 4-cycle "joining taxa in circular order `a, b, c, d`" (line 706). -/
 theorem networkClass_eq_cycle_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hq : #q = 4)
     {a b c d : {x // x ∈ q}} (h : ({a.1, c.1, b.1, d.1} : Finset X).card = 4) :
     networkClass N q = .cycle (quartetTree a.1 c.1 b.1 d.1 h) ↔
@@ -490,7 +490,7 @@ theorem hasCycleType_four_one_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
 
 omit [DecidableEq X] in
 /-- **"In a level-1 quartet network, there are exactly 6 types of cycles that may appear: `2₁`, `2₂`, `2₃`, `3₁`,
-`3₂`, and `4₁`"** (`cl:cycle-types`, line 401): `1 ≤ k`, `2 ≤ m`, `m + k ≤ 5`. The taxa below the hybrid node attach at
+`3₂`, and `4₁`"** (`cl:cycle-types`, lines 641-644): `1 ≤ k`, `2 ≤ m`, `m + k ≤ 5`. The taxa below the hybrid node attach at
 it, and each other taxon attaches elsewhere. -/
 theorem cycleType_bounds (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hq : #q = 4) {h : V} (hQ : IsQuartetCycle N q h) :
     1 ≤ cycleDescendants N q h ∧ 2 ≤ cycleSize N q h ∧ cycleSize N q h + cycleDescendants N q h ≤ 5 := by
@@ -526,7 +526,7 @@ theorem cycleType_bounds (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : I
   rw [← hFq, hsize]
   omega
 
-/-- **"`Q_abcd` might have a `4₁`-cycle or a `3₂`-cycle, but not both"** (`cl:41-or-32`, line 406). -/
+/-- **"`Q_abcd` might have a `4₁`-cycle or a `3₂`-cycle, but not both"** (`cl:41-or-32`, lines 645-646). -/
 theorem not_hasCycleType_four_one_and_three_two (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hq : #q = 4)
     (h₁ : HasCycleType N q 4 1) (h₂ : HasCycleType N q 3 2) : False :=
   (hasCycleType_four_one_iff hN hBin hLevel hq).1 h₁

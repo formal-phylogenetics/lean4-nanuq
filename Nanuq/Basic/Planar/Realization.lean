@@ -25,22 +25,22 @@ is kept free of the drawing, so that the face on the right of `d₀` is unbounde
 
 @[expose] public noncomputable section
 
-open Set Complex RealizationAux
-open scoped Classical
+open Set Complex
 
 namespace SimpleGraph.RotationSystem
 
 variable {V : Type*} [Finite V] [Nontrivial V] {G : SimpleGraph V}
 
 /-- A planar rotation system of a connected graph with at least two vertices is induced by a polygonal drawing, in
-which the face on the right of any chosen dart `d₀` is the outer face.
+which the face on the right of any chosen dart `d₀` is the outer face. The statement is the planar case of the rotation
+principle of Heffter, Edmonds and Ringel (Mohar and Thomassen, *Graphs on Surfaces*, Chapter 3); the proof is the
+formalization's own.
 
 The proof draws the graph edge by edge. Each dart gets a direction `omega` in advance, which realizes the rotation at
-each vertex; pendant steps (`RealizationAux.inv_leaf`) draw a spanning tree, and face steps
-(`RealizationAux.inv_chord`) draw each other edge inside the face of the corners of its two darts, while the ray from
-the tail of `d₀` in a direction `w` between the dart before `d₀` and `d₀` stays off the drawing. The induced rotation
-is that of `R` (`RealizationAux.toG_rot_rotationSystem`), and the face on the right of `d₀` contains the ray, so it is
-the unbounded face. -/
+each vertex; pendant steps draw a spanning tree (`exists_realizationInv_reachable`), and face steps draw each other
+edge inside the face of the corners of its two darts (`exists_realizationInv_top`), while the ray from the tail of `d₀`
+in a direction `w` between the dart before `d₀` and `d₀` stays off the drawing. The induced rotation is that of `R`
+(`toG_rot_rotationSystem`), and the face on the right of `d₀` contains the ray, so it is the unbounded face. -/
 theorem exists_planeDrawing (hG : G.Connected) (R : G.RotationSystem) (hR : R.IsPlanar) (d₀ : G.Dart) :
     ∃ D : G.PlaneDrawing, D.rotationSystem.rot = R.rot ∧ D.dartFace d₀ = D.outerFace := by
   -- the ray from `u₀` into the corner of the chosen face
@@ -72,10 +72,11 @@ theorem exists_planeDrawing (hG : G.Connected) (R : G.RotationSystem) (hR : R.Is
   -- the drawing
   obtain ⟨k, ⟨eqv⟩⟩ := Finite.exists_equiv_fin V
   have he : Function.Injective fun v => (eqv v : ℕ) := Fin.val_injective.comp eqv.injective
-  obtain ⟨H₁, D₁, hI₁, hall⟩ := exists_inv_reachable hG hw hwdir _ ⊥ (drawBot u₀ hw _ he) (inv_bot hw _ he)
+  obtain ⟨H₁, D₁, hI₁, hall⟩ :=
+    exists_realizationInv_reachable hG hw hwdir _ ⊥ (drawBot u₀ hw _ he) (realizationInv_bot hw _ he)
     (fun x => Or.inr fun y h => h) le_rfl
   have hconn : H₁.Connected := (connected_iff _).2 ⟨fun x y => (hall x).symm.trans (hall y), ⟨u₀⟩⟩
-  obtain ⟨D, h, c, hc0, hcu₀, hdir, hpos, hray⟩ := exists_inv_top hR hw hwdir _ H₁ D₁ hI₁ hconn le_rfl
+  obtain ⟨D, h, c, hc0, hcu₀, hdir, hpos, hray⟩ := exists_realizationInv_top hR hw hwdir _ H₁ D₁ hI₁ hconn le_rfl
   have htoG : ∀ x : G.Dart, toG h x = x := fun x => rfl
   -- the rotation
   have hrot : ∀ x : G.Dart, D.rotationSystem.rot x = R.rot x := by
@@ -99,7 +100,7 @@ theorem exists_planeDrawing (hG : G.Connected) (R : G.RotationSystem) (hR : R.Is
     rw [hdy₀, hdd₀]
     gcongr
     linarith [Real.pi_pos]
-  obtain ⟨ε, hε, hsec⟩ := RealizationAux.exists_ray_mem_dartFace D hw hlt
+  obtain ⟨ε, hε, hsec⟩ := PlaneDrawing.exists_ray_mem_dartFace D hw hlt
   rw [hrot, hy₀, hy₀f, hpos] at hsec
   set L : Set ℂ := (fun t : ℝ => (t : ℂ) * w) '' Ioi 0
   have hLpre : IsPreconnected L := isPreconnected_Ioi.image _ (by fun_prop)
@@ -114,7 +115,7 @@ theorem exists_planeDrawing (hG : G.Connected) (R : G.RotationSystem) (hR : R.Is
     have := hsec ε hε le_rfl
     rwa [zero_add] at this
   have hLF : L ⊆ D.dartFace d₀ :=
-    subset_of_mem_faces D (D.dartFace_mem_faces d₀) hLpre ⟨ε, hε, rfl⟩ hεL hLp
+    hLpre.subset_of_mem_regions (D.dartFace_mem_faces d₀) hLp ⟨_, ⟨ε, hε, rfl⟩, hεL⟩
   refine D.eq_outerFace_of_not_isBounded (D.dartFace_mem_faces d₀) fun hb => ?_
   obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 (hb.subset hLF)
   have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw

@@ -268,13 +268,19 @@ theorem T23.mem_bigCycles {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBi
 `ρ_xy(Q_xyzw) = (1/2^k) ∑_{T ∈ 𝒢(N⁻)} ρ_xy(T_xyzw)`" (lines 1117-1129). `ρ_xy(Q_xyzw)` is Definition 20 as printed,
 `Quartet.rhoOn`.
 
-The paper's cases, with `Q̃_xyzw` read through `networkClass` (`Quartet.rho_networkClass_eq`). When `Q̃_xyzw` is a
-quartet tree (`ρ_xy = 0`, or `ρ_xy = 1` with `x, y` separated), it is a cut-edge split of the induced network, which
-every tree of the grove displays, so every `ρ_xy(T_xyzw)` is `ρ_xy(Q_xyzw)`. When `Q̃_xyzw` is a 4-cycle, its hybrid edges are induced from the two arcs `k₁`, `k₂` into the reticulation of a cycle of
-`N⁻` of size at least `4`; the trees keeping `k₁` display one quartet tree on `x, y, z, w`, those keeping `k₂` another
-(the two sides of the cycle, as in `exists_two_displayed`), and each is kept by `2^{k-1}` trees of the grove
-(`card_grove_keep`). With `x, y` adjacent (`ρ_xy = 1/2`), one of these two quartet trees separates `x, y`; with `x, y`
-opposite (`ρ_xy = 1`), both do. -/
+The paper splits on the value of `ρ_xy(Q_xyzw)`: `0`, `1/2` and `1` (lines 1121-1129), the case `1` covering both a
+quartet tree separating `x, y` and a 4-cycle with `x, y` opposite. The proof groups these cases differently: it splits on
+the shape of `Q̃_xyzw`, read through `networkClass` (`Quartet.rho_networkClass_eq`), since the two halves of the case `1`
+rest on different facts, each shared with another case.
+
+* `Q̃_xyzw` is a quartet tree (`ρ_xy = 0`, or `ρ_xy = 1` with `x, y` separated): it is a cut-edge split of the induced
+  network, which every tree of the grove displays, so every `ρ_xy(T_xyzw)` is `ρ_xy(Q_xyzw)`.
+* `Q̃_xyzw` is a 4-cycle (`ρ_xy = 1/2` with `x, y` adjacent, or `ρ_xy = 1` with `x, y` opposite): its hybrid edges are
+  induced from the two arcs `k₁`, `k₂` into the reticulation of a cycle of `N⁻` of size at least `4`, and each is kept by
+  `2^{k-1}` trees of the grove (`card_grove_keep`). The trees keeping `k₁` display one quartet tree on `x, y, z, w`,
+  those keeping `k₂` another (the two sides of the cycle, as in `exists_two_displayed`), which the paper leaves
+  implicit. With `x, y` adjacent one of these two quartet trees separates `x, y`; with `x, y` opposite both do
+  (`T23.quartetRho_add`). -/
 theorem lemma21 {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
     {x y z w : X} (hq : ({x, y, z, w} : Finset X).card = 4) :
     Quartet.rhoOn hN {x, y, z, w} x y =

@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Normed.Module.Convex
 public import Nanuq.Basic.Planar.Arc
 public import Nanuq.Basic.Planar.Jordan.Parity
 public import Nanuq.Basic.Planar.Jordan.Sectors
+public import Nanuq.Basic.Analysis.Convex.Topology
 
 /-!
 # The Jordan curve theorem for polygons
@@ -17,48 +18,50 @@ regions, of which exactly one is bounded, and each of the two regions has the wh
 * `Set.IsPolygon.regions_compl`: Theorem 4.1.1 for a polygon of Diestel's, given as a point set.
 
 The proof counts the sides that a ray crosses: the parity of the count is constant on each region and differs on the
-two sides of a side, which gives two regions at least; a point near the polygon can be linked alongside it to a point
-near any given side, on one of its two sides, which gives two regions at most.
+two sides of a side, which gives two regions at least. Near each of its points the polygon leaves two sectors, and the
+points of the polygon in the closure of a region form an open and closed subset of the connected polygon, which gives
+two regions at most.
 
 ## The argument
 
-Diestel's proof (Theorem 4.1.1), in these steps.
+Diestel states Theorem 4.1.1 without proof: Section 4.1 collects topological facts with "easy and well-known proofs",
+and the notes to the chapter refer to Mohar and Thomassen, *Graphs on Surfaces*, and to Stillwell, *Classical topology
+and combinatorial group theory*, for them. The proof here has these steps.
 
-* At least two regions. After a rotation (`Polygon.Jordan.exists_rotation`) no side is horizontal, and the parity of
-  the number of sides that a horizontal ray crosses (`Polygon.Jordan.parity`) is locally constant off `P`
-  (`Polygon.Jordan.parity_eventually_eq`), so constant on each region; it differs at two points close to the midpoint
-  of a side, on its two sides (`Polygon.Jordan.parity_flip`).
-* At most two regions. Departure from the paper: Diestel links a point near `P` to a point near a given side by an arc
-  that runs alongside `P` in a narrow strip around it. Here the strip is replaced by small discs about the points of
-  `P`, and following the strip by the connectedness of `P` (`Polygon.Jordan.isConnected_boundary`), which avoids
-  building that arc around each corner. In a small disc about a point of `P`, the points off `P` form two sectors,
-  each connected and with all of `P` in the disc in its closure (`Polygon.Jordan.exists_local`,
-  `Polygon.Jordan.exists_two_sectors`). So the points of `P` in the closure of a region form a subset of `P` that is
-  open in `P`; it is also closed and not empty, so it is all of `P`. In a disc about one point of `P`, every region
-  then meets, and so contains, one of the two sectors: there are at most two regions.
+* At least two regions, by the parity of ray crossings, the classical argument. After a rotation
+  (`Polygon.exists_rotation`) no side is horizontal, and the parity of the number of sides that a horizontal ray
+  crosses (`Polygon.crossingParity`) is locally constant off `P` (`Polygon.crossingParity_eventually_eq`), so constant
+  on each region; it differs at two points close to the midpoint of a side, on its two sides
+  (`Polygon.crossingParity_flip`).
+* At most two regions, by local sectors and the connectedness of `P`, the formalization's own argument. In a small disc
+  about a point of `P`, the points off `P` form two sectors, each connected and with all of `P` in the disc in its
+  closure (the two segments of `P` at the point, `Complex.exists_two_sectors`). So the points of `P` in the closure of
+  a region form a subset of `P` that is open in `P`; it is also closed and not empty, and `P` is connected, so it is
+  all of `P`. In a disc about one point of `P`, every region then meets, and so contains, one of the two sectors:
+  there are at most two regions.
 * Exactly one region is unbounded, since `P` is compact (`IsCompact.existsUnique_not_isBounded`).
-* Frontiers: the frontier of a region lies in `P` (`Polygon.Jordan.frontier_connectedComponentIn_subset`), and every
-  point of `P` is in the closure of every region, by the step above.
+* Frontiers: the frontier of a region lies in `P` (`Set.frontier_subset_of_mem_regions`), and every point of `P` is in
+  the closure of every region, by the step above.
 -/
 
 @[expose] public section
 
 open Set Bornology Filter Topology Metric
 
-namespace Polygon.Jordan
+namespace Polygon
 
 variable {n : ℕ} {P : Polygon ℂ n}
 
 /-- The boundary of a polygon is the union of its sides, as segments. -/
-theorem boundary_eq (P : Polygon ℂ n) : P.boundary ℝ = ⋃ j, segment ℝ (P j) (P (finRotate n j)) := by
+private theorem boundary_eq (P : Polygon ℂ n) : P.boundary ℝ = ⋃ j, segment ℝ (P j) (P (finRotate n j)) := by
   simp [Polygon.boundary, Polygon.edgeSet, affineSegment_eq_segment]
 
 /-- A point of the boundary lies on a side. -/
-theorem mem_boundary_iff {z : ℂ} : z ∈ P.boundary ℝ ↔ ∃ j, z ∈ segment ℝ (P j) (P (finRotate n j)) := by
+private theorem mem_boundary_iff {z : ℂ} : z ∈ P.boundary ℝ ↔ ∃ j, z ∈ segment ℝ (P j) (P (finRotate n j)) := by
   rw [boundary_eq, mem_iUnion]
 
 /-- With at least two corners, the next corner is another one. -/
-theorem finRotate_ne_self (h : 2 ≤ n) (i : Fin n) : finRotate n i ≠ i := by
+private theorem finRotate_ne_self (h : 2 ≤ n) (i : Fin n) : finRotate n i ≠ i := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   intro h'
   have := congrArg Fin.val h'
@@ -69,7 +72,7 @@ theorem finRotate_ne_self (h : 2 ≤ n) (i : Fin n) : finRotate n i ≠ i := by
   · omega
 
 /-- With at least three corners, the corner after the next is another one. -/
-theorem finRotate_finRotate_ne_self (h : 3 ≤ n) (i : Fin n) : finRotate n (finRotate n i) ≠ i := by
+private theorem finRotate_finRotate_ne_self (h : 3 ≤ n) (i : Fin n) : finRotate n (finRotate n i) ≠ i := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   intro h'
   have := congrArg Fin.val h'
@@ -77,20 +80,24 @@ theorem finRotate_finRotate_ne_self (h : 3 ≤ n) (i : Fin n) : finRotate n (fin
   split_ifs at this with h1 h2 h2 <;> simp_all [Fin.ext_iff] <;> omega
 
 /-- Two sides of a simple polygon meet only in ends of the first. -/
-theorem eq_or_eq_of_mem_side (hP : P.IsSimple) {i j : Fin n} (hij : i ≠ j) {z : ℂ}
+private theorem eq_or_eq_of_mem_side (hP : P.IsSimple) {i j : Fin n} (hij : i ≠ j) {z : ℂ}
     (hi : z ∈ segment ℝ (P i) (P (finRotate n i))) (hj : z ∈ segment ℝ (P j) (P (finRotate n j))) :
     z = P i ∨ z = P (finRotate n i) := by
   have := hP.inter_subset i j hij
     ⟨by rwa [Polygon.edgeSet, affineSegment_eq_segment], by rwa [Polygon.edgeSet, affineSegment_eq_segment]⟩
   simpa using this
 
+end Polygon
+
+namespace Complex
+
 /-- For `q ≠ a` on the segment `[a, b]`, the segments `[q, a]` and `[q, b]` meet only in `q`. -/
 theorem segment_inter_segment_subset {a b q : ℂ} (hq : q ∈ segment ℝ a b) (ha : a ≠ q) :
     segment ℝ q a ∩ segment ℝ q b ⊆ {q} := by
   rintro z ⟨hza, hzb⟩
-  obtain ⟨t, ht0, ht1, hqt⟩ := mem_segment_iff_eq_mul.mp hq
-  obtain ⟨l₁, hl₁, -, h₁⟩ := mem_segment_iff_eq_mul.mp hza
-  obtain ⟨l₂, hl₂, -, h₂⟩ := mem_segment_iff_eq_mul.mp hzb
+  obtain ⟨t, ht0, ht1, hqt⟩ := Complex.mem_segment_iff_eq_mul.mp hq
+  obtain ⟨l₁, hl₁, -, h₁⟩ := Complex.mem_segment_iff_eq_mul.mp hza
+  obtain ⟨l₂, hl₂, -, h₂⟩ := Complex.mem_segment_iff_eq_mul.mp hzb
   have hba : b - a ≠ 0 := by
     intro h
     rw [h, mul_zero, sub_eq_zero] at hqt
@@ -125,8 +132,8 @@ theorem segment_inter_segment_subset {a b q : ℂ} (hq : q ∈ segment ℝ a b) 
 theorem segment_subset_union {a b q : ℂ} (hq : q ∈ segment ℝ a b) (ha : a ≠ q) (hb : b ≠ q) :
     segment ℝ a b ⊆ segment ℝ q a ∪ segment ℝ q b := by
   intro z hz
-  obtain ⟨t, ht0, ht1, hqt⟩ := mem_segment_iff_eq_mul.mp hq
-  obtain ⟨θ, hθ0, hθ1, hzθ⟩ := mem_segment_iff_eq_mul.mp hz
+  obtain ⟨t, ht0, ht1, hqt⟩ := Complex.mem_segment_iff_eq_mul.mp hq
+  obtain ⟨θ, hθ0, hθ1, hzθ⟩ := Complex.mem_segment_iff_eq_mul.mp hz
   have ht0' : t ≠ 0 := by
     rintro rfl
     rw [Complex.ofReal_zero, zero_mul, sub_eq_zero] at hqt
@@ -139,7 +146,7 @@ theorem segment_subset_union {a b q : ℂ} (hq : q ∈ segment ℝ a b) (ha : a 
   have htlt : t < 1 := lt_of_le_of_ne ht1 ht1'
   rcases le_total θ t with h | h
   · left
-    refine mem_segment_iff_eq_mul.mpr ⟨(t - θ) / t, div_nonneg (by linarith) htpos.le,
+    refine Complex.mem_segment_iff_eq_mul.mpr ⟨(t - θ) / t, div_nonneg (by linarith) htpos.le,
       (div_le_one htpos).mpr (by linarith), ?_⟩
     rw [show z - q = (z - a) - (q - a) by ring, show a - q = -(q - a) by ring, hzθ, hqt]
     have : (t : ℂ) ≠ 0 := by exact_mod_cast ht0'
@@ -147,7 +154,7 @@ theorem segment_subset_union {a b q : ℂ} (hq : q ∈ segment ℝ a b) (ha : a 
     field_simp
     ring
   · right
-    refine mem_segment_iff_eq_mul.mpr ⟨(θ - t) / (1 - t), div_nonneg (by linarith) (by linarith),
+    refine Complex.mem_segment_iff_eq_mul.mpr ⟨(θ - t) / (1 - t), div_nonneg (by linarith) (by linarith),
       (div_le_one (by linarith)).mpr (by linarith), ?_⟩
     rw [show z - q = (z - a) - (q - a) by ring, show b - q = (b - a) - (q - a) by ring, hzθ, hqt]
     have : (1 : ℂ) - t ≠ 0 := by
@@ -156,9 +163,15 @@ theorem segment_subset_union {a b q : ℂ} (hq : q ∈ segment ℝ a b) (ha : a 
     push_cast
     field_simp
 
+end Complex
+
+namespace Polygon
+
+variable {n : ℕ} {P : Polygon ℂ n}
+
 /-- **The local picture.** About each of its points `q`, a simple polygon is the union of two segments `[q, a]` and
 `[q, b]` meeting only in `q`: the two sides at a corner, or the two halves of a side. -/
-theorem exists_local (hP : P.IsSimple) {q : ℂ} (hq : q ∈ P.boundary ℝ) :
+private theorem exists_local (hP : P.IsSimple) {q : ℂ} (hq : q ∈ P.boundary ℝ) :
     ∃ a b : ℂ, a ≠ q ∧ b ≠ q ∧ segment ℝ q a ∩ segment ℝ q b ⊆ {q} ∧
       segment ℝ q a ∪ segment ℝ q b ⊆ P.boundary ℝ ∧
       ∀ᶠ z in 𝓝 q, z ∈ P.boundary ℝ → z ∈ segment ℝ q a ∪ segment ℝ q b := by
@@ -173,7 +186,7 @@ theorem exists_local (hP : P.IsSimple) {q : ℂ} (hq : q ∈ P.boundary ℝ) :
     intro j
     by_cases hj : q ∈ segment ℝ (P j) (P (σ j))
     · exact Eventually.of_forall fun _ h => absurd hj h
-    · filter_upwards [(isCompact_segment (P j) (P (σ j))).isClosed.isOpen_compl.mem_nhds hj] with z hz _
+    · filter_upwards [(isCompact_segment ℝ (P j) (P (σ j))).isClosed.isOpen_compl.mem_nhds hj] with z hz _
       exact hz
   by_cases hc : ∃ m, q = P m
   · obtain ⟨m, rfl⟩ := hc
@@ -216,7 +229,7 @@ theorem exists_local (hP : P.IsSimple) {q : ℂ} (hq : q ∈ P.boundary ℝ) :
     obtain ⟨k, hk⟩ := mem_boundary_iff.mp hq
     have ha : P k ≠ q := fun h => hc k h.symm
     have hb : P (σ k) ≠ q := fun h => hc (σ k) h.symm
-    refine ⟨P k, P (σ k), ha, hb, segment_inter_segment_subset hk ha, ?_, ?_⟩
+    refine ⟨P k, P (σ k), ha, hb, Complex.segment_inter_segment_subset hk ha, ?_, ?_⟩
     · rintro z (hz | hz)
       · exact hside k ((convex_segment _ _).segment_subset hk (left_mem_segment ℝ _ _) hz)
       · exact hside k ((convex_segment _ _).segment_subset hk (right_mem_segment ℝ _ _) hz)
@@ -224,7 +237,7 @@ theorem exists_local (hP : P.IsSimple) {q : ℂ} (hq : q ∈ P.boundary ℝ) :
       obtain ⟨j, hj⟩ := mem_boundary_iff.mp hzC
       by_cases hjk : j = k
       · subst hjk
-        exact segment_subset_union hk ha hb hj
+        exact Complex.segment_subset_union hk ha hb hj
       exfalso
       refine hz j (fun hq' => ?_) hj
       rcases eq_or_eq_of_mem_side hP hjk hq' hk with h | h
@@ -236,7 +249,7 @@ theorem exists_local (hP : P.IsSimple) {q : ℂ} (hq : q ∈ P.boundary ℝ) :
         · exact hc (σ k) h'
 
 /-- The boundary of a simple polygon is connected: consecutive sides share a corner. -/
-theorem isConnected_boundary (hP : P.IsSimple) : IsConnected (P.boundary ℝ) := by
+private theorem isConnected_boundary (hP : P.IsSimple) : IsConnected (P.boundary ℝ) := by
   have h3 := hP.three_le
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have : Nonempty (Fin (k + 1)) := ⟨0⟩
@@ -271,27 +284,14 @@ theorem isConnected_boundary (hP : P.IsSimple) : IsConnected (P.boundary ℝ) :=
     (fun j => ⟨⟨_, left_mem_segment ℝ _ _⟩, (convex_segment _ _).isPreconnected⟩)
     (fun i j => (hto0 i).trans (hfrom0 j))
 
-/-- The frontier of a connected component of an open set `U` lies outside `U`. -/
-theorem frontier_connectedComponentIn_subset {U : Set ℂ} (hU : IsOpen U) (x : ℂ) :
-    frontier (connectedComponentIn U x) ⊆ Uᶜ := by
-  intro z hz hzU
-  have hRo : IsOpen (connectedComponentIn U x) := hU.connectedComponentIn
-  have hnhds : connectedComponentIn U z ∈ 𝓝 z :=
-    hU.connectedComponentIn.mem_nhds (mem_connectedComponentIn hzU)
-  obtain ⟨w, hwz, hwx⟩ := mem_closure_iff_nhds.mp (frontier_subset_closure hz) _ hnhds
-  have : connectedComponentIn U x = connectedComponentIn U z :=
-    (connectedComponentIn_eq hwx).trans (connectedComponentIn_eq hwz).symm
-  rw [hRo.frontier_eq] at hz
-  exact hz.2 (this ▸ mem_connectedComponentIn hzU)
+end Polygon
 
-end Polygon.Jordan
-
-open Polygon.Jordan in
 /-- **Theorem 4.1.1** (Diestel, the Jordan curve theorem for polygons). For a simple polygon `P`, `ℂ \ P` has exactly
 two regions, one bounded and one unbounded, and each has the whole of `P` as its frontier.
 
-Diestel, proof of Theorem 4.1.1: the parity of the crossings of a ray gives two regions at least, and following `P`
-gives two at most; the module docstring gives the steps, and the departure from the paper in the second. -/
+Diestel gives no proof. The parity of the crossings of a ray gives two regions at least (the classical argument); the
+two sectors about each point of `P` and the connectedness of `P` give two at most (the formalization's argument); the
+module docstring gives the steps. -/
 theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsSimple) :
     ∃ I O : Set ℂ, (P.boundary ℝ)ᶜ.regions = {I, O} ∧ IsBounded I ∧ ¬ IsBounded O ∧
       frontier I = P.boundary ℝ ∧ frontier O = P.boundary ℝ := by
@@ -302,7 +302,7 @@ theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsS
   set U := Cᶜ with hU
   have hCc : IsCompact C := by
     rw [hC, boundary_eq]
-    exact isCompact_iUnion fun j => isCompact_segment _ _
+    exact isCompact_iUnion fun j => isCompact_segment ℝ _ _
   have hUo : IsOpen U := hCc.isClosed.isOpen_compl
   have hCconn : IsConnected C := isConnected_boundary hP
   -- In a small disc about a point of `C`, the points off `C` form two sectors.
@@ -315,7 +315,7 @@ theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsS
     have hpb : 0 < ‖b - q‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hb)
     set r := min r₁ (min ‖a - q‖ ‖b - q‖)
     have hr : 0 < r := lt_min hr₁ (lt_min hpa hpb)
-    obtain ⟨S₁, S₂, h₁, h₂, hS, hcl⟩ := exists_two_sectors ha hb hab hr
+    obtain ⟨S₁, S₂, h₁, h₂, hS, hcl⟩ := Complex.exists_two_sectors ha hb hab hr
       ((min_le_right _ _).trans (min_le_left _ _)) ((min_le_right _ _).trans (min_le_right _ _))
     have hBT : ∀ z ∈ ball q r, z ∈ C ↔ z ∈ segment ℝ q a ∪ segment ℝ q b := fun z hz =>
       ⟨hball ((mem_ball.mp hz).trans_le (min_le_left _ _)), fun h => hTC h⟩
@@ -328,8 +328,8 @@ theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsS
     · rintro z ⟨hz, hzC⟩
       exact hcl ⟨hz, (hBT z hz).mp hzC⟩
   -- Every point of `C` is in the closure of every region.
-  have hfr : ∀ x, frontier (connectedComponentIn U x) ⊆ C := fun x z hz => by
-    simpa [hU] using frontier_connectedComponentIn_subset hUo x hz
+  have hfr : ∀ x ∈ U, frontier (connectedComponentIn U x) ⊆ C := fun x hx =>
+    Set.frontier_subset_of_mem_regions hCc.isClosed (Set.connectedComponentIn_mem_regions hx)
   have hclos : ∀ x ∈ U, C ⊆ closure (connectedComponentIn U x) := by
     intro x hx
     set R := connectedComponentIn U x
@@ -367,13 +367,13 @@ theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsS
       filter_upwards [(continuous_subtypeVal.tendsto q) (isOpen_ball.mem_nhds (mem_ball_self hr))] with q' hq'
       exact hballR ⟨hq', q'.2⟩
     obtain ⟨z₀, hz₀⟩ := hfne
-    have huniv := hA.eq_univ ⟨⟨z₀, hfr x hz₀⟩, frontier_subset_closure hz₀⟩
+    have huniv := hA.eq_univ ⟨⟨z₀, hfr x hx hz₀⟩, frontier_subset_closure hz₀⟩
     intro q hq
     have : (⟨q, hq⟩ : C) ∈ {q : C | (q : ℂ) ∈ closure R} := huniv ▸ mem_univ _
     exact this
   have hfront : ∀ x ∈ U, frontier (connectedComponentIn U x) = C := by
     intro x hx
-    refine (hfr x).antisymm fun q hq => ?_
+    refine (hfr x hx).antisymm fun q hq => ?_
     rw [hUo.connectedComponentIn.frontier_eq]
     exact ⟨hclos x hx hq, fun h => connectedComponentIn_subset U x h hq⟩
   -- At most two regions: those of the two sectors at a point of `C`.
@@ -400,17 +400,17 @@ theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsS
       exact connectedComponentIn_eq (h₂.subset_connectedComponentIn hy (fun z hz => hSU z (Or.inr hz)) hs₂)
   -- At least two regions: the crossing parity.
   have hnd : ∀ j, P j ≠ P (σ j) := fun j h => finRotate_ne_self (by omega) j (hP.injective h).symm
-  obtain ⟨w, hw0, hw⟩ := exists_rotation P hnd
+  obtain ⟨w, hw0, hw⟩ := Polygon.exists_rotation P hnd
   set Q : Polygon ℂ n := ⟨fun k => P k * w⟩ with hQ
   have hQside : ∀ z j, z * w ∈ segment ℝ (Q j) (Q (σ j)) ↔ z ∈ segment ℝ (P j) (P (σ j)) :=
-    fun z j => mul_mem_segment_iff hw0
-  set π : ℂ → ZMod 2 := fun z => parity Q (z * w) with hπ
+    fun z j => Complex.mul_mem_segment_iff hw0
+  set π : ℂ → ZMod 2 := fun z => crossingParity Q (z * w) with hπ
   have hπloc : ∀ z₀ ∈ U, ∀ᶠ z in 𝓝 z₀, π z = π z₀ := by
     intro z₀ hz₀
     have hz : ∀ j, z₀ * w ∉ segment ℝ (Q j) (Q (σ j)) := fun j h =>
       hz₀ (mem_boundary_iff.mpr ⟨j, (hQside z₀ j).mp h⟩)
     have hc : Continuous fun z : ℂ => z * w := continuous_id.mul continuous_const
-    exact (hc.tendsto z₀).eventually (parity_eventually_eq hw hz)
+    exact (hc.tendsto z₀).eventually (crossingParity_eventually_eq hw hz)
   have hconst : ∀ x ∈ U, ∀ y ∈ connectedComponentIn U x, π y = π x := by
     intro x hx y hy
     let _ : TopologicalSpace (ZMod 2) := ⊥
@@ -425,13 +425,13 @@ theorem Polygon.IsSimple.regions_compl {n : ℕ} {P : Polygon ℂ n} (hP : P.IsS
       ring
     rw [hmid, hQside] at h
     have hm0 : (P 0 + P (σ 0)) / 2 ∈ segment ℝ (P 0) (P (σ 0)) := by
-      refine mem_segment_iff_eq_mul.mpr ⟨1 / 2, by norm_num, by norm_num, ?_⟩
+      refine Complex.mem_segment_iff_eq_mul.mpr ⟨1 / 2, by norm_num, by norm_num, ?_⟩
       push_cast
       ring
     rcases eq_or_eq_of_mem_side hP (Ne.symm hj) hm0 h with h' | h'
     · exact hnd 0 (by linear_combination -2 * h')
     · exact hnd 0 (by linear_combination 2 * h')
-  obtain ⟨ε, -, h₁ε, h₂ε, hpar⟩ := parity_flip hw 0 hm
+  obtain ⟨ε, -, h₁ε, h₂ε, hpar⟩ := crossingParity_flip hw 0 hm
   set mQ := (Q 0 + Q (σ 0)) / 2
   set x₁ := (mQ - ε) / w
   set x₂ := (mQ + ε) / w

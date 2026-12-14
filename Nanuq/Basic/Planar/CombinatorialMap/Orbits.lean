@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Dynamics.PeriodicPts.Lemmas
 
 /-!
 # Cycles of permutations and numbers of classes
@@ -20,8 +21,6 @@ classes of relations on its darts.
 
 @[expose] public section
 
-open scoped Classical
-
 namespace Equiv.Perm
 
 variable {α : Type*}
@@ -35,7 +34,7 @@ theorem pow_apply_eq_pow_apply_of_forall_lt {σ τ : Perm α} {z : α} {n : ℕ}
   | succ n ih =>
     rw [pow_succ', mul_apply, ih fun i hi => h i (by omega), h n (by omega), pow_succ' σ, mul_apply]
 
-/-- A point and its iterates are on one cycle. -/
+/-- A point and its iterates are on one cycle (`Equiv.Perm.sameCycle_pow_right`). -/
 theorem sameCycle_pow_apply (σ : Perm α) (x : α) (n : ℕ) : σ.SameCycle x ((σ ^ n) x) :=
   sameCycle_pow_right.2 (SameCycle.refl _ _)
 
@@ -54,23 +53,16 @@ theorem sameCycle_iff_of_eqOn [Finite α] {σ τ : Perm α} {u : α} (h : ∀ y,
     rw [← key]
     exact sameCycle_pow_apply τ u n
 
-/-- The least period of a point under a permutation of a finite type. -/
-theorem exists_minimal_pow_apply_eq [Finite α] (σ : Perm α) (q : α) :
-    ∃ n, 0 < n ∧ (σ ^ n) q = q ∧ ∀ i, 0 < i → i < n → (σ ^ i) q ≠ q := by
-  have h : ∃ n, 0 < n ∧ (σ ^ n) q = q :=
-    ⟨orderOf σ, (isOfFinOrder_of_finite σ).orderOf_pos, by rw [pow_orderOf_eq_one]; rfl⟩
-  exact ⟨Nat.find h, (Nat.find_spec h).1, (Nat.find_spec h).2,
-    fun i hi hlt heq => Nat.find_min h hlt ⟨hi, heq⟩⟩
-
-/-- Iterates of a periodic point reduce modulo a period. -/
-theorem pow_apply_eq_pow_mod_apply {σ : Perm α} {q : α} {n : ℕ} (h : (σ ^ n) q = q) (m : ℕ) :
-    (σ ^ m) q = (σ ^ (m % n)) q := by
-  conv_lhs => rw [← Nat.mod_add_div m n, pow_add, mul_apply, pow_mul, pow_apply_eq_self_of_apply_eq_self h]
-
+open scoped Classical in
 /-- In `σ * swap p q`, where `q` is not on the cycle of `p`, the cycle of `σ` through `q` follows `p`. -/
 theorem sameCycle_mul_swap_of_sameCycle_right [Finite α] {σ : Perm α} {p q : α}
     (hpq : ¬ σ.SameCycle p q) {y : α} (hy : σ.SameCycle q y) : (σ * swap p q).SameCycle p y := by
-  obtain ⟨n, hn0, hnq, hmin⟩ := exists_minimal_pow_apply_eq σ q
+  -- the least period `n` of `q` (`Function.minimalPeriod`)
+  set n := Function.minimalPeriod σ q
+  have hn0 : 0 < n := Function.minimalPeriod_pos_of_mem_periodicPts (σ.injective.mem_periodicPts q)
+  have hnq : (σ ^ n) q = q := Function.isPeriodicPt_minimalPeriod σ q
+  have hmin : ∀ i, 0 < i → i < n → (σ ^ i) q ≠ q := fun i hi hlt =>
+    Function.not_isPeriodicPt_of_pos_of_lt_minimalPeriod hi.ne' hlt
   have hne : ∀ i, (σ ^ i) q ≠ p := by
     intro i h
     have := sameCycle_pow_apply σ q i
@@ -92,13 +84,15 @@ theorem sameCycle_mul_swap_of_sameCycle_right [Finite α] {σ : Perm α} {p q : 
         rw [this]
         exact sameCycle_apply_right.2 h1
   obtain ⟨m, rfl⟩ := hy.exists_nat_pow_eq
-  rw [pow_apply_eq_pow_mod_apply hnq m]
+  rw [show (σ ^ m) q = (σ ^ (m % n)) q from
+    ((show Function.IsPeriodicPt σ n q from hnq).iterate_mod_apply m).symm]
   rcases Nat.eq_zero_or_pos (m % n) with h0 | hpos
   · rw [h0, pow_zero, one_apply]
     have := step n hn0 le_rfl
     rwa [hnq] at this
   · exact step _ hpos (Nat.mod_lt _ hn0).le
 
+open scoped Classical in
 /-- Multiplying `σ` on the right by the transposition of two points on different cycles merges these two cycles and
 keeps the others. -/
 theorem sameCycle_mul_swap_iff_of_not_sameCycle [Finite α] {σ : Perm α} {p q : α}
@@ -191,6 +185,7 @@ theorem ncard_image_setOf_add_eq [Finite α] {r r' : α → α → Prop} {S S' E
   rw [e1, e2, Set.ncard_union_eq hd1, Set.ncard_union_eq hd2]
   omega
 
+open scoped Classical in
 /-- The classes of an equivalence on the union of two sets, each inside one class: one for each nonempty set, less one
 if the two sets are nonempty and in one class. -/
 theorem ncard_image_setOf_union_add {r : α → α → Prop} (hr : Equivalence r) {A B : Set α}

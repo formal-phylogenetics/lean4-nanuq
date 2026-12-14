@@ -7,7 +7,7 @@ public import Nanuq.External.DressHuson2004.Correctness
 # Lemma 28: the frontier and the blobs of the output
 
 Properties (1)-(3) of Lemma 28 for every drawing of the output of the Circular Network Algorithm, read off the
-invariant of its induction (`External.DressHuson2004.CNA.inv_run`), which is the paper's argument (lines 1362-1375):
+invariant of its induction (`External.DressHuson2004.CNA.inv_run`), which is the paper's argument (lines 1354-1375):
 the star has the properties; a split incompatible with earlier ones "makes the frontier grow by 2 edges colored by `s`,
 and ensures that any splits incompatible with `s` previously coloring only one frontier edge in `G_i`, now color two
 frontier edges in `G_{i+1}`" (`External.DressHuson2004.CNA.outer_step`); "Then any two edges colored by the same split

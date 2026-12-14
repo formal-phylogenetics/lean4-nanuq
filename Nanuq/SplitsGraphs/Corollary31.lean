@@ -15,7 +15,7 @@ public import Nanuq.SplitSystems.Circular
 The trees are compared by the sides of their splits (`Nanuq/SplitsGraphs/PlaneSplitsGraph.lean`, "Representations"), as
 the paper's proof does: "The tree of blobs of `N⁻` displays precisely those splits associated to cut edges of `N⁻`. By
 Lemma 26, these are precisely the splits compatible with all others in `𝒮(N⁻)`, and by Proposition 30, the tree of blobs
-of a frontier-minimal splits graph displays the same set" (lines 1452-1457).
+of a frontier-minimal splits graph displays the same set" (lines 1453-1457).
 -/
 
 @[expose] public noncomputable section
@@ -211,7 +211,12 @@ theorem treeOfBlobs_eq_compatibleSplits {V E : Type*} [Fintype V] [Fintype E] {N
 
 /-- **Corollary 31** (`lem:treeofblobs`): "The tree of blobs of a level-1 network `N⁻` is isomorphic to the tree of
 blobs of a frontier-minimal splits graph for `𝒮(N⁻)`" (lines 1448-1450): they have the same splits. `𝒮(N⁻)` is circular
-(Corollary 16, `corollary16`). -/
+(Corollary 16, `corollary16`).
+
+"Isomorphic" is read as "with the same splits": the trees of blobs are given by the sides of their splits
+(`Nanuq/SplitsGraphs/PlaneSplitsGraph.lean`, "Representations"). The step from the same splits to an isomorphism, that
+the tree of blobs of a splits graph is a phylogenetic `X`-tree and that an `X`-tree is determined by its splits
+(Buneman's splits-equivalence theorem), is argued there in prose only. -/
 theorem corollary31 {V E : Type*} [Fintype V] [Fintype E] {N : RootedNetwork V E X} (hN : N.IsPhylogenetic)
     (hBin : N.IsBinary) (hLevel : N.IsLevelOne) {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X}
     {lab : X → W} {D : G.PlaneDrawing} (hmin : IsFrontierMinimal (minusSplits N : Set (Split X)) G σ lab D) :

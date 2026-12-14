@@ -10,7 +10,7 @@ terms, in the namespace `External.Gambette2012`, and proved.
 
 The source's Theorem 2 reads: "Let `S` be a split system on a set `X` of taxa. Then `S` is circular if and only if
 there exists an unrooted level-1 network `N` such that `S ⊆ 𝒮(N)`." Its Lean form is
-[`External.Gambette2012.theorem2`](Theorem2.lean#L530):
+[`External.Gambette2012.theorem2`](Theorem2.lean#L537):
 
 ```lean
 theorem theorem2 (hX : 2 ≤ Fintype.card X) (S : Set (Split X)) :
@@ -47,15 +47,20 @@ vertices.
 
 ## The argument
 
-The forward direction ([`exists_isLevelOneNetwork_of_isCircularG`](Theorem2.lean#L512)) is the source's: the taxa are
-attached to a cycle in the circular order. On `n ≥ 4` taxa this is the network [`cycleNet`](CycleNetwork.lean#L135),
+The forward direction ([`exists_isLevelOneNetwork_of_isCircularG`](Theorem2.lean#L518)) is the source's on `n ≥ 4`
+taxa: the taxa are attached to a cycle in the circular order, the network [`cycleNet`](CycleNetwork.lean#L135),
 whose cycle is one blob of `n` vertices; without one edge of the cycle it is a tree. For an interval `A` of the order,
 the source's Proposition 2 builds a contained tree from the minimal cut of the two edges of the cycle at the ends of the
 run of `A`: here it is the [`caterpillar`](CycleNetwork.lean#L300), the cycle without the edge entering the run of `A`,
 with an edge contracted at each end of the path left ([`catMap`](CycleNetwork.lean#L486)), and the edge after the run
 of `A` separates `A` from the other taxa ([`caterpillar_split`](CycleNetwork.lean#L351),
-[`exists_cycleNetwork`](Theorem2.lean#L407)). On two or three taxa, every split has a single taxon on one side, and the
-network is an edge or a star ([`exists_isLevelOneNetwork_small`](Theorem2.lean#L342)).
+[`exists_cycleNetwork`](Theorem2.lean#L407)).
+
+On two or three taxa the forward direction departs from the source. The source attaches the taxa to a cycle for every
+number of taxa, and on two or three taxa that cycle is a double edge or a blob of three vertices, which the source's own
+conventions exclude: its graphs "do not have multiple edges or arcs", and its networks have no "block or blob with less
+than four vertices". There every split has a single taxon on one side, and the network is an edge or a star
+([`exists_isLevelOneNetwork_small`](Theorem2.lean#L342)).
 
 The converse is not the source's argument. The source orders the leaves around the outer face of an outerplanar
 embedding of `N` and shows that each split of `N` is a split of the cycle network on this order (its Definition 8 and
@@ -83,7 +88,7 @@ Lemma 1); the repository has no planar embeddings. Here:
 
 ## Two taxa at least
 
-[`External.Gambette2012.not_theorem2_of_card_eq_one`](Theorem2.lean#L541): on one taxon the theorem fails, so the
+[`External.Gambette2012.not_theorem2_of_card_eq_one`](Theorem2.lean#L548): on one taxon the theorem fails, so the
 hypothesis `2 ≤ |X|` is needed. The empty split system is circular, and there is no unrooted level-1 network with a
 single taxon: a leaf of the spanning tree left by the removal of one edge per blob is a leaf of the network, since a
 vertex of degree `3` with one edge in the tree would have two removed edges in its blob, and a tree with an edge has two

@@ -6,7 +6,7 @@ public import Nanuq.QuartetDistance.Cycle
 /-!
 # `Q̃` on a set of four taxa with no cut-edge split is the 4-cycle
 
-`Q̃_xyzw` "is either a tree or has a single 4-cycle" (line 1026). This module has the second case.
+`Q̃_xyzw` "is either a tree or has a single 4-cycle" (lines 1099-1100). This module has the second case.
 
 * `HasFourCycleTopology`: the literal 4-cycle with a taxon at each vertex, of the source's Figure 3 (R) after contraction.
 * `CycleGaps`, `exists_cycleGaps`, `CycleData`, `exists_cycleData`: the four taxa and their attachments in their order around the cycle, with
@@ -106,7 +106,7 @@ theorem nodup_five {α : Type*} {h a b c : α} {A B D G : List α} (hnd : (h :: 
 /-! ### The 4-cycle -/
 
 /-- The labelled graph is the 4-cycle on `a, b, c, d`, literally: four taxa, four vertices next to them, and the eight edges. "`N_c⁻` displays a
-4-cycle joining taxa in circular order `a, b, c, d`" (line 491). -/
+4-cycle joining taxa in circular order `a, b, c, d`" (line 706). -/
 def HasFourCycleTopology {W Y : Type*} (T : LabelledGraph W Y) (a b c d : Y) : Prop :=
   ∃ ua ub uc ud : W, [T.leaf a, T.leaf b, T.leaf c, T.leaf d, ua, ub, uc, ud].Nodup ∧
     (∀ v, v ∈ [T.leaf a, T.leaf b, T.leaf c, T.leaf d, ua, ub, uc, ud]) ∧
@@ -1103,7 +1103,7 @@ theorem false_of_isCycleSide (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
       · exact hne (eq_of_reaches_of_reaches hN.acyclic h₁₂' (htop u₁ hu₁.1))
 
 /-- **The quartet tree of the opposite pairs of the 4-cycle is not displayed by the grove**: `Q̃` "displays a 4-cycle joining taxa in
-circular order `a, b, c, d`", and "the trees displayed by `Q_abcd` are `ab|cd` and `ad|bc`" (Figure 6, line 1080). -/
+circular order `a, b, c, d`", and "the trees displayed by `Q_abcd` are `ab|cd` and `ad|bc`" (Figure 6, lines 1091-1092). -/
 theorem not_groveDisplays_of_cycle (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) {y : Fin 4 → X} {b : Fin 4 → V}
     {P : Fin 4 → List (E × V)} {s : Fin 4 → E} (D : CycleData N q a h T k₁ k₂ pL pR y b P s)
     (H₁₂ : List.Sublist [b 1, b 2] ((pL.map N.graph.target).reverse ++ T :: pR.map N.graph.target))

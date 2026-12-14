@@ -8,8 +8,8 @@ public import Nanuq.External.Allman2023.TreeSuppression
 # The network `Q̃`: contracting the 2- and 3-cycles of a quartet network
 
 "After contracting all 2- and 3-cycles, and suppressing degree 2 nodes, we obtain a network `Q̃_xyzw` that is either a tree or has a
-single 4-cycle" (Definition 20, line 1026), and "by contraction of a cycle, we mean the removal of its edges followed by the
-identification of all vertices in it" (line 451). This module builds this graph, and `Nanuq/QuartetDistance/Class.lean` reads it.
+single 4-cycle" (Definition 20, lines 1097-1100), and "by contraction of a cycle, we mean the removal of its edges followed by the
+identification of all vertices in it" (lines 683-684). This module builds this graph, and `Nanuq/QuartetDistance/Class.lean` reads it.
 
 * `contractedArcs`: the edges of the 2- and 3-cycles of the quartet network on `q`.
 * `tildeGraph`: the graph with those removed and the ends of each identified, on the classes of the kept vertices.
@@ -61,7 +61,7 @@ variable {N q} in
 theorem isKept_target {e : E} (he : e ∈ trekArcs N q) : IsKept N q (N.graph.target e) := ⟨e, he, Or.inr rfl⟩
 
 /-- **The graph obtained by contracting all 2- and 3-cycles of the quartet network on `q`**: "the removal of [the] edges [of a
-cycle] followed by the identification of all vertices in it" (line 451). -/
+cycle] followed by the identification of all vertices in it" (lines 683-684). -/
 def tildeGraph : DirectedMultigraph (TildeV N q) (TildeE N q) where
   source e := toV (isKept_source e.2.1)
   target e := toV (isKept_target e.2.1)
@@ -418,7 +418,7 @@ theorem nodeDegree_toV_leaf (hN : N.IsPhylogenetic) {x : X} (hl : IsKept N q (N.
       exact eq_of_indegree_le_one hN (e := e) (f := f.1) (by rw [het, hN.leaf_indegree]) (hft.trans het.symm)
   rw [nodeDegree, hin, hout]
 
-/-- **Definition 20** (`def:rhonet`), **`Q̃_xyzw`** (line 1026), for `q = {x, y, z, w}`: "contracting all 2- and 3-cycles, and suppressing degree 2 nodes",
+/-- **Definition 20** (`def:rhonet`), **`Q̃_xyzw`** (lines 1097-1100), for `q = {x, y, z, w}`: "contracting all 2- and 3-cycles, and suppressing degree 2 nodes",
 as the labelled graph of `suppressDegreeTwo`. -/
 def qTilde (hN : N.IsPhylogenetic) (hq : 2 ≤ #q) :
     LabelledGraph {w // nodeDegree (tildeGraph N q) w ≠ 2} {x // x ∈ q} where

@@ -10,9 +10,9 @@ public import Nanuq.SplitsGraphs.Contraction.Step
 
 * `exists_contract`: contracting splits (Huson, Rupp, Scornavacca 2010, Section 5.10) in an outer-labelled planar splits
   graph, the step of the proof of Proposition 30 "frontier edges resulting from contraction must arise from frontier
-  edges in the original splits graph" (lines 1396-1399), used again in the proofs of Lemma 33 and Theorem 34.
+  edges in the original splits graph" (lines 1398-1399), used again in the proofs of Lemma 33 and Theorem 34.
 * `exists_contract_hom`: the same contraction with the map of the vertices, which identifies the ends of the contracted
-  edges and keeps the other edges, their colours and their frontier, as Theorem 34 uses it (lines 1599-1601).
+  edges and keeps the other edges, their colours and their frontier, as Theorem 34 uses it (lines 1602-1604).
 
 ## The argument
 
@@ -101,7 +101,7 @@ end SGC
 
 /-- **Contracting the splits `T`** of an outer-labelled planar splits graph on `S` (Huson, Rupp, Scornavacca 2010,
 Section 5.10: "the operation of contraction of a split `s` in a splits graph for `𝒮`, which identifies the two endpoints
-of each edge labelled by `s` and deletes the edge, yields a splits graph for `𝒮 ∖ {s}`", lines 1395-1397) gives an
+of each edge labelled by `s` and deletes the edge, yields a splits graph for `𝒮 ∖ {s}`", lines 1394-1397) gives an
 outer-labelled planar splits graph on `S ∖ T`, with a map `ι` of its edges to edges of the same colour: "frontier edges
 resulting from contraction must arise from frontier edges in the original splits graph" (lines 1398-1399), different
 ones from different ones, and edges in one blob come from edges in one blob (a cycle through two edges lifts to a cycle
@@ -118,11 +118,11 @@ theorem exists_contract (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) (T :
     href.injOn, href.blob⟩
 
 /-- **Contracting the splits `T`, with the map of the vertices** (Huson, Rupp, Scornavacca 2010, Section 5.10, lines
-1395-1397, as in `exists_contract`): the contraction of the splits `T` of an outer-labelled planar splits graph on `S`
+1394-1397, as in `exists_contract`): the contraction of the splits `T` of an outer-labelled planar splits graph on `S`
 is an outer-labelled planar splits graph on `S ∖ T` with a map `π` of the vertices onto its vertices, the quotient map
 of the contracted classes. It identifies the ends of each edge coloured by `T`, sends each other edge to an edge of the
 same colour, and sends the frontier edges of the other colours to frontier edges, as Theorem 34 uses it: "contracting
-all edges of `G` not labeled by splits associated to `C` preserves the frontier of the blob" (lines 1599-1601). Every
+all edges of `G` not labeled by splits associated to `C` preserves the frontier of the blob" (lines 1602-1604). Every
 edge of the contraction comes from an edge. -/
 theorem exists_contract_hom (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) (T : Set (Split X)) :
     ∃ (n : ℕ) (G' : SimpleGraph (Fin n)) (σ' : Sym2 (Fin n) → Split X) (lab' : X → Fin n) (D' : G'.PlaneDrawing)

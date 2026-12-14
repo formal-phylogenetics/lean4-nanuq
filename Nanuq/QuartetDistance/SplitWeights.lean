@@ -19,7 +19,8 @@ Theorem 17.
 * `splitDist_treeQuartetWeight_eq_treeMetric`, `quartetWeight_pos` (`cl:wT-tree-metric`): `d_{w_T}` is a tree metric;
   `splitSupport_treeQuartetWeight`: `supp(w_T) = 𝒮(T)`.
 * `treeRho`, `rhoTilde_of_hasQuartetTopology` (`cl:rho-tree`), `rhoTilde_of_hasFourCycleTopology` (`cl:rho-average`):
-  `ρ_xy` on a tree, and on a 4-cycle as the average over its two trees.
+  `ρ_xy` on a tree, and on a 4-cycle in circular order `a, b, c, d` as the average over the quartet trees `ab|cd` and
+  `ad|bc`.
 -/
 
 @[expose] public noncomputable section
@@ -217,8 +218,9 @@ def quartetRho (s : QuartetTree X) (x y : X) : ℝ := if Separated s x y then 1 
 
 /-- **Theorem 17** (`prop:treequart`), Rhodes 2020, Theorem 2, in the paper's terms: "for an unrooted binary tree `T` on
 `X`, and any `x, y ∈ X`, `d_{w_T}(x,y) = 2 ∑_{q on T} ρ_xy(q) + 2n - 4`" (lines 1040-1047), the sum over the quartet trees
-that `T` displays. As printed, "any `x, y`" includes `x = y`, where the left side is `0` and the right side `2n - 4`; the
-theorem is for `x ≠ y` (E-item), as in Rhodes 2020 and as the proof of Theorem 23 uses it ("for `x ≠ y ∈ X`").
+that `T` displays. The statement departs from the paper's: as printed, "any `x, y`" (line 1042) includes `x = y`, where
+the left side is `0` and the right side `2n - 4`; the theorem is for `x ≠ y`, as in Rhodes 2020 and as the proof of
+Theorem 23 uses it ("for `x ≠ y ∈ X`", lines 1145-1146).
 
 The proof is Rhodes's Theorem 2 (`External.Rhodes2020.theorem2`), with `d_{w_T}` the tree metric of Rhodes's weights
 (`splitDist_treeQuartetWeight_eq_treeMetric`). A binary tree displays exactly one quartet tree on each set of four taxa
@@ -389,12 +391,13 @@ theorem rhoTilde_of_hasQuartetTopology {W : Type*} {T : Allman2023.LabelledGraph
   · rw [ite_eq_left (hQ.2 hc), ite_eq_right fun h' => hsep.1 h' hc]
   · rw [ite_eq_right fun h' => hc (hQ.1 h'), ite_eq_left (hsep.2 hc)]
 
-/-- **`ρ_xy` on a 4-cycle is the average over its two trees** (`cl:rho-average`): "when `Q̃_xyzw` is a 4-cycle,
-`ρ_xy(Q_xyzw)` is the average of the values of `ρ_xy(T)` for `T ∈ 𝒢(Q̃_xyzw)`" (lines 1111-1114). The 4-cycle with the
-taxa in circular order `a, b, c, d` displays `ab|cd` and `ad|bc`, whichever of its edges is the hybrid one. The graph
-has no quartet topology; two adjacent taxa of the cycle are separated by exactly one of the two trees, and have
-`ρ_xy = 1/2`; two opposite taxa are separated by both, and are not adjacent (`Quartet.HasFourCycleTopology.not_adjTaxa`),
-so `ρ_xy = 1`. -/
+/-- **`ρ_xy` on a 4-cycle is the average over `ab|cd` and `ad|bc`** (`cl:rho-average`): "when `Q̃_xyzw` is a 4-cycle,
+`ρ_xy(Q_xyzw)` is the average of the values of `ρ_xy(T)` for `T ∈ 𝒢(Q̃_xyzw)`" (lines 1111-1114). The graph `Q̃` of the
+statement is an undirected labelled graph, a 4-cycle with the taxa in circular order `a, b, c, d`; it carries no hybrid
+edges, and so no grove. The statement reads `𝒢(Q̃_xyzw)` as the quartet trees `ab|cd` and `ad|bc`, those whose splits
+are circular for that order, and averages over these two. The graph has no quartet topology; two adjacent taxa of the
+cycle are separated by exactly one of the two trees, and have `ρ_xy = 1/2`; two opposite taxa are separated by both,
+and are not adjacent (`Quartet.HasFourCycleTopology.not_adjTaxa`), so `ρ_xy = 1`. -/
 theorem rhoTilde_of_hasFourCycleTopology {W : Type*} {T : Allman2023.LabelledGraph W X} {a b c d : X}
     (h : Quartet.HasFourCycleTopology T a b c d) (hq : ({a, b, c, d} : Finset X).card = 4)
     (hq' : ({a, d, b, c} : Finset X).card = 4) {x y : X} (hx : x ∈ ({a, b, c, d} : Finset X))

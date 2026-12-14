@@ -9,7 +9,7 @@ public import PhyloNetwork.Level1CF
 
 E. Allman, H. Baños, J. Rhodes, *NANUQ: a method for inferring species networks from gene trees under the coalescent
 model*, Algorithms Mol. Biol. 14 (2019), 24, <https://doi.org/10.1186/s13015-019-0159-2>, read in arXiv v1 (the line numbers below are those of its
-plain text), and compared with the published text on the passages quoted.
+TeX source, `nanuq_bmc.tex`), and compared with the published text on the passages quoted.
 
 ## The algorithm
 
@@ -22,15 +22,18 @@ plain text), and compared with the published text on the passages quoted.
   number of 4-cycles with `x, y` adjacent (`quartetDistance_sub_nanuqDistance`). On a classification without 4-cycles
   they agree (`nanuqDistance_eq_quartetDistance`), and on a tree it is the tree metric of Rhodes 2020
   (`nanuqDistance_treeClass`).
-* Steps 4, 5 and the interpretation of the output are not formalized: NeighborNet, the Circular Network algorithm,
-  splits graphs, Theorem 34, and with them the results on split systems (Theorem 15, Corollaries 16 and 24, Theorem
-  23, Lemmas 19, 21, 25-28, 32, 33, Proposition 30). `theorem36_output` isolates what they would have to give.
+* Steps 4, 5 and the interpretation of the output: `theorem36_output_of_proposition9` carries the distance through
+  any function of it. Step 4 (NeighborNet) is in `Nanuq/Algorithm/Step4.lean`, Step 5 (the Circular Network Algorithm)
+  in `Nanuq/Algorithm/Theorem36Full.lean`, and splits graphs, Theorem 34 and the results on split systems they rest on
+  in `Nanuq/SplitsGraphs/`, `Nanuq/SplitSystems/` and `Nanuq/QuartetDistance/`. The whole conclusion of Theorem 36 is
+  `theorem36_full`.
 
 ## Theorem 36
 
 * `theorem36_of_proposition9`: the source's consistency theorem, down to the distance of Step 3, which is what its
   proof shows; `theorem36_output_of_proposition9`, `theorem36_generic_of_proposition9`. `Nanuq/ConcordanceFactors/Proposition9.lean` proves
-  Proposition 9 on binary level-1 networks, and there these are `theorem36`, `theorem36_output`, `theorem36_generic`.
+  Proposition 9 on binary level-1 networks, and with it these are `theorem36`, `theorem36_output`, `theorem36_generic`
+  (`Nanuq/Algorithm/Theorem36.lean`).
 * Their hypotheses: `ThreeTwoTreelike`, as printed; `Proposition9`, what is used of the source's Proposition 9; and
   `Tinnik.NoCentroidCF`, a correction.
 * The population values: `cfClass`, the class given by the concordance factors; `networkClass`, the class given by the
@@ -38,10 +41,10 @@ plain text), and compared with the published text on the passages quoted.
 
 ## Two errors in the source's proof
 
-1. "we choose `α_m` to be the minimum of the `α'_m`" (line 2207). It must be the maximum: `exists_levels`, and
+1. "we choose `α_m` to be the minimum of the `α'_m`" (line 2045). It must be the maximum: `exists_levels`, and
    `not_rejects_at_minimum`. The theorem's statement is not affected.
 2. "Since the network is binary, the true multinomial parameter values are `CF = (p₁, p₂, p₃)` with `p_i ≠ 1/3` or
-   `0`" (line 2023). Tree-like, in Definition 8, includes the centroid, and by the source's formula a `3₂`-cycle
+   `0`" (lines 1983-1985). Tree-like, in Definition 8, includes the centroid, and by the source's formula a `3₂`-cycle
    reaches it (`figure5_centroid`), on the boundary of the tree-like region. There, at a fixed `β`, the star test
    rejects with probability only tending to `β`, and the distance does not agree with the theoretical one with
    probability tending to one (`not_tendsto_of_centroid`, `not_theorem36AsPrinted`). A concrete binary level-1 network
@@ -67,38 +70,38 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-! ### Steps 2 and 3 of the algorithm -/
 
 /-- What Step 2 of the algorithm says of a set of four taxa: "(1) a star tree, (2) a resolved tree, or (3) a 4-cycle
-network on the taxa" (line 1767). `tree s` is the quartet tree `s`. `cycle s` is the 4-cycle whose concordance factor
-has its smallest entry at `s`: by Proposition 9(3), a 4-cycle in circular order `a, b, c, d` has `CF_AC|BD` smallest,
-so `s = ac|bd`, and the two cherries of `s` are the two pairs of taxa opposite on the cycle. -/
+network on the taxa" (lines 1688-1689). `tree s` is the quartet tree `s`. `cycle s` is the 4-cycle whose concordance
+factor has its smallest entry at `s`: by Proposition 9(3), a 4-cycle in circular order `a, b, c, d` has `CF_AC|BD`
+smallest, so `s = ac|bd`, and the two cherries of `s` are the two pairs of taxa opposite on the cycle. -/
 inductive QuartetClass (X : Type*) [DecidableEq X] where
   | star : QuartetClass X
   | tree (s : QuartetTree X) : QuartetClass X
   | cycle (s : QuartetTree X) : QuartetClass X
 
 /-- A selection of the maximum likelihood topology of a tree: "The MLE quartet tree topology is simply the quartet
-topology with the largest count in the qcCF" (line 1905). -/
+topology with the largest count in the qcCF" (lines 1842-1843). -/
 def IsMaxCountSelection (ml : (QuartetTree X → ℝ) → Finset X → QuartetTree X) : Prop :=
   ∀ c q, q.card = 4 → ml c q ∈ treesOn q ∧ ∀ r ∈ treesOn q, c r ≤ c (ml c q)
 
 /-- A selection of the maximum likelihood topology of a 4-cycle: it "is determined by which of the 3 triangular
-regions in the simplex the normalized qcCF lies" (lines 1908-1910), which is the region of the topology of smallest
+regions in the simplex the normalized qcCF lies" (lines 1846-1847), which is the region of the topology of smallest
 count (Figure 4 (R), Proposition 9(3)). -/
 def IsMinCountSelection (ml : (QuartetTree X → ℝ) → Finset X → QuartetTree X) : Prop :=
   ∀ c q, q.card = 4 → ml c q ∈ treesOn q ∧ ∀ r ∈ treesOn q, c (ml c q) ≤ c r
 
 /-- **Step 2** (`item:testing`), on the counts `c` of the quartet trees: the star test at level `β`, and the T3 test at
 level `α`, at the topology of largest count. "With level `β` chosen for the test, we reject the star tree hypothesis for
-p-values smaller than `β`" (line 1854); "we interpret a p-value greater than `α` as support for a tree [...]. A p-value
-less than `α` is interpreted as support for a 4-cycle network" (lines 1901-1906); when the first fails to reject and the
-second rejects, "We choose to prioritize the first test" (line 1916). A p-value equal to the level is not treated in the
-source. Here it does not reject, as in `Tinnik.testedBT3`. -/
+p-values smaller than `β`" (lines 1787-1789); "we interpret a p-value greater than `α` as support for a tree [...]. A
+p-value less than `α` is interpreted as support for a 4-cycle network" (lines 1839-1844); when the first fails to reject
+and the second rejects, "We choose to prioritize the first test" (line 1858). A p-value equal to the level is not
+treated in the source. Here it does not reject, as in `Tinnik.testedBT3`. -/
 def classify (mlT mlC : (QuartetTree X → ℝ) → Finset X → QuartetTree X) (α β : ℝ) (c : QuartetTree X → ℝ)
     (q : Finset X) : QuartetClass X :=
   if β ≤ starPValue .lrt c q then .star
   else if α ≤ t3PValue c (mlT c q) then .tree (mlT c q)
   else .cycle (mlC c q)
 
-/-- `ρ_xy` of Definition 20 (lines 1026-1049), with the source's extension to a star tree (lines 1964-1968): `0` if
+/-- `ρ_xy` of Definition 20 (lines 1096-1108), with the source's extension to a star tree (lines 1914-1917): `0` if
 the quartet has the form `xy|zw`, `1/2` on a 4-cycle with `x, y` adjacent, and `1` otherwise. For `cycle s`, the taxa
 `x, y` are adjacent when they are in different cherries of `s`. -/
 def rho (C : QuartetClass X) (x y : X) : ℝ :=
@@ -107,7 +110,7 @@ def rho (C : QuartetClass X) (x y : X) : ℝ :=
   | .tree s => if Separated s x y then 1 else 0
   | .cycle s => if Separated s x y then 1 / 2 else 1
 
-/-- **Step 3, the network quartet distance** (`item:dist`) of Definition 22 (lines 1125-1132): for `x ≠ y`,
+/-- **Step 3, the network quartet distance** (`item:dist`) of Definition 22 (lines 1131-1135): for `x ≠ y`,
 `2 ∑_{z,w} ρ_xy(Q_xyzw) + 2n - 4`, the sum over the unordered pairs `z, w`, as in Theorem 17, that is, over the sets of
 four taxa containing `x, y`. -/
 def nanuqDistance (cl : Finset X → QuartetClass X) (x y : X) : ℝ :=
@@ -135,7 +138,7 @@ def IsStrictMin (p : QuartetTree X → ℝ) (s : QuartetTree X) : Prop := ∀ r 
 /-- **The population value of Step 2**: the answer that the tests of Step 2 aim at for the concordance factors `p`:
 the star tree at the centroid; the quartet tree `s` when `p` is strictly on the half-line of `s`, what Definition 8
 calls "tree-like" and "supports"; and, off these, the topology of least concordance factor, a non-tree-like
-concordance factor being judged a 4-cycle by NANUQ (lines 1874-1881). `cfClass_eq_tree`, `cfClass_eq_cycle` and
+concordance factor being judged a 4-cycle by NANUQ (lines 1810-1816). `cfClass_eq_tree`, `cfClass_eq_cycle` and
 `cfClass_eq_star` are the cases. -/
 def cfClass (p : QuartetTree X → ℝ) (q : Finset X) : QuartetClass X :=
   if h : ∃ s ∈ treesOn q, IsT1Strict p s then .tree h.choose
@@ -304,8 +307,8 @@ theorem cf_trichotomy {p : QuartetTree X → ℝ} {q : Finset X} (hq : q.card = 
 
 /-! ### The statistics as printed -/
 
-/-- The display "`λ = 2 (m₁ log(m₁/m) + m₂ log(m₂/m) + m₃ log(m₃/m) - m log(1/3))`" (line 2038) is the star statistic
-`starStat`. -/
+/-- The display "`λ = 2 (m₁ log(m₁/m) + m₂ log(m₂/m) + m₃ log(m₃/m) - m log(1/3))`" (lines 1994-1999) is the star
+statistic `starStat`. -/
 theorem starStat_eq_printed {c : QuartetTree X → ℝ} (hc : ∀ r, 0 ≤ c r) (q : Finset X) {m : ℝ}
     (hm : ∑ r ∈ treesOn q, c r = m) :
     starStat c q = 2 * (∑ r ∈ treesOn q, c r * Real.log (c r / m) - m * Real.log (1 / 3)) := by
@@ -325,7 +328,7 @@ theorem starStat_eq_printed {c : QuartetTree X → ℝ} (hc : ∀ r, 0 ≤ c r) 
       Real.log_div hm₁.ne' (by norm_num), one_div, Real.log_inv]
     ring
 
-/-- The limit `d` of the statistic in the source (line 2191): the statistic of the line of `s`, in the form printed
+/-- The limit `d` of the statistic in the source (line 2034): the statistic of the line of `s`, in the form printed
 there. -/
 theorem lineStat_eq_printed (c : QuartetTree X → ℝ) {s r₁ r₂ : QuartetTree X} (hne : r₁ ≠ r₂)
     (ha : s.alternatives = {r₁, r₂}) :
@@ -338,7 +341,7 @@ theorem lineStat_eq_printed (c : QuartetTree X → ℝ) {s r₁ r₂ : QuartetTr
   · rw [Real.log_div h0 (by norm_num)]
     ring
 
-/-- The display of the source for the statistic of the second test (lines 2113-2129), with `m_max` the count of `s`
+/-- The display of the source for the statistic of the second test (lines 2023-2031), with `m_max` the count of `s`
 and `m` the total, is the statistic `t3Stat` of the T3 test. -/
 theorem t3Stat_eq_printed {c : QuartetTree X → ℝ} (hc : ∀ r, 0 ≤ c r) {s r₁ r₂ : QuartetTree X} (hne : r₁ ≠ r₂)
     (ha : s.alternatives = {r₁, r₂}) (hmax : ∀ r ∈ s.alternatives, c r ≤ c s) {m : ℝ}
@@ -380,8 +383,8 @@ theorem t3Stat_const_mul {a : ℝ} (ha : 0 < a) (c : QuartetTree X → ℝ) (q :
 
 /-- The T3 statistic is continuous at a nonnegative point, among nonnegative points: near `p`, a topology of largest
 value is a topology of largest value of `p`, and the statistic is the statistic of its line
-(`QuartetTests.t3Stat_eq_lineStat_of_max`). This is what "the continuous mapping theorem" of the source uses for `Y_m`
-(line 2168). -/
+(`QuartetTests.t3Stat_eq_lineStat_of_max`). This is what "the continuous mapping theorem" of the source (line 2002)
+gives for `Y_m` (line 2033). -/
 theorem eventually_abs_t3Stat_sub_lt {p : QuartetTree X → ℝ} (hp : ∀ r, 0 ≤ p r) {q : Finset X} (hq : q.card = 4)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ x in 𝓝 p, (∀ r, 0 ≤ x r) → |t3Stat x q - t3Stat p q| < ε := by
@@ -420,7 +423,7 @@ theorem eventually_abs_t3Stat_sub_lt {p : QuartetTree X → ℝ} (hp : ∀ r, 0 
   rw [hx, hp']
   exact hx₁ u hu
 
-/-- Off model T3, the limit of the statistic is positive: `d > 0` (line 2191). -/
+/-- Off model T3, the limit of the statistic is positive: `d > 0` (line 2034). -/
 theorem t3Stat_pos_of_not_isT3Null {Γ : Type*} [Fintype Γ] {dist : Γ → ℝ} {sides : Γ → Finset (Finset X)}
     (hd : IsDist dist) (hs : QuartetTests.DisplaysOne dist sides) {q : Finset X} (hq : q.card = 4)
     (h : ¬ IsT3Null (displayCF dist sides) q) : 0 < t3Stat (displayCF dist sides) q := by
@@ -435,7 +438,7 @@ section Sample
 
 variable {Γ : Type*} [Fintype Γ] {dist : Γ → ℝ} {sides : Γ → Finset (Finset X)}
 
-/-- The limit of the statistic, with its error: "`Y_m` converges in probability to `d`" (line 2168), for `Y_m` the
+/-- The limit of the statistic, with its error: "`Y_m` converges in probability to `d`" (lines 2033-2034), for `Y_m` the
 statistic over `m`. -/
 theorem tendsto_t3Stat_near (hd : IsDist dist) {q : Finset X} (hq : q.card = 4) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ => iidProb dist n fun ω =>
@@ -455,7 +458,7 @@ theorem tendsto_t3Stat_near (hd : IsDist dist) {q : Finset X} (hq : q.card = 4) 
   · exact mul_lt_mul_of_pos_left (by linarith [hab.1]) hn'
   · exact mul_lt_mul_of_pos_left (by linarith [hab.2]) hn'
 
-/-- "`P(λ > md/2) > 1 - ε`" (lines 2193-2196): off model T3, the statistic exceeds half its limit, with probability
+/-- "`P(λ > md/2) > 1 - ε`" (line 2037): off model T3, the statistic exceeds half its limit, with probability
 tending to one. -/
 theorem tendsto_half_lt_t3Stat (hd : IsDist dist) (hs : QuartetTests.DisplaysOne dist sides) {q : Finset X}
     (hq : q.card = 4) (h : ¬ IsT3Null (displayCF dist sides) q) :
@@ -468,7 +471,7 @@ theorem tendsto_half_lt_t3Stat (hd : IsDist dist) (hs : QuartetTests.DisplaysOne
   rwa [sub_half] at this
 
 /-- The first test at a concordance factor off the centroid: "for any significance level `0 < β < 1`, the null
-hypothesis will be rejected" (lines 2082-2086). The source's argument, `P(λ > mc/2) → 1`, is
+hypothesis will be rejected" (lines 2005-2006). The source's argument, `P(λ > mc/2) → 1`, is
 `QuartetTests.starStat_growth`. It also holds for levels that tend to zero, provided `log(1/β_n) = o(n)`. -/
 theorem tendsto_starPValue_lt (hd : IsDist dist) (hs : QuartetTests.DisplaysOne dist sides) {q : Finset X}
     (hq : q.card = 4) (h : ¬ ∀ r ∈ treesOn q, displayCF dist sides r = 1 / 3) {β : ℕ → ℝ} (hβ : ∀ n, 0 < β n)
@@ -514,7 +517,7 @@ theorem tendsto_le_starPValue (hd : IsDist dist) (hs : QuartetTests.DisplaysOne 
 
 /-- The second test at a concordance factor strictly on a half-line: the topology of largest count is the true one,
 and the test does not reject at any levels tending to zero: "it is enough to choose any sequence of significance
-levels with `α_m → 0`" (lines 2096-2101). -/
+levels with `α_m → 0`" (lines 2018-2019). -/
 theorem tendsto_maxCount_t3 (hd : IsDist dist) (hs : QuartetTests.DisplaysOne dist sides) {s : QuartetTree X}
     (hstrict : IsT1Strict (displayCF dist sides) s)
     (hpos : ∀ r, 0 < displayCF dist sides r) {α : ℕ → ℝ} (hα₀ : Tendsto α atTop (𝓝 0))
@@ -632,8 +635,8 @@ theorem tendsto_classify_eq_cfClass (hd : IsDist dist) (hs : QuartetTests.Displa
 
 /-! ### The levels of the proof of Theorem 36 -/
 
-/-- The level `α'_m` on a set of four taxa off the null, as in the source's "Let `α'_m = P(W_m > md/2)`" (lines
-2195-2196), rejects there with probability tending to one.
+/-- The level `α'_m` on a set of four taxa off the null, as in the source's "Let `α'_m = P(W_m > md/2)`" (line
+2037), rejects there with probability tending to one.
 
 Departure from the paper: the source's `α'_m` is the tail of the law `W_m` of the test. That law depends on the
 parameter `φ` of the null, and the p-value uses its estimate, which depends on the data, so `P(W_m > md/2)` is not a
@@ -650,10 +653,10 @@ theorem tendsto_t3PValue_lt_level (hd : IsDist dist) (hs : QuartetTests.Displays
   refine h₁.trans_lt (Real.exp_lt_exp.2 ?_)
   linarith
 
-/-- **The levels of the proof of Theorem 36** (lines 2195-2211).
+/-- **The levels of the proof of Theorem 36** (lines 2037-2048).
 
 Departure from the paper: the source takes "`α_m` to be the minimum of the `α'_m`" over the non-tree-like sets of four
-taxa (line 2207). That is an error: a level rejects when the p-value is below it, so rejecting on all those sets needs
+taxa (line 2045). That is an error: a level rejects when the p-value is below it, so rejecting on all those sets needs
 a level at least each `α'_m`, and at the minimum the test may not reject (`not_rejects_at_minimum`). Here `α_m` is the
 maximum, with `P(χ²₂ > m)` added so that the maximum is over a nonempty set. This is how `Tinnik.exists_levels_t3`
 chooses. It tends to zero like the minimum, and everything else in the proof stands. -/
@@ -796,7 +799,7 @@ theorem quartetDistance_sub_nanuqDistance {cl : Finset X → QuartetClass X}
   linarith
 
 /-- On a classification with no 4-cycle, the NANUQ distance is TINNiK's. "Guided by the results in [5] on quartet
-distances for non-binary trees, we set `ρ_xy = 1` if `Q̃` is a star tree" (lines 1964-1968). -/
+distances for non-binary trees, we set `ρ_xy = 1` if `Q̃` is a star tree" (lines 1915-1917). -/
 theorem nanuqDistance_eq_quartetDistance {cl : Finset X → QuartetClass X}
     (hcl : ∀ q : Finset X, q.card = 4 → IsClassOn (cl q) q) (hno : ∀ q : Finset X, q.card = 4 → ∀ s, cl q ≠ .cycle s)
     {x y : X} : nanuqDistance cl x y = quartetDistance (unresolved cl) (resolved cl) x y := by
@@ -817,7 +820,7 @@ def treeClass (T : Finset (Finset X)) (q : Finset X) : QuartetClass X :=
   if h : ∃ s ∈ treesOn q, Displays T s then .tree h.choose else .star
 
 /-- **The distance on a tree** (the source's Theorem 17, from Rhodes 2020, and "if `N⁻ = T` is a tree, the definition
-of `d_{Q,N⁻}(x, y)` agrees with equation (2)", line 1133): it is the tree metric of the quartet weights. -/
+of `d_{Q,N⁻}(x, y)` agrees with equation (2)", line 1136): it is the tree metric of the quartet weights. -/
 theorem nanuqDistance_treeClass {T : Finset (Finset X)} (hT : IsUnrootedTree T) {x y : X} (hxy : x ≠ y) :
     nanuqDistance (treeClass T) x y = treeMetric T (External.Rhodes2020.quartetWeight T) x y := by
   rw [External.Rhodes2020.theorem2 hT hxy]
@@ -1041,7 +1044,7 @@ theorem not_rejects_below (hd : IsDist dist) {q₁ : Finset X} (hq₁ : q₁.car
 
 /-- **The minimum in the proof of Theorem 36 does not reject.** The source: "we choose `α_m` to be the minimum of the
 `α'_m` for these subsets, to ensure the probability of rejecting the null hypothesis for all of them goes to 1" (lines
-2207-2209), where `α'_m = P(W_m > m d/2)` (lines 2195-2196). Take two sets of four taxa, `q₁` off the null, with
+2044-2047), where `α'_m = P(W_m > m d/2)` (line 2037). Take two sets of four taxa, `q₁` off the null, with
 limits of the statistic `d₁`, `d₂` where `40 d₁ < d₂`. For any parameters `φ₁, φ₂` of the law `W_m`, the p-value on
 `q₁` is not below the minimum of the two levels, with probability tending to one: the test does not reject on `q₁`. A
 rejection needs a level above `α'_m`, so that the right choice is the maximum (`exists_levels`). The factor `40` is
@@ -1060,7 +1063,7 @@ theorem not_rejects_at_minimum (hd : IsDist dist) {q₁ q₂ : Finset X} (hq₁ 
   exact div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (sub_nonneg.2 hφ₂)) (Real.sqrt_nonneg _)
 
 /-- The concordance factors of Figure 5 (L), as printed in the source for the quartet network with a `3₂`-cycle (lines
-572-596, read in the published version): `CF_AB|CD`, with `x_i = e^{-t_i}`. -/
+779-787): `CF_AB|CD`, with `x_i = e^{-t_i}`. -/
 def figure5CFab (γ x₁ x₂ x₃ x₄ : ℝ) : ℝ :=
   (1 - γ) ^ 2 * (1 - 2 / 3 * x₁ * x₂) + 2 * γ * (1 - γ) * (1 - x₁ + 1 / 3 * x₁ * x₃) + γ ^ 2 * (1 - 2 / 3 * x₁ * x₄)
 
@@ -1072,7 +1075,7 @@ def figure5CFac (γ x₁ x₂ x₃ x₄ : ℝ) : ℝ :=
 1/2`, all branch lengths positive, the printed concordance factor is `(1/3, 1/3, 1/3)`. Its two smallest entries are
 equal, so it is tree-like in the sense of Definition 8, which says so of this point. The proof of Theorem 36 says
 "Since the network is binary, the true multinomial parameter values are `CF = (p₁, p₂, p₃)` with `p_i ≠ 1/3` or `0`"
-(line 2023), and that is false here. The point is on the boundary `CF_AB|CD = CF_AC|BD` of the tree-like region of
+(lines 1983-1985), and that is false here. The point is on the boundary `CF_AB|CD = CF_AC|BD` of the tree-like region of
 equation (1). The formula is derived from the definition of the NMSC, for a rooted form of that network, in
 `Nanuq/ConcordanceFactors/ThreeTwoCycle.lean` (`ThreeTwo.nmscCF_N₃_abcd`, `ThreeTwo.centroid_N₃`). -/
 theorem figure5_centroid :
@@ -1088,7 +1091,7 @@ theorem figure5_equation_one (γ x₁ x₂ x₃ x₄ : ℝ) :
   ring
 
 /-- The source's sufficient condition stays off the centroid: "provided `x₁ ≤ 4/5` (that is, `t₁ ≥ log(5/4)`), then a
-tree-like CF results regardless of all other parameter values" (lines 637-639), and Proposition 10 uses it. With `t₃ <
+tree-like CF results regardless of all other parameter values" (lines 816-818), and Proposition 10 uses it. With `t₃ <
 ∞`, as a metric network has, the inequality of the printed formula is strict. So the source's note after the proof of
 Theorem 36, that its hypothesis "can be ensured through" Proposition 10, gives the corrected hypothesis too. -/
 theorem figure5_lt {γ x₁ x₂ x₃ x₄ : ℝ} (hx₁₀ : 0 ≤ x₁) (hx₁ : x₁ ≤ 4 / 5) (hx₂ : x₂ ≤ 1)
@@ -1114,7 +1117,7 @@ theorem tendsto_star_le_of_centroid (hd : IsDist dist) (hs : QuartetTests.Displa
 
 /-- **At a concordance factor at the centroid, with a fixed level `β < 1`, the distance does not converge to one
 without star trees.** With probability tending to `1 - β` the star test does not reject there, and NANUQ gives "star
-tree" priority (line 1916), so that the computed distance is not that of a classification with no star tree
+tree" priority (line 1858), so that the computed distance is not that of a classification with no star tree
 (`nanuqDistance_ne_of_star`). This is for any levels `α`. So the first sentence of the proof of Theorem 36 fails at
 such a point. -/
 theorem not_tendsto_of_centroid (hd : IsDist dist) (hs : QuartetTests.DisplaysOne dist sides)
@@ -1180,8 +1183,8 @@ def HasThreeTwoCycle (N : RootedNetwork V E X) (q : Finset X) : Prop :=
     ∀ x ∈ q, ∀ y ∈ q, x ≠ y → ¬ N.graph.Reaches h (N.leaf x) → ¬ N.graph.Reaches h (N.leaf y) →
       ¬ PhyloNetwork.Level1.BlockWalk N h (N.leaf x) (N.leaf y)
 
-/-- The hypothesis of Theorem 36 (line 2003), as printed: "all induced quartet networks with `3₂`-cycles are
-tree-like", tree-like being Definition 8 (line 409), "the two smallest entries of the concordance factor are equal":
+/-- The hypothesis of Theorem 36 (lines 1959-1961), as printed: "all induced quartet networks with `3₂`-cycles are
+tree-like", tree-like being Definition 8 (line 661), "the two smallest entries of the concordance factor are equal":
 `IsT3Null`. This includes the centroid: "If `CF = (1/3, 1/3, 1/3)`, then it supports all three quartets". -/
 def ThreeTwoTreelike (N : RootedNetwork V E X) (p : QuartetTree X → ℝ) : Prop :=
   ∀ q : Finset X, q.card = 4 → HasThreeTwoCycle N q → IsT3Null p q
@@ -1197,7 +1200,7 @@ The parts:
 * `cycle_exists`, `cycle_min`: part 3. A set of four taxa with no cut-edge split on its induced network has a 4-cycle,
   with circular order `a, b, c, d` say. The grove displays `ab|cd` and `ad|bc`, not `ac|bd` (Figure 6), and `CF_AB|CD
   > CF_AC|BD`, `CF_AD|BC > CF_AC|BD`. Its topological half, `cycle_exists`, is the classification of level-1 quartet
-  networks that the source uses before Proposition 9 ("exactly 6 types of cycles", line 401); it is what makes
+  networks that the source uses before Proposition 9 ("exactly 6 types of cycles", line 641); it is what makes
   `networkClass` the `Q̃` of Definition 20.
 
 Part 2 (the extended line segment) is not needed: its equality is `NMSC.cut_alternatives`. It is
@@ -1213,7 +1216,7 @@ structure Proposition9 (N : RootedNetwork V E X) (p : QuartetTree X → ℝ) : P
 induced network has a cut-edge split on it, which is the case after contracting its 2- and 3-cycles; otherwise the
 4-cycle, given by a quartet tree that its grove does not display, with an alternative that it does, whose cherries are
 the taxa opposite on the cycle; and otherwise, when the grove displays no quartet tree on the set, the star tree of
-the source's extension (lines 1964-1968). In a binary level-1 network there is no star tree, by
+the source's extension (lines 1914-1917). In a binary level-1 network there is no star tree, by
 `Proposition9.cycle_exists`.
 
 The source's `Q̃` is by the contraction of the 2- and 3-cycles of the quartet network. On a binary level-1 network the two
@@ -1333,7 +1336,7 @@ theorem cfClass_eq_networkClass [Nonempty X] {N : RootedNetwork V E X} (hN : N.I
 
 /-- The event of the proof of Theorem 36, "It is enough to show that the `α_m` can be chosen so that with probability
 approaching 1 the quartet distance computed in the NANUQ algorithm exactly agrees with the theoretical quartet
-distance" (line 2009), on the way there: Step 2 gives the network's class on all sets of four taxa, so that the
+distance" (lines 1967-1970), on the way there: Step 2 gives the network's class on all sets of four taxa, so that the
 distance of Step 3 is the theoretical one. For a level sequence `β` with `log(1/β_n) = o(n)`, such as a constant. -/
 theorem tendsto_classify_eq_networkClass [Nonempty X] {N : RootedNetwork V E X} (hN : N.IsPhylogenetic)
     (hLevel : IsLevelOne N) {θ : MetricData E} (hθ : N.IsMetric θ) {ρ : ℝ} (hρ : 0 ≤ ρ ∧ ρ ≤ 1)

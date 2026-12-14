@@ -28,8 +28,10 @@ plane (`IsDrawing`).
 
 ## Results
 
-The hypotheses are those of Algorithm 4: an ordering `σ` of the `n ≥ 3` taxa for which the splits are
-interval-realizable, and an order of processing (`IsProcessingOrder`).
+The hypotheses are those of Algorithm 4, an ordering `σ` of the taxa for which the splits are interval-realizable and
+an order of processing (`IsProcessingOrder`), and `3 ≤ n` for the number `n` of taxa. Departure from the source:
+Algorithm 4 puts no bound on `n`, but on two taxa the star of Algorithm 1 is not a splits graph: its two edges have the
+same colour `{x₁} | {x₂}`, and the shortest path `λ(x₁), v₀, λ(x₂)` repeats it.
 
 * `exists_isReading`, `exists_isDrawing`: the output is a simple graph with a rotation system, and has a drawing.
 * `theorem3`: **Theorem 3** ("Algorithm 4 is correct"): the output is a split network representing `Σ^O ∪ Σ^I`.
@@ -48,14 +50,17 @@ interval-realizable, and an order of processing (`IsProcessingOrder`).
 ## The proofs
 
 They follow the source's induction on the splits added: the invariant `CNA.Inv` holds for the star of Algorithm 1 and is
-kept by each step (`CNA.inv_run`, `Nanuq/External/DressHuson2004/Correctness/Run.lean`). The output is then read as a
-simple graph (`CNA.exists_mapReading`), a split network by the sides of its splits (`CNA.isSplitNetwork_of_sides`), and
-drawn by the realization theorem. The lower bound of Lemma 3 is `CNA.ncard_add_ncard_incPairs_le`.
+kept by each step (`CNA.inv_run`, `Nanuq/External/DressHuson2004/Correctness/Run.lean`). For the isometric colouring
+the invariant carries the sides of the splits at each vertex (`CNA.Sides`), in place of the source's "clearly" and "by
+induction" (the departure of `theorem3`). The output is then read as a simple graph (`CNA.exists_mapReading`), a split
+network by the sides of its splits (`CNA.isSplitNetwork_of_sides`), and drawn by the realization theorem. The lower
+bound of Lemma 3 is `CNA.ncard_add_ncard_incPairs_le`.
 
 ## What the source proves
 
-The proof of Theorem 3 covers the isometric colouring only ("Claim: `G_t` is a splits graph with isometric coloring");
-that every vertex is reached, the two components of each colour and the labels are left to the reader. Planarity, the
+The proof of Theorem 3 covers the isometric colouring only ("Claim: `G_t` is a splits graph with isometric coloring"),
+and gives no argument for two of its steps, which it settles by "clearly" and "by induction"; that every vertex is
+reached, the two components of each colour and the labels are left to the reader. Planarity, the
 leaves on the outer face and the parallelograms are asserted "by construction", and the source proves Lemma 1 (the path
 of Algorithm 2 is shortest and runs along the frontier) for them. The number of frontier edges is not in the source:
 NANUQ uses it in the proof of Proposition 30 ("this minimal count is achieved by the splits graph output from the CNA",
@@ -174,7 +179,19 @@ theorem exists_isReading : ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (R : G.Rotati
 /-- **Theorem 3** (`ext:dresshuson_cna`, Algorithm 4 is correct): "Output: Outer-labeled plane splits graph `G`
 representing `Σ^I ∪ Σ^O`", the split network part. The source's proof is by induction on the splits added: "the
 algorithm replaces the path `P` by a 'ladder' of edges representing the new split `S_t`, pushing apart the two parts of
-the graph `G_{t-1}` that result from cutting `G_{t-1}` along `P`", and it proves that the colouring stays isometric. -/
+the graph `G_{t-1}` that result from cutting `G_{t-1}` along `P`", and the colouring stays isometric ("Claim: `G_t` is
+a splits graph with isometric coloring"). For two vertices `v, w` "in the same connected component of `G_t`" (on one
+side of `S_t`), "clearly `d_{G_t}(v, w) = |C_t(v, w)|`"; for `v, w` on the two sides, a shortest path of `G_{t-1}`
+rerouted along `P`, with an edge of colour `S_t` inserted, is a shortest path of `G_t` of length `|C_t(v, w)|`; and
+"by induction, no shortest path from `v` to `w` in `G_t` can use other colors".
+
+Departure from the source: the source gives no argument for "clearly" and for "by induction". The induction here
+carries the sides of the splits at each vertex (`CNA.Sides`, kept by `CNA.sides_step`). Every walk changes the sides by
+the colours of its edges, so it has at least as many edges as splits separate its ends, and a walk with exactly that
+many uses each of them once and no other colour: this takes the place of "by induction". Each step builds such a walk
+between any two vertices: for two vertices on one side of `S_t`, a shortest walk of `G_{t-1}` moved to the copy, or a
+walk along the path `P`, in place of "clearly"; for two vertices on the two sides, the source's construction. The split
+network then follows from the sides (`CNA.isSplitNetwork_of_sides`). -/
 theorem theorem3 {n : ℕ} {G : SimpleGraph (Fin n)} {R : G.RotationSystem} {col : Sym2 (Fin n) → Split X}
     {lab : X → Fin n} {f : G.Dart → ℕ} (hR : IsReading (run σ L) G R col lab f) :
     IsSplitNetwork G col lab (outputSplits S) := by
@@ -234,7 +251,9 @@ theorem sameFace_of_isReading {n : ℕ} {G : SimpleGraph (Fin n)} {R : G.Rotatio
   rw [← hR.toMapReading.sameFace_iff, hd, hd']
   exact (CNA.inv_run h3 hσ hL).sameFace_leaf x y
 
-/-- The labelled vertices of the output have degree one: Algorithm 3 changes only the inner vertices of the path. -/
+/-- The labelled vertices of the output have degree one ("all labeled vertices of `G` are of degree one", part of
+"outer-labeled"). The source gives no proof. Algorithm 1 gives each labelled vertex one edge, and Algorithm 3 changes
+only the inner vertices of the path, which are not labelled. -/
 theorem degree_of_isReading {n : ℕ} {G : SimpleGraph (Fin n)} {R : G.RotationSystem}
     {col : Sym2 (Fin n) → Split X} {lab : X → Fin n} {f : G.Dart → ℕ} (hR : IsReading (run σ L) G R col lab f)
     (x : X) : (G.neighborSet (lab x)).ncard = 1 := by
@@ -326,8 +345,10 @@ theorem ncard_frontierEdges_of_isDrawing {n : ℕ} {G : SimpleGraph (Fin n)} {co
     exact ⟨d.edge, ⟨d, rfl, hsf⟩, hφ d⟩
 
 /-- "By construction, all bounded faces of the plane graph computed by Algorithm 4 are parallelograms." The source gives
-no further argument: each bounded face is a face `u_i, u_{i+1}, u'_{i+1}, u'_i` of a ladder, with the rungs `f_i`,
-`f_{i+1}` of the same colour and `e'_i` of the colour of `e_i`, and later steps split it into faces of the same kind. -/
+no further argument. The argument is the formalization's, by induction on the splits added
+(`Nanuq/External/DressHuson2004/Correctness/StepFaces.lean`): each step carries the bounded faces of the map before it
+over to the map after it unchanged, and adds the faces `u_i, u_{i+1}, u'_{i+1}, u'_i` of its ladder, with the rungs
+`f_i`, `f_{i+1}` of the new colour and `e_i`, `e'_i` of one colour. -/
 theorem hasParallelogramFaces_of_isDrawing {n : ℕ} {G : SimpleGraph (Fin n)} {col : Sym2 (Fin n) → Split X}
     {lab : X → Fin n} {D : G.PlaneDrawing} (hD : IsDrawing (run σ L) G col lab D) : HasParallelogramFaces G col D := by
   obtain ⟨f, hR, hout⟩ := hD
@@ -415,7 +436,7 @@ theorem hasParallelogramFaces_of_isDrawing {n : ℕ} {G : SimpleGraph (Fin n)} {
 bounded faces are parallelograms", among the plane splits graphs representing the same splits. The source's proof
 counts the edges of the output ("the path `P` computed in Algorithm 4 contains precisely one edge for each processed
 split `S_i` that is incompatible with the current split `S_t`"): `n + k + 2p` edges for `k` nontrivial splits with `p`
-incompatible pairs. It gives no argument for the lower bound on the other graphs, which is ours
+incompatible pairs. It gives no argument for the lower bound on the other graphs; the argument is the formalization's
 (`CNA.ncard_add_ncard_incPairs_le`): in a plane splits graph whose bounded faces are parallelograms, the ends on one
 side of the edges of one colour are joined through such ends by the faces between these edges
 (`CNA.reachable_colorEnds`), and lie on both sides of each split incompatible with that colour, so a spanning tree of

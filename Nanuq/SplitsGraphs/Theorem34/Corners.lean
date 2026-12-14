@@ -6,7 +6,7 @@ public import Nanuq.SplitsGraphs.Contraction
 /-!
 # Theorem 34: the corners of the frontier of the blob of a cycle
 
-The step of the proof of Theorem 34 (lines 1599-1609): "Fixing a cycle `C` on `N⁻`, and contracting all edges of `G`
+The step of the proof of Theorem 34 (lines 1602-1610): "Fixing a cycle `C` on `N⁻`, and contracting all edges of `G`
 not labeled by splits associated to `C` preserves the frontier of the blob of `G` corresponding to `C`. By Lemma 33, this
 frontier is either a 4-cycle (if `m = 4`) or an `m`-dart (if `m ≥ 5`). Moreover, the partition of `X` according to the
 connected components of `N⁻` with `C` deleted is the same as that from the labeled corners of the 4-cycle or `m`-dart,
@@ -548,7 +548,7 @@ theorem reachable_of_map_eq {n : ℕ} {G' : SimpleGraph (Fin n)} {σ' : Sym2 (Fi
   have hside := (reachable_iff hout.splitNetwork ⟨hsS, not_not.2 hs⟩ hAm a a').1 h'
   exact (ha.trans ((reachable_iff hnet hsS hAm a a').2 hside)).trans ha'.symm
 
-/-- **The frontier of the blob of a cycle is an `m`-dart** (lines 1599-1609), a 4-cycle for `m = 4`: the cycle `Z_C` of
+/-- **The frontier of the blob of a cycle is an `m`-dart** (lines 1602-1610), a 4-cycle for `m = 4`: the cycle `Z_C` of
 `exists_isCycle_frontier`, whose edges are the frontier edges coloured by the splits of the cycle `C`, is the frontier of
 an `m`-dart with the corners `κ 0, …, κ (m - 1)` in the order of `C` from the point `κ 0` (`Nanuq.IsDartFrontier`). The
 corner `κ i` is on the side of `X_i` of every split of `C`, and it is the end, away from `X_i`, of the bridge coloured by

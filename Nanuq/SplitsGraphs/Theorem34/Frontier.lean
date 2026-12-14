@@ -21,8 +21,6 @@ The steps of the proof of Theorem 34 (lines 1577-1613) that describe the frontie
 * `Nanuq.T34.eq_of_isCycleSplitAt`: **a cycle split is a split of one cycle only**: two cycles sharing a split would
   have, on the tree of a parent choice keeping the arcs that give the shared split at the first cycle and a split of the
   second incompatible with it, two incompatible splits.
-* `Nanuq.T34.ncard_setOf_isCycleSplitAt`: a cycle of size `m ≥ 4` has `2(m - 3)` splits, as Lemma 33 counts them on the
-  frontier of a frontier-minimal splits graph for them.
 * `Nanuq.T34.exists_isBridge_sep`: **a bridge separates the edges of two cycles**: an edge coloured by a split of a
   cycle `C` and an edge coloured by a split of another cycle lie on the two sides of the bridge of the cut split
   `X_k | X ∖ X_k` of a block of `C` (the argument of `Nanuq.theorem34_blobs`).
@@ -269,7 +267,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {V E : Type*} [Fintype V] [Fint
 include hN hBin hLevel
 
 /-- **Every split of a cycle is incompatible with another split of the cycle**: the incompatibility graph on the splits
-of the cycle is connected (`Nanuq.T34.rel_of_isCycleSplitAt`) and has an edge. -/
+of the cycle is connected (`Nanuq.rel_of_isCycleSplitAt`) and has an edge. -/
 theorem exists_not_compatible_of_isCycleSplitAt {h : V} (hh : h ∈ bigCycles N) {s : Split X}
     (hs : IsCycleSplitAt N h s) : ∃ s', IsCycleSplitAt N h s' ∧ ¬ s.Compatible s' := by
   obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
@@ -296,36 +294,6 @@ theorem incompatibleSplits_setOf_isCycleSplitAt {h : V} (hh : h ∈ bigCycles N)
   refine ⟨fun hs => hs.1, fun hs => ?_⟩
   obtain ⟨s', hs', hnc⟩ := exists_not_compatible_of_isCycleSplitAt hN hBin hLevel hh hs
   exact ⟨hs, s', hs', hnc⟩
-
-/-- A cycle of size `m ≥ 4` has `2(m - 3)` splits: a frontier-minimal splits graph for them exists
-(`Nanuq.exists_isFrontierMinimal`, the splits being circular), with `2|𝒮(C)|` frontier edges
-(`Nanuq.ncard_frontierEdges_of_isFrontierMinimal`), the edges of a cycle of length `4(m - 3)` (Lemma 33). -/
-theorem ncard_setOf_isCycleSplitAt {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m]
-    (hm : minusCycleSize N h = m) (h4 : 4 ≤ m) {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E}
-    (hO : CycleOrder N h m b P t) : ({s | IsCycleSplitAt N h s} : Set (Split X)).ncard = 2 * (m - 3) := by
-  have hh : h ∈ bigCycles N := mem_filter.2 ⟨mem_univ _, hC, hm ▸ h4⟩
-  have hcirc := isCircular_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO
-  -- two taxa, in the blocks `X_0` and `X_1`
-  have hX : 2 ≤ Fintype.card X := by
-    obtain ⟨hne, hdisj, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
-    obtain ⟨x, hx⟩ := hne 0
-    obtain ⟨y, hy⟩ := hne 1
-    have h01 : (0 : Fin m) ≠ 1 := fun h01 => by
-      have := congrArg Fin.val h01
-      rw [Fin.val_zero, Fin.val_one', Nat.mod_eq_of_lt (by omega : 1 < m)] at this
-      omega
-    exact Fintype.one_lt_card_iff.2 ⟨x, y, fun hxy => disjoint_left.1 (hdisj 0 1 h01) hx (hxy ▸ hy)⟩
-  obtain ⟨n, G', σ', lab', D', hmin'⟩ := exists_isFrontierMinimal hX hcirc
-  have hcount := ncard_frontierEdges_of_isFrontierMinimal hcirc hmin'
-  rw [compatibleSplits_setOf_isCycleSplitAt hN hBin hLevel hh,
-    incompatibleSplits_setOf_isCycleSplitAt hN hBin hLevel hh, Set.ncard_empty, zero_add] at hcount
-  obtain ⟨-, u, c, hc, hce, hlen, -⟩ := lemma33 hN hBin hLevel hC hm h4 hO hmin'
-  have hset : D'.frontierEdges = ↑c.edges.toFinset := by
-    ext e
-    rw [← hce, List.coe_toFinset, Set.mem_ofPred_eq]
-  rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hc.edges_nodup, SimpleGraph.Walk.length_edges,
-    hlen] at hcount
-  omega
 
 /-- Two parent choices that agree at the hybrid node of a cycle of size at least `4` induce the same splits on it: the
 splits induced on the cycle depend only on the arc deleted at its hybrid node (`Nanuq.exists_inducesCycleEdge_iff`). -/
@@ -394,7 +362,7 @@ theorem exists_isCycleSplitAt_of_inBlob (hmin : IsFrontierMinimal (minusSplits N
 
 /-- **Frontier edges coloured by splits of one cycle are in one blob**: Proposition 30 (3) puts frontier edges of
 incompatible colours in one blob, and the incompatibility graph on the splits of the cycle is connected
-(`Nanuq.T34.rel_of_isCycleSplitAt`; the step of `Nanuq.theorem34_blobs`). -/
+(`Nanuq.rel_of_isCycleSplitAt`; the step of `Nanuq.theorem34_blobs`). -/
 theorem inSameBlob_of_isCycleSplitAt (hmin : IsFrontierMinimal (minusSplits N : Set (Split X)) G σ lab D) {h : V}
     (hh : h ∈ bigCycles N) {e f : Sym2 W} (he : e ∈ D.frontierEdges) (hf : f ∈ D.frontierEdges)
     (hse : IsCycleSplitAt N h (σ e)) (hsf : IsCycleSplitAt N h (σ f)) : InSameBlob G e f := by
@@ -481,7 +449,7 @@ theorem exists_isBridge_sep (hmin : IsFrontierMinimal (minusSplits N : Set (Spli
   rw [← deleteEdges_eq_of_unique hbS, reachable_iff hnet hσb (hebm.2 ▸ hkc)] at hj
   exact mem_compl.1 ha (hj.2 ha')
 
-/-- **The frontier of the blob of a cycle** (lines 1583-1601): for a cycle `C` of `N⁻` of size `m ≥ 4`, the frontier
+/-- **The frontier of the blob of a cycle** (lines 1584-1604): for a cycle `C` of `N⁻` of size `m ≥ 4`, the frontier
 edges coloured by the splits of `C` are the edges of a cycle `Z_C` of `G`, of length `4(m - 3)`.
 
 A frontier edge `e₀` coloured by a split of `C` is in a blob (Proposition 30 (2)), so on a cycle, which lies in a
@@ -491,7 +459,7 @@ blob of `e₀` (`inSameBlob_of_isCycleSplitAt`), so in `B` (`mem_edgeSet_of_inSa
 blob, so it is coloured by a split of some cycle (`exists_isCycleSplitAt_of_inBlob`); were it not a split of `C`, a
 bridge would separate it from `e₀` (`exists_isBridge_sep`), while `B` is 2-connected
 (`reachable_deleteEdges_of_mem_verts`). Each split of `C` colours two frontier edges (Proposition 30 (2)), and `C` has
-`2(m - 3)` splits (`ncard_setOf_isCycleSplitAt`). -/
+`2(m - 3)` splits (Lemma 32, `Nanuq.ncard_setOf_isCycleSplitAt`). -/
 theorem exists_isCycle_frontier (hmin : IsFrontierMinimal (minusSplits N : Set (Split X)) G σ lab D) {h : V}
     (hh : h ∈ bigCycles N) :
     ∃ u, ∃ c : G.Walk u u, c.IsCycle ∧ (∀ e, e ∈ c.edges ↔ e ∈ D.frontierEdges ∧ IsCycleSplitAt N h (σ e)) ∧
@@ -562,7 +530,7 @@ theorem exists_isCycle_frontier (hmin : IsFrontierMinimal (minusSplits N : Set (
   rw [hcount, hm]
   omega
 
-/-- **The frontier edges** (lines 1583-1597): a frontier edge is either coloured by a cut split, a bridge and the only
+/-- **The frontier edges** (lines 1584-1600): a frontier edge is either coloured by a cut split, a bridge and the only
 edge of its colour (Proposition 30 (1), `Nanuq.isBridge_of_frontier_eq_singleton`), or coloured by a split of a cycle
 of size at least `4`, an edge of its cycle `Z_C` (`exists_isCycle_frontier`). By Lemma 26 the splits compatible with
 every split are the cut splits (`Nanuq.T34.mem_compatibleSplits_iff`), the others the splits of these cycles

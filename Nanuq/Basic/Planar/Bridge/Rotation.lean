@@ -14,20 +14,20 @@ return to a set of darts is the next dart of the set anticlockwise (`gap_pow_le`
 
 ## Main results
 
-* `PlanarBridge.gap_formPerm_le`: in a list sorted by argument, `formPerm` goes to the least gap anticlockwise.
-* `PlanarBridge.isCycleOn_permCongr_sigmaCongrRight`: permutations of the fibres of a map, cyclic on each fibre, give
+* `Complex.gap_formPerm_le`: in a list sorted by argument, `formPerm` goes to the least gap anticlockwise.
+* `Equiv.Perm.isCycleOn_permCongr_sigmaCongrRight`: permutations of the fibres of a map, cyclic on each fibre, give
   a permutation cyclic on each fibre.
-* `PlanarBridge.gap_pow_le`: the first return of a rotation to a set is the next element of the set anticlockwise.
+* `Complex.gap_pow_le`: the first return of a rotation to a set is the next element of the set anticlockwise.
 -/
 
 @[expose] public noncomputable section
 
 open Set Complex
 
-namespace PlanarBridge
+namespace Complex
 
 /-- Two directions with different arguments: the gaps there and back add up to a full turn. -/
-theorem gap_add_gap {a b : ℂ} (h : arg a ≠ arg b) : gap a b + gap b a = 2 * Real.pi := by
+private theorem gap_add_gap {a b : ℂ} (h : arg a ≠ arg b) : gap a b + gap b a = 2 * Real.pi := by
   obtain ⟨k, hk⟩ := exists_gap_eq a b
   obtain ⟨m, hm⟩ := exists_gap_eq b a
   have hab : gap a b ≠ 2 * Real.pi := fun h' => h (arg_eq_of_gap_eq (h'.trans (gap_self a).symm)).symm
@@ -39,7 +39,7 @@ theorem gap_add_gap {a b : ℂ} (h : arg a ≠ arg b) : gap a b + gap b a = 2 * 
   have hsum : gap a b + gap b a - 2 * Real.pi = ((k + m - 1 : ℤ) : ℝ) * (2 * Real.pi) := by
     push_cast
     linarith
-  have := int_eq_zero_of hsum (by linarith) (by linarith)
+  have := Real.int_eq_zero_of_mul_two_pi hsum (by linarith) (by linarith)
   rw [this] at hsum
   simp at hsum
   linarith
@@ -67,13 +67,13 @@ theorem gap_formPerm_le {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodu
   · simp only [Nat.mod_eq_of_lt hi1]
     have hA := hpw i (i + 1) hi hi1 (by omega)
     have hb5 := arg_le_pi (k l[i + 1])
-    rw [toIocMod_of_mem (by linarith) (by linarith)]
+    rw [Real.toIocMod_two_pi_of_mem (by linarith) (by linarith)]
     by_cases hij : i < j
     · have := hle (i + 1) j hi1 hj (by omega)
-      rw [toIocMod_of_mem (by linarith [hpw i j hi hj hij]) (by linarith)]
+      rw [Real.toIocMod_two_pi_of_mem (by linarith [hpw i j hi hj hij]) (by linarith)]
       linarith
     · have := hle j i hj hi (by omega)
-      rw [toIocMod_of_mem' (by linarith) (by linarith)]
+      rw [Real.toIocMod_two_pi_of_mem_neg (by linarith) (by linarith)]
       linarith
   · have hil : i + 1 = l.length := by omega
     simp only [hil, Nat.mod_self]
@@ -81,8 +81,13 @@ theorem gap_formPerm_le {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodu
     have h0j := hle 0 j (by omega) hj (by omega)
     have hji := hle j i hj hi (by omega)
     have hb5 := neg_pi_lt_arg (k l[0])
-    rw [toIocMod_of_mem' (by linarith) (by linarith), toIocMod_of_mem' (by linarith) (by linarith)]
+    rw [Real.toIocMod_two_pi_of_mem_neg (by linarith) (by linarith),
+      Real.toIocMod_two_pi_of_mem_neg (by linarith) (by linarith)]
     linarith
+
+end Complex
+
+namespace Equiv.Perm
 
 /-- Permutations of the fibres of `f`, each cyclic on its fibre, give a permutation of `α` that is cyclic on each
 fibre. -/
@@ -112,6 +117,10 @@ theorem isCycleOn_permCongr_sigmaCongrRight {α β : Type*} [Finite α] (f : α 
     have := hpow n ⟨x, hx⟩
     rw [hn] at this
     exact this
+
+end Equiv.Perm
+
+namespace Complex
 
 /-- The rotations sweep anticlockwise: let `r` be cyclic on `s`, sending each `x ∈ s` to the element of `s` at the
 least gap anticlockwise from it, the arguments of the directions `κ` being distinct on `s`. The first return of the
@@ -190,4 +199,4 @@ theorem gap_pow_le {α : Type*} {r : Equiv.Perm α} {s K : Set α} (κ : α → 
     (by rwa [Nat.sub_add_cancel hk])
   exact hmin j (by omega) (by omega) hxK
 
-end PlanarBridge
+end Complex

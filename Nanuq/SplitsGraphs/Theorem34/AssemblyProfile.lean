@@ -18,7 +18,7 @@ Theorem 34 (lines 1577-1613): a vertex of `G` is read off its sides of the split
 * `Nanuq.T34.exists_common_end`: **the bridges of a star of cut splits meet**: for cut splits `A_j | X ∖ A_j` with
   disjoint sides `A_j`, such that every split of `𝒮(N⁻)` has a side inside some `A_j`, the bridges of the splits have
   a common end, on the sides `X ∖ A_j`. This is the vertex of `G` matching a vertex of `N_c^u` off the cycles, with the
-  far sides `A_j` of its edges ("the tree of blobs of `N⁻` and the tree of blobs of `G` are isomorphic", line 1585).
+  far sides `A_j` of its edges ("the tree of blobs of `N⁻` and the tree of blobs of `G` are isomorphic", line 1584).
 * `Nanuq.T34.exists_eq_of_adj_common_end`: the edges at the common end are the bridges of the star.
 -/
 

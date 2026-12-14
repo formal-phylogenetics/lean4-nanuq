@@ -44,7 +44,11 @@ is ordinary least squares, (7) of Bryant, Moulton 2004, or weighted, (8) of Brya
 condition in the definitions, and the split weights as a minimizer of the criterion among the nonnegative weights on
 the splits of the ordering. A run of Neighbor-Net, [`IsNeighborNetRun`](NeighborNet.lean), is an ordering and the
 weighted splits fitted to it, and its output, [`IsNeighborNetOutput`](NeighborNet.lean), the weighted splits. The
-consistency theorems of Bryant, Moulton, Spillner 2007 assume `W` positive off the diagonal. In NANUQ's Step 4
+consistency theorem
+([`External.BryantMoultonSpillner2007.theorem4_1`](../BryantMoultonSpillner2007/Consistency.lean)) takes `W` positive
+off the diagonal, a hypothesis of the formalization: Bryant, Moulton, Spillner 2007 have no `W` (their non-negative least
+squares "finds the distance function [...] that is closest to `d`"), and with `W = 0` every weighting would be a
+minimizer. In NANUQ's Step 4
 ([`Nanuq.step4`](../../Algorithm/Step4.lean)) the weights may depend on the input distance, as `1/var(d_ij)` does.
 
 ## Statements

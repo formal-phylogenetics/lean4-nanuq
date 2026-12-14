@@ -8,7 +8,7 @@ public import Nanuq.Basic.Planar.Bridge
 # Frontier-minimal splits graphs: Proposition 30
 
 * `exists_mem_frontierEdges`, `isBridge_of_frontier_eq_singleton`, `mem_compatibleSplits_of_isBridge`,
-  `two_le_ncard_frontier`, `le_ncard_frontierEdges`: the first part of the proof of Proposition 30 (lines 1391-1413):
+  `two_le_ncard_frontier`, `le_ncard_frontierEdges`: the first part of the proof of Proposition 30 (lines 1391-1414):
   each split colours a frontier edge; a split with a single frontier edge colours only that edge, a bridge; the colour
   of a bridge is compatible with every split; an incompatible split colours two frontier edges; so there are at least
   `|S_c| + 2|S_i|` frontier edges.
@@ -534,7 +534,7 @@ theorem exists_mem_frontierEdges (h : IsOuterLabelledPlanarSplitsGraph S G σ la
 /-- A split colouring a single frontier edge colours no other edge, and that edge is a bridge: the outer face crosses
 the colour class in pairs of darts, so both darts of the edge are on it, and a colour class is a bond ("if it were the
 case that only one frontier edge in this splits graph were labelled by `s`, deletion of that edge must separate the
-graph", lines 1401-1403). -/
+graph", lines 1402-1404). -/
 theorem isBridge_of_frontier_eq_singleton (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {s : Split X}
     (hs : s ∈ S) {e : Sym2 W} (he : {f | f ∈ D.frontierEdges ∧ σ f = s} = {e}) :
     G.IsBridge e ∧ {f | f ∈ G.edgeSet ∧ σ f = s} = {e} := by
@@ -617,7 +617,7 @@ theorem isBridge_of_frontier_eq_singleton (h : IsOuterLabelledPlanarSplitsGraph 
 /-- The colour of a bridge is compatible with every split: if `s'` were incompatible with it, deleting the edges of the
 colour `s'` would disconnect each side of the bridge and leave at least three components ("this implies that deleting
 only the `s'` edges in `N_S` separates the graph into at least 3 components, which contradicts that it is a splits
-graph", lines 1405-1407). -/
+graph", lines 1406-1408). -/
 theorem mem_compatibleSplits_of_isBridge (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {e : Sym2 W}
     (he : e ∈ G.edgeSet) (hb : G.IsBridge e) : σ e ∈ compatibleSplits S := by
   induction e using Sym2.ind with | h u v => ?_
@@ -659,8 +659,8 @@ theorem mem_compatibleSplits_of_isBridge (h : IsOuterLabelledPlanarSplitsGraph S
       (((hAc' x₄ hx₄.1).trans hu.symm).mono hHs')
   · exact hb ((hu.trans hv.symm).mono hHs)
 
-/-- "Thus `s` labels at least 2 frontier edges" (line 1407): a split incompatible with another of `S` colours at least
-two frontier edges. -/
+/-- "Thus `s` labels at least 2 frontier edges" (lines 1408-1409): a split incompatible with another of `S` colours at
+least two frontier edges. -/
 theorem two_le_ncard_frontier (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) {s : Split X}
     (hs : s ∈ incompatibleSplits S) : 2 ≤ {f | f ∈ D.frontierEdges ∧ σ f = s}.ncard := by
   obtain ⟨hsS, s', hs'S, hss'⟩ := hs
@@ -687,7 +687,7 @@ theorem two_le_ncard_frontier (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D
   calc 2 = ({ι e₁, ι e₂} : Set (Sym2 W)).ncard := (Set.ncard_pair hne).symm
     _ ≤ _ := Set.ncard_le_ncard hsub (Set.toFinite _)
 
-/-- "It follows that any splits graph has at least `|S_c| + 2|S_i|` frontier edges" (lines 1409-1410). -/
+/-- "It follows that any splits graph has at least `|S_c| + 2|S_i|` frontier edges" (lines 1411-1412). -/
 theorem le_ncard_frontierEdges (h : IsOuterLabelledPlanarSplitsGraph S G σ lab D) :
     (compatibleSplits S).ncard + 2 * (incompatibleSplits S).ncard ≤ D.frontierEdges.ncard := by
   rw [count_eq_sum, ncard_frontierEdges_eq_sum h]
@@ -987,8 +987,8 @@ private theorem isAcyclic_top_two : (⊤ : SimpleGraph (Fin 2)).IsAcyclic := by
   rw [List.length_tail, Walk.length_support, Fintype.card_fin] at this
   omega
 
-/-- Both vertices of the single edge are on the frontier: the drawing has one face (Lemma 4.2.4 of Diestel), on the
-right of each dart. -/
+/-- Both vertices of the single edge are on the frontier: the drawing has one face (Proposition 4.2.4 of Diestel), on
+the right of each dart. -/
 private theorem mem_frontierVerts_edgeDrawing (v : Fin 2) : v ∈ edgeDrawing.frontierVerts := by
   set D := edgeDrawing
   have hO := D.outerFace_mem_faces
@@ -1201,8 +1201,13 @@ theorem proposition30 (hS : IsCircular S) (hmin : IsFrontierMinimal S G σ lab D
 
 /-- **Proposition 30** (`prop:minsplitgraph`), second part: "Moreover, the CNA produces a frontier-minimal splits graph"
 (lines 1388-1389): its frontier has `|S_c| + 2|S_i|` edges (`External.DressHuson2004.ncard_frontierEdges_of_isDrawing`),
-the least possible (`le_ncard_frontierEdges`). As in Lemma 28, `S` holds the trivial splits, and the algorithm runs on
-the splits read as those of Huson, Rupp and Scornavacca (`splitToHRS`). -/
+the least possible (`le_ncard_frontierEdges`). The algorithm runs on the splits read as those of Huson, Rupp and
+Scornavacca (`splitToHRS`).
+
+Correction of the statement, as in `lemma28`: the hypothesis `hO`, the trivial splits are in `S`. The printed statement
+is false without it: for `S = {ab|cd}` on `X = {a, b, c, d}` the output colours edges with the trivial splits, which
+are not in `S`, so it is not a splits graph on `S`. The hypothesis is the "We may assume the trivial splits are in the
+system" of the proof of Lemma 28 (line 1358). The hypothesis `h3`, `3 ≤ |X|`: the algorithm's star needs three taxa. -/
 theorem proposition30_cna {σ₀ : Fin (Fintype.card X) ≃ X} {S : Set (Split X)} (hσ : IsCircularOrdering σ₀ S)
     (hO : ∀ s, IsTrivialSplit (splitToHRS s) → s ∈ S) (h3 : 3 ≤ Fintype.card X) {L : List (Split X)}
     (hL : IsProcessingOrder σ₀ (splitToHRS '' S) (L.map splitToHRS)) {n : ℕ} {G : SimpleGraph (Fin n)}
@@ -1214,8 +1219,11 @@ theorem proposition30_cna {σ₀ : Fin (Fintype.card X) ≃ X} {S : Set (Split X
 /-- **The minimality of Dress and Huson** (`cl:cna-min-edges`): "In [Dress2004] it is shown that the CNA produces a
 splits graph minimal in a different sense: It has the smallest number of edges among all splits graphs whose bounded
 faces are parallelograms (i.e., quadrilaterals with opposite sides sharing colors)" (lines 1434-1437). This is
-`External.DressHuson2004.lemma3`, for a split system with the trivial splits, read as the splits of Huson, Rupp and
-Scornavacca (`splitToHRS`). -/
+`External.DressHuson2004.lemma3`, the splits read as those of Huson, Rupp and Scornavacca (`splitToHRS`).
+
+Correction of the statement, as in `lemma28`: the hypothesis `hO`, the trivial splits are in `S`, without which the
+output is not a splits graph on `S` (for `S = {ab|cd}` on `X = {a, b, c, d}` it colours edges with the trivial splits).
+The hypothesis `h3`, `3 ≤ |X|`: the algorithm's star needs three taxa. -/
 theorem cna_min_edges {σ₀ : Fin (Fintype.card X) ≃ X} {S : Set (Split X)} (hσ : IsCircularOrdering σ₀ S)
     (hO : ∀ s, IsTrivialSplit (splitToHRS s) → s ∈ S) (h3 : 3 ≤ Fintype.card X) {L : List (Split X)}
     (hL : IsProcessingOrder σ₀ (splitToHRS '' S) (L.map splitToHRS)) {n : ℕ} {G : SimpleGraph (Fin n)}

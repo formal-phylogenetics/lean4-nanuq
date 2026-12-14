@@ -16,7 +16,7 @@ of segments `X` and the square, and removing it from a region leaves a region (D
 
 open Set Complex Metric
 
-namespace RealizationAux
+namespace PolygonalArc
 
 /-! ### Segments as arcs -/
 
@@ -25,19 +25,19 @@ section OfSegment
 variable {a b : ℂ} (h : a ≠ b)
 
 /-- The segment from `a` to `b` starts at `a`. -/
-theorem start_ofSegment : (PolygonalArc.ofSegment a b h).start = a := rfl
+theorem start_ofSegment : (ofSegment a b h).start = a := rfl
 
 /-- The segment from `a` to `b` finishes at `b`. -/
-theorem finish_ofSegment : (PolygonalArc.ofSegment a b h).finish = b := rfl
+theorem finish_ofSegment : (ofSegment a b h).finish = b := rfl
 
 /-- The segment from `a` to `b` leaves `a` in the direction `b - a`. -/
-theorem startDir_ofSegment : (PolygonalArc.ofSegment a b h).startDir = b - a := rfl
+theorem startDir_ofSegment : (ofSegment a b h).startDir = b - a := rfl
 
 /-- The segment from `a` to `b`, run backwards, leaves `b` in the direction `a - b`. -/
-theorem startDir_reverse_ofSegment : (PolygonalArc.ofSegment a b h).reverse.startDir = a - b := rfl
+theorem startDir_reverse_ofSegment : (ofSegment a b h).reverse.startDir = a - b := rfl
 
 /-- The point set of the segment from `a` to `b` is the segment `[a, b]`. -/
-theorem carrier_ofSegment : (PolygonalArc.ofSegment a b h).carrier = segment ℝ a b := by
+theorem carrier_ofSegment : (ofSegment a b h).carrier = segment ℝ a b := by
   simp only [PolygonalArc.carrier, PolygonalArc.seg]
   ext z
   simp only [mem_iUnion]
@@ -49,7 +49,7 @@ theorem carrier_ofSegment : (PolygonalArc.ofSegment a b h).carrier = segment ℝ
     exact ⟨⟨0, Nat.one_pos⟩, hz⟩
 
 /-- The interior of the segment from `a` to `b` is the open segment. -/
-theorem inner_ofSegment : (PolygonalArc.ofSegment a b h).inner = openSegment ℝ a b := by
+theorem inner_ofSegment : (ofSegment a b h).inner = openSegment ℝ a b := by
   rw [PolygonalArc.inner, carrier_ofSegment, start_ofSegment, finish_ofSegment, ← insert_endpoints_openSegment]
   ext z
   simp only [mem_sdiff, mem_insert_iff, mem_singleton_iff]
@@ -66,18 +66,26 @@ theorem inner_ofSegment : (PolygonalArc.ofSegment a b h).inner = openSegment ℝ
 
 end OfSegment
 
+end PolygonalArc
+
+namespace Complex
+
 /-- The point `a + θ (b - a)`, coordinate by coordinate. -/
-theorem eq_add_ofReal_mul_iff {a b z : ℂ} {θ : ℝ} :
+private theorem eq_add_ofReal_mul_iff {a b z : ℂ} {θ : ℝ} :
     z = a + θ * (b - a) ↔ z.re = a.re + θ * (b.re - a.re) ∧ z.im = a.im + θ * (b.im - a.im) := by
   rw [Complex.ext_iff]
   simp only [add_re, add_im, re_ofReal_mul, im_ofReal_mul, sub_re, sub_im]
 
 /-- The points of `[a, b]` are the points `a + θ (b - a)`, `θ ∈ [0, 1]`. -/
-theorem mem_segment_iff' {a b z : ℂ} : z ∈ segment ℝ a b ↔ ∃ θ : ℝ, θ ∈ Icc (0 : ℝ) 1 ∧ z = a + θ * (b - a) := by
+theorem mem_segment_iff_add_mul {a b z : ℂ} : z ∈ segment ℝ a b ↔ ∃ θ : ℝ, θ ∈ Icc (0 : ℝ) 1 ∧ z = a + θ * (b - a) := by
   rw [segment_eq_image']
   constructor
   · rintro ⟨θ, hθ, rfl⟩; exact ⟨θ, hθ, by simp [Complex.real_smul]⟩
   · rintro ⟨θ, hθ, rfl⟩; exact ⟨θ, hθ, by simp [Complex.real_smul]⟩
+
+end Complex
+
+namespace PolygonalArc
 
 /-- An arc from `a` that runs in `[a, b] ∪ C`, with `C` closed and away from `a`, leaves `a` towards `b`. -/
 theorem startDir_eq_of_subset {A : PolygonalArc} {a b : ℂ} {C : Set ℂ} (hA : A.start = a) (hC : IsClosed C)
@@ -101,7 +109,7 @@ theorem startDir_eq_of_subset {A : PolygonalArc} {a b : ℂ} {C : Set ℂ} (hA :
     rw [hball, hA]
     exact ⟨mem_ball.2 (hzd.trans_le (min_le_left _ _)), t, ht.le, rfl⟩
   rcases hsub hz.2 with hzs | hzC
-  · obtain ⟨θ, hθ, hzθ⟩ := mem_segment_iff'.1 hzs
+  · obtain ⟨θ, hθ, hzθ⟩ := mem_segment_iff_add_mul.1 hzs
     have hθ0 : θ ≠ 0 := by
       rintro rfl
       simp only [z, ofReal_zero, zero_mul, add_zero, add_eq_left, mul_eq_zero, ofReal_eq_zero] at hzθ
@@ -119,25 +127,29 @@ theorem startDir_eq_of_subset {A : PolygonalArc} {a b : ℂ} {C : Set ℂ} (hA :
     linear_combination this
   · exact absurd hzC (hC' (mem_ball.2 (hzd.trans_le (min_le_right _ _))))
 
+end PolygonalArc
+
+namespace Complex
+
 /-! ### A large square -/
 
 /-- The sup norm `max |re z| |im z|`, whose level sets are squares. -/
-def supNorm (z : ℂ) : ℝ := max |z.re| |z.im|
+private def supNorm (z : ℂ) : ℝ := max |z.re| |z.im|
 
 /-- The sup norm is continuous. -/
-theorem continuous_supNorm : Continuous supNorm := by
+private theorem continuous_supNorm : Continuous supNorm := by
   unfold supNorm; fun_prop
 
 /-- The sup norm is positively homogeneous. -/
-theorem supNorm_ofReal_mul {t : ℝ} (ht : 0 ≤ t) (z : ℂ) : supNorm (t * z) = t * supNorm z := by
+private theorem supNorm_ofReal_mul {t : ℝ} (ht : 0 ≤ t) (z : ℂ) : supNorm (t * z) = t * supNorm z := by
   simp only [supNorm, re_ofReal_mul, im_ofReal_mul, abs_mul, abs_of_nonneg ht]
   exact (mul_max_of_nonneg _ _ ht).symm
 
 /-- The sup norm of `0` is `0`. -/
-theorem supNorm_zero : supNorm 0 = 0 := by simp [supNorm]
+private theorem supNorm_zero : supNorm 0 = 0 := by simp [supNorm]
 
 /-- The sup norm of a nonzero number is positive. -/
-theorem supNorm_pos {z : ℂ} (hz : z ≠ 0) : 0 < supNorm z := by
+private theorem supNorm_pos {z : ℂ} (hz : z ≠ 0) : 0 < supNorm z := by
   unfold supNorm
   by_contra h
   rw [not_lt] at h
@@ -146,7 +158,7 @@ theorem supNorm_pos {z : ℂ} (hz : z ≠ 0) : 0 < supNorm z := by
   exact hz (Complex.ext (by simpa using h1) (by simpa using h2))
 
 /-- The square `{z | max |re z| |im z| = M}` is the union of its four sides. -/
-theorem isSegmentUnion_square {M : ℝ} (hM : 0 < M) : {z : ℂ | supNorm z = M}.IsSegmentUnion := by
+private theorem isSegmentUnion_square {M : ℝ} (hM : 0 < M) : {z : ℂ | supNorm z = M}.IsSegmentUnion := by
   set c₁ : ℂ := ⟨M, M⟩
   set c₂ : ℂ := ⟨-M, M⟩
   set c₃ : ℂ := ⟨-M, -M⟩
@@ -163,33 +175,33 @@ theorem isSegmentUnion_square {M : ℝ} (hM : 0 < M) : {z : ℂ | supNorm z = M}
     have h2M : (0 : ℝ) < 2 * M := by linarith
     rcases max_choice |z.re| |z.im| with h | h <;> rw [h] at hz
     · rcases abs_eq hM.le |>.1 hz with h' | h'
-      · refine ⟨(c₄, c₁), by simp, mem_segment_iff'.2 ⟨(z.im + M) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
+      · refine ⟨(c₄, c₁), by simp, mem_segment_iff_add_mul.2 ⟨(z.im + M) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
         · exact div_nonneg (by linarith) h2M.le
         · rw [div_le_one h2M]; linarith
         · rw [eq_add_ofReal_mul_iff]
           simp only [c₁, c₄]
           constructor <;> field_simp <;> linarith
-      · refine ⟨(c₂, c₃), by simp, mem_segment_iff'.2 ⟨(M - z.im) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
+      · refine ⟨(c₂, c₃), by simp, mem_segment_iff_add_mul.2 ⟨(M - z.im) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
         · exact div_nonneg (by linarith) h2M.le
         · rw [div_le_one h2M]; linarith
         · rw [eq_add_ofReal_mul_iff]
           simp only [c₂, c₃]
           constructor <;> field_simp <;> linarith
     · rcases abs_eq hM.le |>.1 hz with h' | h'
-      · refine ⟨(c₁, c₂), by simp, mem_segment_iff'.2 ⟨(M - z.re) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
+      · refine ⟨(c₁, c₂), by simp, mem_segment_iff_add_mul.2 ⟨(M - z.re) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
         · exact div_nonneg (by linarith) h2M.le
         · rw [div_le_one h2M]; linarith
         · rw [eq_add_ofReal_mul_iff]
           simp only [c₁, c₂]
           constructor <;> field_simp <;> linarith
-      · refine ⟨(c₃, c₄), by simp, mem_segment_iff'.2 ⟨(z.re + M) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
+      · refine ⟨(c₃, c₄), by simp, mem_segment_iff_add_mul.2 ⟨(z.re + M) / (2 * M), ⟨?_, ?_⟩, ?_⟩⟩
         · exact div_nonneg (by linarith) h2M.le
         · rw [div_le_one h2M]; linarith
         · rw [eq_add_ofReal_mul_iff]
           simp only [c₃, c₄]
           constructor <;> field_simp <;> linarith
   · rintro ⟨p, hp, hz⟩
-    obtain ⟨θ, ⟨hθ0, hθ1⟩, rfl⟩ := mem_segment_iff'.1 hz
+    obtain ⟨θ, ⟨hθ0, hθ1⟩, rfl⟩ := mem_segment_iff_add_mul.1 hz
     unfold supNorm
     rcases hp with rfl | rfl | rfl | rfl
     · simp only [c₁, c₂, add_re, add_im, re_ofReal_mul, im_ofReal_mul, sub_re, sub_im]
@@ -211,7 +223,7 @@ theorem isSegmentUnion_square {M : ℝ} (hM : 0 < M) : {z : ℂ | supNorm z = M}
 def ray0 (w : ℂ) : Set ℂ := {z | ∃ t : ℝ, 0 ≤ t ∧ z = t * w}
 
 /-- An arc in a set lies in the component of the set through any of its points. -/
-theorem subset_connectedComponentIn_of_carrier (γ : PolygonalArc) {O : Set ℂ} {x : ℂ} (hx : x ∈ γ.carrier)
+private theorem subset_connectedComponentIn_of_carrier (γ : PolygonalArc) {O : Set ℂ} {x : ℂ} (hx : x ∈ γ.carrier)
     (hO : γ.carrier ⊆ O) : γ.carrier ⊆ connectedComponentIn O x :=
   γ.isPathConnected_carrier.isConnected.isPreconnected.subset_connectedComponentIn hx hO
 
@@ -263,7 +275,7 @@ theorem exists_arc_avoid_ray {X : Set ℂ} (hX : X.IsSegmentUnion) (hXc : IsComp
   -- the inner points of `P` are the points of the ray inside the square, other than the origin
   have hPinner : ∀ z, z ∈ P.inner ↔ z ∈ ray0 w ∧ z ≠ 0 ∧ supNorm z < M := by
     intro z
-    rw [inner_ofSegment, openSegment_eq_image']
+    rw [PolygonalArc.inner_ofSegment, openSegment_eq_image']
     constructor
     · rintro ⟨θ, ⟨hθ0, hθ1⟩, rfl⟩
       simp only [sub_zero, zero_add, Complex.real_smul]
@@ -290,12 +302,12 @@ theorem exists_arc_avoid_ray {X : Set ℂ} (hX : X.IsSegmentUnion) (hXc : IsComp
     · exact hz0 (hL z hzX hzL)
     · exact hzM.ne hzS
   have hPpre : IsPreconnected P.inner := by
-    rw [inner_ofSegment]; exact (convex_openSegment _ _).isPreconnected
+    rw [PolygonalArc.inner_ofSegment]; exact (convex_openSegment _ _).isPreconnected
   set O := connectedComponentIn (X ∪ S)ᶜ ℓ
   have hPO : P.inner ⊆ O := hPpre.subset_connectedComponentIn hℓin hPXS
   have hO : O ∈ (X ∪ S)ᶜ.regions := ⟨ℓ, hPXS hℓin, rfl⟩
   have hreg := PolygonalArc.diff_inner_mem_regions hX (isSegmentUnion_square hMpos) hXS P
-    (by rw [start_ofSegment]; exact h0) (by rw [finish_ofSegment]; exact hq₁S) hO hPO
+    (by rw [PolygonalArc.start_ofSegment]; exact h0) (by rw [PolygonalArc.finish_ofSegment]; exact hq₁S) hO hPO
   -- the two points lie in `O`, off `P`
   have hXS₀ : γ₀.carrier ⊆ (X ∪ S)ᶜ := fun z hz hzXS => by
     rcases hzXS with hzX | hzS
@@ -336,4 +348,4 @@ theorem exists_arc_avoid_ray {X : Set ℂ} (hX : X.IsSegmentUnion) (hXc : IsComp
   have hzP : z ∈ P.inner := (hPinner z).2 ⟨hzL, hz0, hin hz⟩
   exact hγc hz (Or.inl (Or.inr (Set.sdiff_subset hzP)))
 
-end RealizationAux
+end Complex

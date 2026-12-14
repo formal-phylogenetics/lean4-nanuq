@@ -6,10 +6,10 @@ public import Nanuq.SplitsGraphs.Figure6.Network
 /-!
 # Figure 6
 
-Figure 6 (`cl:fig-nanuq`, lines 1614-1628) and its caption: "(L) A rooted level-1 network `N⁻`, (C) the unrooted
+Figure 6 (`cl:fig-nanuq`, lines 1615-1628) and its caption: "(L) A rooted level-1 network `N⁻`, (C) the unrooted
 network obtained from it by contracting 2- and 3-cycles and undirecting 4-cycles, and (R) a frontier-minimal splits graph
 corresponding to it by Theorem 34. Note the splits graph has a 4-cycle, a 5-dart, and a 6-dart, arising from the 4-, 5-,
-and 6-cycles of `N⁻`." The network is that of Table 1 (lines 2148-2166), `Nanuq.Figure6.network` of
+and 6-cycles of `N⁻`." The network is that of Table 1 (lines 2148-2167), `Nanuq.Figure6.network` of
 `Nanuq/SplitsGraphs/Figure6/Network.lean`.
 
 * `figure6_cycles`: (L), the cycles of `N⁻`: those of the hybrid nodes `h1, …, h7`, a 3-, 4-, 3-, 5-, 6-, 2- and

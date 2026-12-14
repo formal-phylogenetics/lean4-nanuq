@@ -32,8 +32,10 @@ Bryant, Moulton 2004, the orientation of the merged cluster, the ordering return
 reduced when several have three elements or more) are not fixed: `FindOrdering c 𝒞 d Θ` holds for every ordering `Θ`
 that some resolution of them returns. The coefficients `α, β, γ` of the reduction (`ReductionCoeffs`) are a parameter,
 positive with sum `1`. The weights `W` of the least squares (`IsLeastSquaresFit`) are a parameter that the definitions
-put no condition on; the consistency theorems of Bryant, Moulton, Spillner 2007 assume them positive off the
-diagonal.
+put no condition on. The consistency theorem (`External.BryantMoultonSpillner2007.theorem4_1`) takes them positive off
+the diagonal, a hypothesis of the formalization: Bryant, Moulton, Spillner 2007 have no `W` (their non-negative least
+squares "finds the distance function [...] that is closest to `d`"), and with `W = 0` every weighting would be a
+minimizer.
 
 * `IsOrdering`, `Adjacent`, `IsCompatibleSplit`, `IsCircular`: orderings, neighbours, the splits whose side is a run of
   consecutive taxa, circular collections of splits.
@@ -495,7 +497,9 @@ end Steps
 
 /-- **FINDORDERING returns an ordering of the nodes compatible with the clusters**, by induction on the recursion, as
 the source says of its output ("as can be proved using mathematical induction"); Bryant, Moulton, Spillner 2007 check
-the steps in the proofs of Propositions 4.4 and 4.10 ("it is straight-forward to check"). A reduction puts `y` back
+the reduction step in the proof of Proposition 4.4 ("it is straight-forward to check that `𝒞` is compatible with
+`Θ`") and the selection step at the end of the proof of Theorem 4.2 ("Since `Θ` will order `C'` according to `Θ_{C'}`
+(or its reverse), we have that `Θ` is compatible with `C₁` and `C₂`"). A reduction puts `y` back
 between `x` and `z`, which are neighbours in the ordering of the reduced clusters since they begin the cluster
 `x, z, c₄, …`; a merged cluster keeps the neighbours of the two clusters it replaces, which have at most two nodes. -/
 theorem FindOrdering.isOrdering {c : ReductionCoeffs} {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞)
@@ -654,8 +658,8 @@ def singletons : Finset (List X) := univ.image fun x => [x]
 
 /-- The least squares criterion `∑_{x, y} W(x, y) (d(x, y) - d_ω(x, y))²` of the split weights `ω`, with the weights
 `W`: `1` for the ordinary least squares, (7) of Bryant, Moulton 2004, and `1/var(d_xy)` for the weighted ones, (8) of
-Bryant, Moulton 2004. The sum runs
-over the ordered pairs, which counts each pair of taxa twice and changes no minimizer. -/
+Bryant, Moulton 2004. The sum runs over the ordered pairs; for a symmetric `W`, as the weights of (7) and (8) are, it
+counts each pair of taxa twice and changes no minimizer. -/
 def lsResidual (W d : X → X → ℝ) (ω : Split X → ℝ) : ℝ :=
   ∑ x, ∑ y, W x y * (d x y - splitDist ω x y) ^ 2
 

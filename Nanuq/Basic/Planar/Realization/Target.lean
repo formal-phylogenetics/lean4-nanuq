@@ -16,9 +16,8 @@ leave each vertex in these directions, up to a common turn at each vertex, has t
 @[expose] public noncomputable section
 
 open Set Complex SimpleGraph
-open scoped Classical
 
-namespace RealizationAux
+namespace SimpleGraph.RotationSystem
 
 variable {V : Type*} {G : SimpleGraph V}
 
@@ -31,21 +30,21 @@ def baseAt (v : V) (h : ∃ d : G.Dart, d.fst = v) : G.Dart := Classical.choose 
 def base (d : G.Dart) : G.Dart := baseAt d.fst ⟨d, rfl⟩
 
 /-- The base dart of `d` has the tail of `d`. -/
-theorem fst_base (d : G.Dart) : (base d).fst = d.fst :=
+private theorem fst_base (d : G.Dart) : (base d).fst = d.fst :=
   Classical.choose_spec (⟨d, rfl⟩ : ∃ d' : G.Dart, d'.fst = d.fst)
 
 /-- The base dart depends only on the vertex. -/
-theorem baseAt_congr {v v' : V} (h : v = v') (hv : ∃ d : G.Dart, d.fst = v) (hv' : ∃ d : G.Dart, d.fst = v') :
+private theorem baseAt_congr {v v' : V} (h : v = v') (hv : ∃ d : G.Dart, d.fst = v) (hv' : ∃ d : G.Dart, d.fst = v') :
     baseAt v hv = baseAt v' hv' := by
   subst h; rfl
 
 /-- Darts with one tail have one base dart. -/
-theorem base_congr {d d' : G.Dart} (h : d.fst = d'.fst) : base d = base d' := baseAt_congr h _ _
+private theorem base_congr {d d' : G.Dart} (h : d.fst = d'.fst) : base d = base d' := baseAt_congr h _ _
 
 variable (R : G.RotationSystem)
 
 /-- The powers of the rotation keep the tail of a dart. -/
-theorem fst_rot_pow (m : ℕ) (d : G.Dart) : ((R.rot ^ m) d).fst = d.fst := by
+private theorem fst_rot_pow (m : ℕ) (d : G.Dart) : ((R.rot ^ m) d).fst = d.fst := by
   induction m with
   | zero => rfl
   | succ m ih => rw [pow_succ', Equiv.Perm.mul_apply, R.fst_rot, ih]
@@ -56,11 +55,11 @@ variable [Finite V]
 def dartsFin (v : V) : Finset G.Dart := (Set.toFinite {d : G.Dart | d.fst = v}).toFinset
 
 /-- The finset of the darts at `v` has the darts at `v`. -/
-theorem coe_dartsFin (v : V) : (dartsFin (G := G) v : Set G.Dart) = {d : G.Dart | d.fst = v} :=
+private theorem coe_dartsFin (v : V) : (dartsFin (G := G) v : Set G.Dart) = {d : G.Dart | d.fst = v} :=
   Set.Finite.coe_toFinset _
 
 /-- A dart is in the finset of the darts at `v` iff its tail is `v`. -/
-theorem mem_dartsFin {v : V} {d : G.Dart} : d ∈ dartsFin (G := G) v ↔ d.fst = v := by
+private theorem mem_dartsFin {v : V} {d : G.Dart} : d ∈ dartsFin (G := G) v ↔ d.fst = v := by
   rw [← Finset.mem_coe, coe_dartsFin]; rfl
 
 /-- The number of darts at `v`. -/
@@ -71,12 +70,12 @@ theorem deg_pos (d : G.Dart) : 0 < deg (G := G) d.fst :=
   Finset.card_pos.2 ⟨d, mem_dartsFin.2 rfl⟩
 
 /-- A power of the rotation fixes a dart iff the number of darts at its tail divides the exponent. -/
-theorem pow_apply_eq_self_iff {d : G.Dart} {m : ℕ} : (R.rot ^ m) d = d ↔ deg (G := G) d.fst ∣ m := by
+private theorem pow_apply_eq_self_iff {d : G.Dart} {m : ℕ} : (R.rot ^ m) d = d ↔ deg (G := G) d.fst ∣ m := by
   have hc : R.rot.IsCycleOn (dartsFin (G := G) d.fst : Set G.Dart) := by rw [coe_dartsFin]; exact R.isCycleOn d.fst
   exact hc.pow_apply_eq (mem_dartsFin.2 rfl)
 
 /-- Two powers of the rotation agree on a dart iff their exponents agree modulo the number of darts at its tail. -/
-theorem pow_apply_eq_pow_apply_iff {d : G.Dart} {j k : ℕ} (hjk : j ≤ k) :
+private theorem pow_apply_eq_pow_apply_iff {d : G.Dart} {j k : ℕ} (hjk : j ≤ k) :
     (R.rot ^ j) d = (R.rot ^ k) d ↔ deg (G := G) d.fst ∣ k - j := by
   have hk : (R.rot ^ k) d = (R.rot ^ (k - j)) ((R.rot ^ j) d) := by
     rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.sub_add_cancel hjk]
@@ -86,21 +85,21 @@ theorem pow_apply_eq_pow_apply_iff {d : G.Dart} {j k : ℕ} (hjk : j ≤ k) :
 def zeta (v : V) : ℂ := exp (2 * Real.pi * I / deg (G := G) v)
 
 /-- The turn at a vertex with `n` darts has order dividing `n`. -/
-theorem zeta_pow_deg {v : V} (hv : 0 < deg (G := G) v) : zeta (G := G) v ^ deg (G := G) v = 1 := by
+private theorem zeta_pow_deg {v : V} (hv : 0 < deg (G := G) v) : zeta (G := G) v ^ deg (G := G) v = 1 := by
   unfold zeta
   rw [← exp_natCast_mul]
   have : (deg (G := G) v : ℂ) ≠ 0 := by exact_mod_cast hv.ne'
   rw [mul_div_cancel₀ _ this, exp_two_pi_mul_I]
 
 /-- Powers of the turn at `v` with exponents congruent modulo the number of darts agree. -/
-theorem zeta_pow_eq {v : V} (hv : 0 < deg (G := G) v) {j k : ℕ} (hjk : j ≤ k) (h : deg (G := G) v ∣ k - j) :
+private theorem zeta_pow_eq {v : V} (hv : 0 < deg (G := G) v) {j k : ℕ} (hjk : j ≤ k) (h : deg (G := G) v ∣ k - j) :
     zeta (G := G) v ^ j = zeta (G := G) v ^ k := by
   obtain ⟨q, hq⟩ := h
   have : k = j + deg (G := G) v * q := by omega
   rw [this, pow_add, pow_mul, zeta_pow_deg hv, one_pow, mul_one]
 
 /-- Powers of the rotation that agree on a dart give equal powers of the turn at its tail. -/
-theorem zeta_pow_eq_of_apply_eq {d : G.Dart} {j k : ℕ} (h : (R.rot ^ j) d = (R.rot ^ k) d) :
+private theorem zeta_pow_eq_of_apply_eq {d : G.Dart} {j k : ℕ} (h : (R.rot ^ j) d = (R.rot ^ k) d) :
     zeta (G := G) d.fst ^ j = zeta (G := G) d.fst ^ k := by
   rcases le_total j k with hjk | hjk
   · exact zeta_pow_eq (deg_pos d) hjk ((pow_apply_eq_pow_apply_iff R hjk).1 h)
@@ -110,11 +109,13 @@ theorem zeta_pow_eq_of_apply_eq {d : G.Dart} {j k : ℕ} (h : (R.rot ^ j) d = (R
 theorem exists_pow_base (d : G.Dart) : ∃ k, (R.rot ^ k) (base d) = d :=
   Equiv.Perm.SameCycle.exists_nat_pow_eq ((R.isCycleOn d.fst).2 (fst_base d) rfl)
 
+open scoped Classical in
 /-- The position of `d` in the rotation at its tail, counted from the base dart. -/
 def idx (d : G.Dart) : ℕ := Nat.find (exists_pow_base R d)
 
+open scoped Classical in
 /-- The position of `d` counts the steps from the base dart to `d`. -/
-theorem pow_idx (d : G.Dart) : (R.rot ^ idx R d) (base d) = d := Nat.find_spec (exists_pow_base R d)
+private theorem pow_idx (d : G.Dart) : (R.rot ^ idx R d) (base d) = d := Nat.find_spec (exists_pow_base R d)
 
 /-- The direction of the dart `d`: `e^{2πik/n}` for the `k`-th of the `n` darts at its tail. -/
 def omega (d : G.Dart) : ℂ := zeta (G := G) d.fst ^ idx R d
@@ -123,7 +124,7 @@ def omega (d : G.Dart) : ℂ := zeta (G := G) d.fst ^ idx R d
 theorem omega_ne_zero (d : G.Dart) : omega R d ≠ 0 := pow_ne_zero _ (exp_ne_zero _)
 
 /-- Turning `m` times in the rotation turns the direction by `e^{2πim/n}`. -/
-theorem omega_pow_apply (d : G.Dart) (m : ℕ) :
+private theorem omega_pow_apply (d : G.Dart) (m : ℕ) :
     omega R ((R.rot ^ m) d) = omega R d * zeta (G := G) d.fst ^ m := by
   unfold omega
   rw [fst_rot_pow, ← pow_add]
@@ -136,7 +137,7 @@ theorem omega_pow_apply (d : G.Dart) (m : ℕ) :
   rwa [fst_base] at h
 
 /-- The `m`-th power of the turn at a vertex with `n` darts is `e^{2πim/n}`. -/
-theorem zeta_pow_eq_exp (v : V) (m : ℕ) :
+private theorem zeta_pow_eq_exp (v : V) (m : ℕ) :
     zeta (G := G) v ^ m = exp (((2 * Real.pi * m / deg (G := G) v : ℝ) : ℂ) * I) := by
   unfold zeta
   rw [← exp_natCast_mul]
@@ -193,7 +194,7 @@ theorem keep_restrict (H : SimpleGraph V) :
   simp [CombinatorialMap.keep]
 
 /-- The restricted rotation of a dart of `H` is the first dart of `H` that the rotation reaches. -/
-theorem rot_restrict_spec (H : SimpleGraph V) {d : G.Dart} (hd : d.edge ∈ H.edgeSet) :
+private theorem rot_restrict_spec (H : SimpleGraph V) {d : G.Dart} (hd : d.edge ∈ H.edgeSet) :
     ∃ t, 0 < t ∧ (restrict R H).rot d = (R.rot ^ t) d ∧ ((R.rot ^ t) d).edge ∈ H.edgeSet ∧
       ∀ k, 0 < k → k < t → ((R.rot ^ k) d).edge ∉ H.edgeSet := by
   have hkeep : ∀ y, y ∈ R.toMap.keep {x : G.Dart | x.edge ∉ H.edgeSet} ↔ y.edge ∈ H.edgeSet := fun y => by
@@ -249,7 +250,7 @@ def toG {H : SimpleGraph V} (h : H ≤ G) (x : H.Dart) : G.Dart := ⟨x.toProd, 
 
 omit [Finite V] in
 /-- Distinct darts of `H` are distinct darts of `G`. -/
-theorem toG_injective {H : SimpleGraph V} (h : H ≤ G) : Function.Injective (toG h) := fun _ _ hxy =>
+private theorem toG_injective {H : SimpleGraph V} (h : H ≤ G) : Function.Injective (toG h) := fun _ _ hxy =>
   Dart.ext _ _ (congrArg (fun d : G.Dart => d.toProd) hxy)
 
 omit [Finite V] in
@@ -261,16 +262,17 @@ def ofG {H : SimpleGraph V} (d : G.Dart) (hd : d.edge ∈ H.edgeSet) : H.Dart :=
 
 omit [Finite V] in
 /-- A dart of `G` on an edge of `H`, seen in `H` and back in `G`, is itself. -/
-theorem toG_ofG {H : SimpleGraph V} (h : H ≤ G) (d : G.Dart) (hd : d.edge ∈ H.edgeSet) : toG h (ofG d hd) = d := rfl
+private theorem toG_ofG {H : SimpleGraph V} (h : H ≤ G) (d : G.Dart) (hd : d.edge ∈ H.edgeSet) :
+    toG h (ofG d hd) = d := rfl
 
 /-- The arcs of the drawing `D` of `H` leave each vertex `v` in the directions `omega` turned by `c v`. -/
-def DirInv {H : SimpleGraph V} (h : H ≤ G) (D : H.PlaneDrawing) (c : V → ℂ) : Prop :=
+def DirectionInv {H : SimpleGraph V} (h : H ≤ G) (D : H.PlaneDrawing) (c : V → ℂ) : Prop :=
   ∀ x : H.Dart, ∃ r : ℝ, 0 < r ∧ D.dir x = r * (c x.fst * omega R (toG h x))
 
 /-- In a drawing with the prescribed directions, the angle between two darts at a vertex is that between their
 prescribed directions. -/
 theorem gap_dir_eq {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V → ℂ} (hc : ∀ v, c v ≠ 0)
-    (hD : DirInv R h D c) {x y : H.Dart} (hy : y.fst = x.fst) :
+    (hD : DirectionInv R h D c) {x y : H.Dart} (hy : y.fst = x.fst) :
     gap (D.dir x) (D.dir y) = gap (omega R (toG h x)) (omega R (toG h y)) := by
   obtain ⟨r, hr, hx⟩ := hD x
   obtain ⟨s, hs, hy'⟩ := hD y
@@ -279,21 +281,21 @@ theorem gap_dir_eq {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V
 
 /-- A drawing with the prescribed directions has the restricted rotation. -/
 theorem toG_rot_rotationSystem {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V → ℂ}
-    (hc : ∀ v, c v ≠ 0) (hD : DirInv R h D c) (x : H.Dart) :
+    (hc : ∀ v, c v ≠ 0) (hD : DirectionInv R h D c) (x : H.Dart) :
     toG h (D.rotationSystem.rot x) = (restrict R H).rot (toG h x) := by
   set y := D.rotationSystem.rot x
   have hy : y.fst = x.fst := D.rotationSystem.fst_rot x
   set y' := (restrict R H).rot (toG h x)
   have hy'e : y'.edge ∈ H.edgeSet := edge_rot_restrict R H (edge_toG h x)
   have hy'f : y'.fst = x.fst := fst_rot_restrict R H (edge_toG h x)
-  have h1 := gap_rot_le D x (ofG y' hy'e) hy'f
+  have h1 := D.gap_rot_le x (ofG y' hy'e) hy'f
   rw [gap_dir_eq R hc hD hy, gap_dir_eq R hc hD hy'f, toG_ofG] at h1
   have h2 := gap_rot_restrict_le R H (edge_toG h x) (d' := toG h y) hy (edge_toG h y)
   exact eq_of_gap_omega_eq R (d := toG h x) (d' := toG h y) (d'' := y') hy hy'f (le_antisymm h1 h2)
 
 /-- A drawing with the prescribed directions has the faces of the restricted rotation. -/
 theorem sameFace_of_restrict {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V → ℂ}
-    (hc : ∀ v, c v ≠ 0) (hD : DirInv R h D c) {x x' : H.Dart}
+    (hc : ∀ v, c v ≠ 0) (hD : DirectionInv R h D c) {x x' : H.Dart}
     (hs : (restrict R H).SameFace (toG h x) (toG h x')) : D.rotationSystem.toMap.SameFace x x' := by
   have hface : ∀ z : H.Dart, toG h (D.rotationSystem.toMap.face z) = (restrict R H).face (toG h z) := by
     intro z
@@ -312,4 +314,4 @@ theorem sameFace_of_restrict {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawi
   rw [← hpow] at hk
   exact ⟨k, by rw [zpow_natCast]; exact toG_injective h hk⟩
 
-end RealizationAux
+end SimpleGraph.RotationSystem

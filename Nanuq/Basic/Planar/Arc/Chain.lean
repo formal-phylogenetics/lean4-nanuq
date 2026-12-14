@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Order.ProjIcc
 public import Mathlib.Topology.UnitInterval
+public import Nanuq.Basic.Analysis.Convex.Topology
 
 /-!
 # Polygonal chains in the plane
@@ -52,10 +53,10 @@ def snoc (c : ℕ → ℂ) (k : ℕ) (x : ℂ) : ℕ → ℂ := fun j => if j �
 variable {c : ℕ → ℂ} {k : ℕ}
 
 /-- The first end of a segment is on it. -/
-theorem left_mem_seg (c : ℕ → ℂ) (i : ℕ) : c i ∈ seg c i := left_mem_segment ℝ _ _
+private theorem left_mem_seg (c : ℕ → ℂ) (i : ℕ) : c i ∈ seg c i := left_mem_segment ℝ _ _
 
 /-- The second end of a segment is on it. -/
-theorem right_mem_seg (c : ℕ → ℂ) (i : ℕ) : c (i + 1) ∈ seg c i := right_mem_segment ℝ _ _
+private theorem right_mem_seg (c : ℕ → ℂ) (i : ℕ) : c (i + 1) ∈ seg c i := right_mem_segment ℝ _ _
 
 /-- A point is on the chain iff it is on one of its segments. -/
 theorem mem_points {x : ℂ} : x ∈ points c k ↔ ∃ i < k, x ∈ seg c i := by
@@ -65,33 +66,28 @@ theorem mem_points {x : ℂ} : x ∈ points c k ↔ ∃ i < k, x ∈ seg c i := 
 theorem seg_subset_points {i : ℕ} (hi : i < k) : seg c i ⊆ points c k := fun _ hx => mem_points.2 ⟨i, hi, hx⟩
 
 /-- The chain up to `c j` is part of the chain up to `c k`, `j ≤ k`. -/
-theorem points_mono {j : ℕ} (h : j ≤ k) : points c j ⊆ points c k := fun _ hx => by
+private theorem points_mono {j : ℕ} (h : j ≤ k) : points c j ⊆ points c k := fun _ hx => by
   obtain ⟨i, hi, hx⟩ := mem_points.1 hx
   exact mem_points.2 ⟨i, hi.trans_le h, hx⟩
 
-/-- A segment of the plane is compact, the image of `[0, 1]`. -/
-theorem isCompact_segment (x y : ℂ) : IsCompact (segment ℝ x y) := by
-  rw [segment_eq_image']
-  exact isCompact_Icc.image (continuous_const.add (continuous_id.smul continuous_const))
-
 /-- A segment of a chain is compact. -/
-theorem isCompact_seg (c : ℕ → ℂ) (i : ℕ) : IsCompact (seg c i) := isCompact_segment _ _
+theorem isCompact_seg (c : ℕ → ℂ) (i : ℕ) : IsCompact (seg c i) := isCompact_segment ℝ _ _
 
 /-- A chain is compact, a finite union of segments. -/
 theorem isCompact_points (c : ℕ → ℂ) (k : ℕ) : IsCompact (points c k) :=
   (finite_Iio k).isCompact_biUnion fun i _ => isCompact_seg c i
 
 /-- A segment of a chain is convex. -/
-theorem convex_seg (c : ℕ → ℂ) (i : ℕ) : Convex ℝ (seg c i) := convex_segment _ _
+private theorem convex_seg (c : ℕ → ℂ) (i : ℕ) : Convex ℝ (seg c i) := convex_segment _ _
 
 /-- The last corner is on the chain, or is its first corner when the chain has no segment. -/
-theorem last_mem_insert_points (c : ℕ → ℂ) (k : ℕ) : c k ∈ insert (c 0) (points c k) := by
+private theorem last_mem_insert_points (c : ℕ → ℂ) (k : ℕ) : c k ∈ insert (c 0) (points c k) := by
   rcases k with _ | k
   · exact mem_insert _ _
   · exact mem_insert_of_mem _ (seg_subset_points (Nat.lt_succ_self k) (right_mem_seg c k))
 
 /-- The chain up to an earlier corner of a simple chain is simple. -/
-theorem IsSimple.mono {j : ℕ} (h : IsSimple c k) (hj : j ≤ k) : IsSimple c j where
+private theorem IsSimple.mono {j : ℕ} (h : IsSimple c k) (hj : j ≤ k) : IsSimple c j where
   injOn := h.injOn.mono (Iic_subset_Iic.2 hj)
   inter_subset i hi l hl := h.inter_subset i (hi.trans_le hj) l (hl.trans_le hj)
 
@@ -119,11 +115,11 @@ theorem snoc_of_le {x : ℂ} {j : ℕ} (hj : j ≤ k) : snoc c k x j = c j := by
 theorem snoc_succ (x : ℂ) : snoc c k x (k + 1) = x := by simp [snoc]
 
 /-- The extended chain has the old segments before `c k`. -/
-theorem seg_snoc_of_lt {x : ℂ} {i : ℕ} (hi : i < k) : seg (snoc c k x) i = seg c i := by
+private theorem seg_snoc_of_lt {x : ℂ} {i : ℕ} (hi : i < k) : seg (snoc c k x) i = seg c i := by
   simp only [seg, snoc_of_le hi.le, snoc_of_le (Nat.succ_le_of_lt hi)]
 
 /-- The new segment of the extended chain, from `c k` to the new corner. -/
-theorem seg_snoc_self (x : ℂ) : seg (snoc c k x) k = segment ℝ (c k) x := by
+private theorem seg_snoc_self (x : ℂ) : seg (snoc c k x) k = segment ℝ (c k) x := by
   simp only [seg, snoc_of_le le_rfl, snoc_succ]
 
 /-- The extended chain is the old chain and the new segment. -/
@@ -140,7 +136,7 @@ theorem points_snoc (x : ℂ) : points (snoc c k x) (k + 1) = points c k ∪ seg
     · exact ⟨k, Nat.lt_succ_self k, by rwa [seg_snoc_self]⟩
 
 /-- A simple chain extended by a segment that meets it only in its last corner is simple. -/
-theorem IsSimple.extend (h : IsSimple c k) {x : ℂ} (hx : x ≠ c k)
+private theorem IsSimple.extend (h : IsSimple c k) {x : ℂ} (hx : x ≠ c k)
     (hmeet : ∀ i < k, seg c i ∩ segment ℝ (c k) x ⊆ {c k}) : IsSimple (snoc c k x) (k + 1) where
   injOn i hi j hj hij := by
     simp only [mem_Iic] at hi hj
@@ -182,13 +178,13 @@ theorem points_zero (c : ℕ → ℂ) : points c 0 = ∅ := by
   simp [points]
 
 /-- A chain without segments is simple. -/
-theorem isSimple_zero (c : ℕ → ℂ) : IsSimple c 0 where
+private theorem isSimple_zero (c : ℕ → ℂ) : IsSimple c 0 where
   injOn i hi j hj _ := by simp only [mem_Iic, nonpos_iff_eq_zero] at hi hj; rw [hi, hj]
   inter_subset i hi := absurd hi (Nat.not_lt_zero i)
 
 /-- A point `x` of a simple chain, or its first corner, ends a simple chain with the same first corner, contained in
 the first one: the chain up to the first segment through `x`, cut at `x`. -/
-theorem IsSimple.exists_truncate (h : IsSimple c k) {x : ℂ} (hx : x ∈ insert (c 0) (points c k)) :
+private theorem IsSimple.exists_truncate (h : IsSimple c k) {x : ℂ} (hx : x ∈ insert (c 0) (points c k)) :
     ∃ (c' : ℕ → ℂ) (k' : ℕ), IsSimple c' k' ∧ c' 0 = c 0 ∧ c' k' = x ∧ points c' k' ⊆ points c k := by
   classical
   by_cases hx0 : x = c 0
@@ -306,20 +302,20 @@ section Append
 variable {a b : ℕ → ℂ} {n m : ℕ}
 
 /-- The closed chain `append a b n m` runs along `a` up to `a n`. -/
-theorem append_of_le {j : ℕ} (hj : j ≤ n) : append a b n m j = a j := by simp [append, hj]
+private theorem append_of_le {j : ℕ} (hj : j ≤ n) : append a b n m j = a j := by simp [append, hj]
 
 /-- The closed chain `append a b n m` runs back along `b` after `a n = b m`. -/
-theorem append_of_ge (hnm : b m = a n) {j : ℕ} (hj : n ≤ j) : append a b n m j = b (n + m - j) := by
+private theorem append_of_ge (hnm : b m = a n) {j : ℕ} (hj : n ≤ j) : append a b n m j = b (n + m - j) := by
   rcases hj.lt_or_eq with hj | rfl
   · simp [append, Nat.not_le.2 hj]
   · simp [append, hnm]
 
 /-- The segments of the closed chain along `a`. -/
-theorem seg_append_of_lt {i : ℕ} (hi : i < n) : seg (append a b n m) i = seg a i := by
+private theorem seg_append_of_lt {i : ℕ} (hi : i < n) : seg (append a b n m) i = seg a i := by
   simp only [seg, append_of_le hi.le, append_of_le (Nat.succ_le_of_lt hi)]
 
 /-- The segments of the closed chain along `b`, run backwards. -/
-theorem seg_append_of_ge (hnm : b m = a n) {i : ℕ} (hi : n ≤ i) (him : i < n + m) :
+private theorem seg_append_of_ge (hnm : b m = a n) {i : ℕ} (hi : n ≤ i) (him : i < n + m) :
     seg (append a b n m) i = seg b (n + m - 1 - i) := by
   simp only [seg, append_of_ge hnm hi, append_of_ge hnm (hi.trans (Nat.le_succ i))]
   rw [segment_symm]

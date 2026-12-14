@@ -33,6 +33,11 @@ splits are interval-realizable; and Algorithm 4 orders the nontrivial splits "by
 contains taxon `x₁`", which leaves the order of splits with parts of the same size open: `IsProcessingOrder` allows
 every such order, and `run σ L` is the algorithm on the order `L`.
 
+Departure from the source: a split is interval-realizable when "there exist `p, q`, with `1 < p < q ≤ n`, such that
+`S = {x_p, …, x_q} | X - {x_p, …, x_q}`"; [`IsIntervalRealizable`](Algorithm.lean) reads `p ≤ q`. With `p < q` no
+trivial split `{x_p} | X - {x_p}`, `p ≥ 2`, is interval-realizable, and `Σ ∪ Σ^O` is never circular, against the
+source's Theorem 2. For a nontrivial split, as in Algorithm 4, the two conditions agree.
+
 | Statement | In the source | Argument |
 | --- | --- | --- |
 | [`IsTrivialSplit`](Algorithm.lean), [`IsIntervalRealizable`](Algorithm.lean), [`IsCircularFor`](Algorithm.lean), [`homeSide`](Algorithm.lean), [`IsProcessingOrder`](Algorithm.lean) | trivial splits, interval-realizable splits for an ordering, `S(x₁)`, the order of Algorithm 4 (Sections 2, 4.1) | definitions |
@@ -40,11 +45,11 @@ every such order, and `run σ L` is the algorithm on the order `L`.
 | [`IsReading`](Correctness.lean), [`IsDrawing`](Correctness.lean), [`IsOuterLabeledPlaneSplitsGraph`](Correctness.lean), [`HasParallelogramFaces`](Correctness.lean) | the output as a graph with an embedding; "outer-labeled": "all labeled vertices of `G` are of degree one and contained in the frontier of `G`" (Section 4) | definitions |
 | [`exists_isProcessingOrder`](Correctness.lean) | "Order the set `Σ^I` by increasing size of the split part containing `x₁`" | sorting |
 | [`exists_isReading`](Correctness.lean) | the output is a simple graph | the source's Lemma 1: the path of Algorithm 2 is shortest, so its inner vertices are distinct and the ladder makes no loop or parallel edge |
-| [`theorem3`](Correctness.lean) | **Theorem 3** (Algorithm 4 is correct): the output is a split network representing `Σ^O ∪ Σ^I` | the source's induction for the isometric colouring; the rest of the definition of a split network by the same induction |
-| [`isPlanar_of_isReading`](Correctness.lean), [`sameFace_of_isReading`](Correctness.lean), [`degree_of_isReading`](Correctness.lean) | the embedding is planar, the labelled vertices have degree one and lie on the outer face | asserted by the source; splitting a vertex and inserting an edge in one face keep the Euler genus, and Algorithm 2 walks along the outer face |
+| [`theorem3`](Correctness.lean) | **Theorem 3** (Algorithm 4 is correct): the output is a split network representing `Σ^O ∪ Σ^I` | the source's induction on the splits added. For the isometric colouring, the source's construction for two vertices on the two sides of the new split; where the source says "clearly" (two vertices on one side) and "by induction" (no shortest path uses other colours), the formalization's argument, by the sides of the splits at each vertex (a departure, below). The rest of the definition of a split network from the sides |
+| [`isPlanar_of_isReading`](Correctness.lean), [`sameFace_of_isReading`](Correctness.lean), [`degree_of_isReading`](Correctness.lean) | the embedding is planar, the labelled vertices have degree one and lie on the outer face | asserted by the source, with no proof; the formalization's: splitting a vertex and inserting an edge in one face keep the Euler genus, Algorithm 3 changes only the inner vertices of the path, which are not labelled, and Algorithm 2 walks along the outer face |
 | [`exists_isDrawing`](Correctness.lean), [`isOuterLabeledPlaneSplitsGraph_of_isDrawing`](Correctness.lean) | "Output: Outer-labeled plane splits graph `G` representing `Σ^I ∪ Σ^O`" | the above, and the realization theorem |
 | [`ncard_frontierEdges_of_isDrawing`](Correctness.lean) | not in the source: the frontier has `|Σ_c| + 2|Σ_i|` edges, which NANUQ uses in the proof of Proposition 30 (lines 1411-1413) | induction on the splits added: Algorithm 3 adds two frontier edges of the new colour (one when the path has a single inner vertex), and the copy of each bridge of the path is a frontier edge |
-| [`hasParallelogramFaces_of_isDrawing`](Correctness.lean) | "By construction, all bounded faces of the plane graph computed by Algorithm 4 are parallelograms" | induction: each bounded face is a face of a ladder |
+| [`hasParallelogramFaces_of_isDrawing`](Correctness.lean) | "By construction, all bounded faces of the plane graph computed by Algorithm 4 are parallelograms" | the formalization's, by induction: each step keeps the bounded faces and adds the faces of its ladder, which are parallelograms |
 | [`lemma3`](Correctness.lean) | **Lemma 3**: "Any splits graph produced by Algorithm 4 has the minimum number of edges among all splits graphs whose bounded faces are parallelograms" | the source counts the edges of the output only; the lower bound for the other graphs is by the chains of faces between the edges of one colour |
 
 ## What the source proves
@@ -56,9 +61,30 @@ parallelograms are asserted "by construction"; the source has no proof of them, 
 which is not in the source. The proof of Lemma 3 counts the edges of the output and gives no argument that another
 splits graph with parallelogram faces has as many.
 
-The source's star (Algorithm 1) is a splits graph only on three taxa or more: on two taxa its two edges have the same
-colour. The theorems take `3 ≤ |X|`. "Outer-labeled" asks the labelled vertices to have degree one, which NANUQ's
-"outer-labelled" does not ([`Nanuq.isOuterLabelledPlanarSplitsGraph_of_isOuterLabeled`](../../SplitsGraphs/Lemma28.lean)).
+For two vertices `v, w`, the source's argument for the isometric colouring has three steps. For `v, w` "in the same
+connected component of `G_t`" (on one side of the new split `S_t`), "clearly `d_{G_t}(v, w) = |C_t(v, w)|`". For `v, w`
+on the two sides, a shortest path of `G_{t-1}`, rerouted along the path `P` of Algorithm 2 and with an edge of colour
+`S_t` inserted, is a shortest path of `G_t`. And "by induction, no shortest path from `v` to `w` in `G_t` can use other
+colors". Departure from the source: it gives no argument for the first and the last step, and the formalization carries
+the sides of the splits at each vertex through the induction ([`CNA.Sides`](Correctness/Basic.lean)). Every walk
+changes the sides by the colours of its edges, so it has at least as many edges as splits separate its ends, and one
+with that many uses each of them once and no other colour, in place of "by induction"; each step builds such a walk
+between any two vertices, by the formalization's arguments for two vertices on one side of `S_t`, in place of
+"clearly", and by the source's construction for vertices on the two sides
+([`CNA.sides_step`](Correctness/StepSides.lean)).
+
+The invariant of the induction ([`CNA.Inv`](Correctness/Basic.lean)) also carries facts on the blobs of the output: the
+edges of a split incompatible with another lie in one blob, and two incompatible splits colour edges in one blob. They
+are facts about the source's algorithm, in its terms, which the source does not state: NANUQ's Lemma 28 uses them ("Then
+any two edges colored by the same split lie in the same blob, as do frontier edges coloring incompatible splits",
+[`Nanuq.lemma28`](../../SplitsGraphs/Lemma28.lean)), and the steps keep them
+([`CNA.blob_step`](Correctness/StepSides.lean), [`CNA.blob_pair_step`](Correctness/StepSides.lean)).
+
+Departure from the source: Algorithm 4 puts no bound on the number of taxa, and the theorems take `3 ≤ |X|`. The star
+of Algorithm 1 is a splits graph only on three taxa or more: on two taxa its two edges have the same colour.
+
+"Outer-labeled" asks the labelled vertices to have degree one, which NANUQ's "outer-labelled" does not
+([`Nanuq.isOuterLabelledPlanarSplitsGraph_of_isOuterLabeled`](../../SplitsGraphs/Lemma28.lean)).
 
 Not formalized: the source's Theorem 2 (a split system is circular iff an outer-labeled plane splits graph represents
 it, with the trivial splits), Section 4.2 (coordinates), Section 5 (Algorithm 6, the nonplanar case), Section 6 (the

@@ -28,7 +28,9 @@ is `tendsto_geneTreeDist_hybridDist` in `Nanuq/Algorithm/NoILSLimit.lean`.
   the quartet tree `s`, they are `1` at `s` and `0` elsewhere. `hybridCF_of_networkClass_eq_cycle`: on a set whose class
   is a 4-cycle, they are `0` at the quartet tree that the grove does not display and positive at the two others.
 * `theorem36_noILS`: the conclusion of Theorem 36 under this model, on a binary level-1 metric phylogenetic network,
-  with no condition on `3₂`-cycles or on the centroid.
+  with no condition on `3₂`-cycles or on the centroid: the classes of Step 2 and the distance of Step 3.
+* `theorem36_full_noILS`, in `Nanuq/Algorithm/NoILSFull.lean`: the same carried through Steps 4 and 5 and the reading
+  of the output by Theorem 34, as `theorem36_full` does under the network multispecies coalescent.
 
 ## The argument
 
@@ -417,7 +419,7 @@ theorem NoILS.tendsto_classify_eq_networkClass [Nonempty X] (hN : N.IsPhylogenet
 incomplete lineage sorting" (lines 2057-2059). The conclusion of `theorem36`, for gene trees from the pure hybridization
 model (`hybridDist`) on a binary level-1 metric phylogenetic network: there are levels `0 < α_m < 1` with `α_m → 0`
 such that for any `0 < β < 1` the classes of Step 2 and the distance of Step 3 are those of the network, with
-probability tending to one.
+probability tending to one. Steps 4 and 5 follow from the distance as under the coalescent: `theorem36_full_noILS`.
 
 The source gives no proof, and names two routes. The argument here is the second, "analyzing quartet concordance
 factors for the pure hybridization model directly" (lines 2065-2066): the concordance factors are `(1, 0, 0)` on a

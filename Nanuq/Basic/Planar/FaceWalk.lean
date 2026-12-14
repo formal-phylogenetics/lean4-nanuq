@@ -27,12 +27,11 @@ that a cut separating two vertices of a face has a dart on that face, and has an
 
 @[expose] public noncomputable section
 
-open scoped Classical
-
 namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V}
 
+open scoped Classical in
 /-- Along a walk from `u` to `w`, the darts leaving `S`, with `w` if it lies in `S`, are as many as the darts entering
 `S`, with `u` if it lies in `S`. -/
 private theorem Walk.countP_darts_out_add {u w : V} (p : G.Walk u w) (S : Set V) :
@@ -44,6 +43,7 @@ private theorem Walk.countP_darts_out_add {u w : V} (p : G.Walk u w) (S : Set V)
     simp only [Walk.darts_cons, List.countP_cons]
     by_cases hu : u ∈ S <;> by_cases hv : v ∈ S <;> simp [hu, hv] at ih ⊢ <;> omega
 
+open scoped Classical in
 /-- A closed walk leaves a set of vertices as often as it enters it. -/
 theorem Walk.countP_darts_out_eq_in {u : V} (p : G.Walk u u) (S : Set V) :
     p.darts.countP (fun d => decide (d.fst ∈ S ∧ d.snd ∉ S)) =
@@ -129,6 +129,7 @@ private theorem darts_extend : R.extend.darts = Set.range Sum.inl := by
   · exact ⟨fun _ => ⟨x, rfl⟩, fun _ (h : Sum.inl x.symm = Sum.inl x) => Dart.symm_ne x (Sum.inl_injective h)⟩
   · exact ⟨fun h => absurd rfl h, fun ⟨_, h⟩ => absurd h Sum.inl_ne_inr⟩
 
+omit [Finite V] in
 /-- Pulled back to the darts of `R`, the map `R.extend` is the map of `R`. -/
 private theorem comap_extend : R.extend.comap Sum.inl Sum.inl_injective R.darts_extend.le = R.toMap := by
   have hext : ∀ M₁ M₂ : CombinatorialMap G.Dart, M₁.rot = M₂.rot → M₁.rev = M₂.rev → M₁ = M₂ := by
@@ -200,6 +201,7 @@ the new edge is a bridge of a planar map (`CombinatorialMap.isBridge_iff_sameFac
 of one dart to the head of the other would link the two ends of the new edge without it. -/
 private theorem not_preconnected_of_sameFace (hR : R.IsPlanar) {x₁ x₂ : G.Dart} (hne : x₁ ≠ x₂)
     (hv : x₁.fst = x₂.fst) (hf : R.toMap.SameFace x₁ x₂) : ¬ (G.induce {x₁.fst}ᶜ).Preconnected := by
+  classical
   intro hc
   set v := x₁.fst with hv_def
   set y₀ := R.rot.symm x₁
@@ -272,7 +274,7 @@ private theorem not_preconnected_of_sameFace (hR : R.IsPlanar) {x₁ x₂ : G.Da
       rw [← hface]
       exact Equiv.Perm.sameCycle_apply_right.2 (Equiv.Perm.SameCycle.refl _ _)
     have h₃ : S.SameFace (.inl x₂) (.inl x₁) :=
-      (CombinatorialMap.sameFace_splitVertex_iff hyz hsv (hwd x₂) (hwd x₁)).2 (R.sameFace_extend_iff.2 hf.symm)
+      (CombinatorialMap.sameFace_splitVertex_iff hyz (hwd x₂) (hwd x₁)).2 (R.sameFace_extend_iff.2 hf.symm)
     exact h₁.trans (h₃.trans h₂.symm)
   have hbr : S.IsBridge a := (CombinatorialMap.isBridge_iff_sameFace hS had).2 (by rw [hrev_a]; exact hfab)
   -- a path avoiding `v` links the ends of the new edge without it
@@ -373,6 +375,7 @@ theorem exists_sameFace_fst_mem_snd_notMem (S : Set V) {d x y : G.Dart} (hx : R.
     rw [pow_succ', Equiv.Perm.mul_apply, R.fst_face_toMap]
     exact ⟨Equiv.Perm.sameCycle_apply_right.2 ih.1, hcon _ ih.1 ih.2⟩
 
+open scoped Classical in
 /-- A face leaves a set of vertices by as many of its darts as it enters it by: the darts of a face in an edge cut
 come in pairs. -/
 theorem ncard_sameFace_out_eq_in (S : Set V) (d : G.Dart) :

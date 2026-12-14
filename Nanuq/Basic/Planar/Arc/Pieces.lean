@@ -36,12 +36,12 @@ namespace PolygonalChain
 
 /-- The nodes of the finite union of the segments `[p.1, p.2]`, `p ∈ S`: the ends of the segments, and the points
 where two of the segments meet in a single point. -/
-def nodes (S : Finset (ℂ × ℂ)) : Set ℂ :=
+private def nodes (S : Finset (ℂ × ℂ)) : Set ℂ :=
   (⋃ p ∈ S, {p.1, p.2}) ∪ ⋃ p ∈ S, ⋃ q ∈ S,
     {x | x ∈ segment ℝ p.1 p.2 ∩ segment ℝ q.1 q.2 ∧ (segment ℝ p.1 p.2 ∩ segment ℝ q.1 q.2).Subsingleton}
 
 /-- A finite union of segments has finitely many nodes. -/
-theorem finite_nodes (S : Finset (ℂ × ℂ)) : (nodes S).Finite := by
+private theorem finite_nodes (S : Finset (ℂ × ℂ)) : (nodes S).Finite := by
   refine Finite.union (S.finite_toSet.biUnion fun p _ => toFinite _)
     (S.finite_toSet.biUnion fun p _ => S.finite_toSet.biUnion fun q _ => ?_)
   refine Subsingleton.finite fun x hx y hy => hx.2 hx.1 hy.1
@@ -50,25 +50,25 @@ theorem finite_nodes (S : Finset (ℂ × ℂ)) : (nodes S).Finite := by
 
 /-- The coordinate of `z` on the line through `u` in the direction `d`: `z = u + lineCoord u d z * d`, and `z` is on
 the line iff the coordinate is real. -/
-def lineCoord (u d z : ℂ) : ℂ := (z - u) / d
+private def lineCoord (u d z : ℂ) : ℂ := (z - u) / d
 
 /-- The coordinate on a line is continuous. -/
-theorem continuous_lineCoord (u d : ℂ) : Continuous (lineCoord u d) :=
+private theorem continuous_lineCoord (u d : ℂ) : Continuous (lineCoord u d) :=
   (continuous_id.sub continuous_const).div_const d
 
 /-- The coordinate on a line is affine along a segment. -/
-theorem lineCoord_add_smul (u d y w : ℂ) (θ : ℝ) :
+private theorem lineCoord_add_smul (u d y w : ℂ) (θ : ℝ) :
     lineCoord u d (y + θ • (w - y)) = lineCoord u d y + θ • (lineCoord u d w - lineCoord u d y) := by
   simp only [lineCoord, Complex.real_smul]
   ring
 
 /-- A point is recovered from its coordinate on a line. -/
-theorem eq_add_lineCoord_mul {d : ℂ} (hd : d ≠ 0) (u z : ℂ) : z = u + lineCoord u d z * d := by
+private theorem eq_add_lineCoord_mul {d : ℂ} (hd : d ≠ 0) (u z : ℂ) : z = u + lineCoord u d z * d := by
   simp only [lineCoord, div_mul_cancel₀ _ hd]
   ring
 
 /-- A segment lies on the line `{z | (lineCoord u d z).im = 0}` or meets it in one point at most. -/
-theorem segment_subset_or_subsingleton (u d y w : ℂ) :
+private theorem segment_subset_or_subsingleton (u d y w : ℂ) :
     segment ℝ y w ⊆ {z | (lineCoord u d z).im = 0} ∨
       (segment ℝ y w ∩ {z | (lineCoord u d z).im = 0}).Subsingleton := by
   have him : ∀ θ : ℝ, (lineCoord u d (y + θ • (w - y))).im =
@@ -100,7 +100,7 @@ theorem segment_subset_or_subsingleton (u d y w : ℂ) :
 onto the segment between its positions at `α` and `β`. Off the nodes, the segments through a point lie on one line,
 so the curve stays on the line `L` of a segment through its position at the middle time (the times where it is on a
 segment of `L` are open and closed in `(α, β)`); on `L`, its coordinate is continuous and injective, so monotone. -/
-theorem image_Icc_eq_segment {S : Finset (ℂ × ℂ)} {W : Set ℂ} (hW : nodes S ⊆ W) {g : ℝ → ℂ} {α β : ℝ}
+private theorem image_Icc_eq_segment {S : Finset (ℂ × ℂ)} {W : Set ℂ} (hW : nodes S ⊆ W) {g : ℝ → ℂ} {α β : ℝ}
     (hαβ : α < β) (hc : ContinuousOn g (Icc α β)) (hi : InjOn g (Icc α β))
     (hA : g '' Icc α β ⊆ ⋃ p ∈ S, segment ℝ p.1 p.2) (hV : ∀ s ∈ Ioo α β, g s ∉ W) :
     g '' Icc α β = segment ℝ (g α) (g β) := by
@@ -132,8 +132,8 @@ theorem image_Icc_eq_segment {S : Finset (ℂ × ℂ)} {W : Set ℂ} (hW : nodes
       exact hpne (h ⟨left_mem_segment ℝ _ _, h1⟩ ⟨right_mem_segment ℝ _ _, h2⟩)
   set AL := ⋃ q ∈ S.filter (fun q => segment ℝ q.1 q.2 ⊆ L), segment ℝ q.1 q.2 with hALdef
   set B := ⋃ q ∈ S.filter (fun q => ¬ segment ℝ q.1 q.2 ⊆ L), segment ℝ q.1 q.2 with hBdef
-  have hALc : IsClosed AL := isClosed_biUnion_finset fun q _ => (isCompact_segment q.1 q.2).isClosed
-  have hBc : IsClosed B := isClosed_biUnion_finset fun q _ => (isCompact_segment q.1 q.2).isClosed
+  have hALc : IsClosed AL := isClosed_biUnion_finset fun q _ => (isCompact_segment ℝ q.1 q.2).isClosed
+  have hBc : IsClosed B := isClosed_biUnion_finset fun q _ => (isCompact_segment ℝ q.1 q.2).isClosed
   have hcover : ∀ s ∈ Icc α β, g s ∈ AL ∨ g s ∈ B := fun s hs => by
     obtain ⟨q, hqS, hq⟩ := hgA s hs
     by_cases hqL : segment ℝ q.1 q.2 ⊆ L
@@ -203,7 +203,7 @@ theorem image_Icc_eq_segment {S : Finset (ℂ × ℂ)} {W : Set ℂ} (hW : nodes
 /-! ### Cutting a curve at the nodes -/
 
 /-- The points of a finite set of `[α, β]` containing `α` and `β`, in increasing order. -/
-theorem exists_sort {T : Set ℝ} (hT : T.Finite) {α β : ℝ} (hαβ : α < β) (hα : α ∈ T) (hβ : β ∈ T)
+private theorem exists_sort {T : Set ℝ} (hT : T.Finite) {α β : ℝ} (hαβ : α < β) (hα : α ∈ T) (hβ : β ∈ T)
     (hsub : T ⊆ Icc α β) :
     ∃ (r : ℕ) (t : ℕ → ℝ), 0 < r ∧ StrictMonoOn t (Iic r) ∧ t 0 = α ∧ t r = β ∧ (∀ i ≤ r, t i ∈ T) ∧
       ∀ x ∈ T, ∃ i ≤ r, t i = x := by
@@ -239,7 +239,7 @@ theorem exists_sort {T : Set ℝ} (hT : T.Finite) {α β : ℝ} (hαβ : α < β
     exact hjr
 
 /-- A time between `t 0` and `t r` lies between two consecutive times `t i`, `t (i + 1)`. -/
-theorem exists_mem_Icc_of_le {t : ℕ → ℝ} {r : ℕ} (hr : 0 < r) {s : ℝ} (h0 : t 0 ≤ s) (hr' : s ≤ t r) :
+private theorem exists_mem_Icc_of_le {t : ℕ → ℝ} {r : ℕ} (hr : 0 < r) {s : ℝ} (h0 : t 0 ≤ s) (hr' : s ≤ t r) :
     ∃ i < r, s ∈ Icc (t i) (t (i + 1)) := by
   induction r with
   | zero => exact absurd hr (lt_irrefl 0)
@@ -253,7 +253,7 @@ theorem exists_mem_Icc_of_le {t : ℕ → ℝ} {r : ℕ} (hr : 0 < r) {s : ℝ} 
 
 /-- Two distinct intervals between consecutive increasing times meet only in their common
 end. -/
-theorem Icc_inter_Icc_subset {t : ℕ → ℝ} {r : ℕ} (hm : StrictMonoOn t (Iic r)) {i j : ℕ} (hi : i < r)
+private theorem Icc_inter_Icc_subset {t : ℕ → ℝ} {r : ℕ} (hm : StrictMonoOn t (Iic r)) {i j : ℕ} (hi : i < r)
     (hj : j < r) (hij : i ≠ j) : Icc (t i) (t (i + 1)) ∩ Icc (t j) (t (j + 1)) ⊆ {t i, t (i + 1)} := by
   rintro s ⟨⟨hs1, hs2⟩, hs3, hs4⟩
   rcases Nat.lt_or_gt_of_ne hij with h | h
@@ -264,7 +264,7 @@ theorem Icc_inter_Icc_subset {t : ℕ → ℝ} {r : ℕ} (hm : StrictMonoOn t (I
 
 /-- If a curve runs along the segment between its positions at consecutive times, the
 chain of these positions is the image of the curve. -/
-theorem points_comp_eq_image {g : ℝ → ℂ} {t : ℕ → ℝ} {r : ℕ} (hr : 0 < r) {α β : ℝ} (h0 : t 0 = α)
+private theorem points_comp_eq_image {g : ℝ → ℂ} {t : ℕ → ℝ} {r : ℕ} (hr : 0 < r) {α β : ℝ} (h0 : t 0 = α)
     (hr' : t r = β) (hm : StrictMonoOn t (Iic r))
     (hpiece : ∀ i < r, g '' Icc (t i) (t (i + 1)) = seg (g ∘ t) i) :
     points (g ∘ t) r = g '' Icc α β := by

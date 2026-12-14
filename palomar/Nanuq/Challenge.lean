@@ -194,7 +194,7 @@ def IsMetric [Fintype E] (m : Params E) : Prop :=
   ∀ v, 2 ≤ N.graph.indegree v →
     ∑ e, (if N.graph.target e = v then m.inheritance e else 0) = 1
 
-/-- The network is *level-1* (Definition 2): in each blob, the number of hybrid arcs exceeds the number
+/-- The network is *level-1* (Definition 6): in each blob, the number of hybrid arcs exceeds the number
 of vertices with several entering arcs by at most one. -/
 def IsLevelOne [Fintype V] [Fintype E] : Prop :=
   ∀ v : V,

@@ -5,30 +5,30 @@ public import Nanuq.Basic.Planar.Realization.Insert
 /-!
 # The steps of the realization
 
-The realization draws a growing spanning subgraph `H` of `G`, keeping the invariant `RealizationAux.Inv`: the arc of
-each dart of `H` leaves its tail in the direction `omega` turned by a factor `c v` at its tail `v`, with `c u₀ = 1` at a
-chosen vertex `u₀`, which is drawn at the origin; and the drawing meets the ray from the origin in the direction `w`
-only at the origin. It starts from the drawing of the empty graph (`inv_bot`), adds pendant edges to isolated vertices
-(`inv_leaf`) until every vertex is reached from `u₀` (`exists_inv_reachable`), then adds the other edges inside faces
-(`inv_chord`) until the whole of `G` is drawn (`exists_inv_top`).
+The realization draws a growing spanning subgraph `H` of `G`, keeping the invariant
+`SimpleGraph.RotationSystem.RealizationInv`: the arc of each dart of `H` leaves its tail in the direction `omega`
+turned by a factor `c v` at its tail `v`, with `c u₀ = 1` at a chosen vertex `u₀`, which is drawn at the origin; and
+the drawing meets the ray from the origin in the direction `w` only at the origin. It starts from the drawing of the
+empty graph (`realizationInv_bot`), adds pendant edges to isolated vertices (`realizationInv_leaf`) until every vertex
+is reached from `u₀` (`exists_realizationInv_reachable`), then adds the other edges inside faces
+(`realizationInv_chord`) until the whole of `G` is drawn (`exists_realizationInv_top`).
 -/
 
 @[expose] public noncomputable section
 
 open Set Complex Metric SimpleGraph
-open scoped Classical
 
-namespace RealizationAux
+namespace SimpleGraph.RotationSystem
 
 variable {V : Type*} [Finite V] {G : SimpleGraph V} (R : G.RotationSystem) (u₀ : V) (w : ℂ)
 
 /-- The invariant of the realization, for a drawing of a spanning subgraph `H` of `G`. -/
-def Inv (H : SimpleGraph V) (D : H.PlaneDrawing) : Prop :=
-  ∃ h : H ≤ G, ∃ c : V → ℂ, (∀ v, c v ≠ 0) ∧ c u₀ = 1 ∧ DirInv R h D c ∧ D.pos u₀ = 0 ∧
+def RealizationInv (H : SimpleGraph V) (D : H.PlaneDrawing) : Prop :=
+  ∃ h : H ≤ G, ∃ c : V → ℂ, (∀ v, c v ≠ 0) ∧ c u₀ = 1 ∧ DirectionInv R h D c ∧ D.pos u₀ = 0 ∧
     ∀ z ∈ D.points, z ∈ ray0 w → z = 0
 
 /-- A ray from the origin is closed. -/
-theorem isClosed_ray0 {w : ℂ} (hw : w ≠ 0) : IsClosed (ray0 w) := by
+private theorem isClosed_ray0 {w : ℂ} (hw : w ≠ 0) : IsClosed (ray0 w) := by
   have : ray0 w = (fun z => z / w) ⁻¹' {z | z.im = 0 ∧ 0 ≤ z.re} := by
     ext z
     simp only [ray0, mem_ofPred_eq, mem_preimage]
@@ -44,13 +44,14 @@ theorem isClosed_ray0 {w : ℂ} (hw : w ≠ 0) : IsClosed (ray0 w) := by
   exact (isClosed_eq continuous_im continuous_const |>.inter
     (isClosed_le continuous_const continuous_re)).preimage (by fun_prop)
 
+open scoped Classical in
 /-- The positions of the vertices in the drawing of the empty graph, as multiples of `w`: `0` for `u₀`, distinct
 negative numbers for the others. -/
 def kBot (e : V → ℕ) (v : V) : ℝ := if v = u₀ then 0 else -((e v : ℝ) + 1)
 
 omit [Finite V] in
 /-- The vertices other than `u₀` get negative multiples of `w`. -/
-theorem kBot_neg (e : V → ℕ) {v : V} (hv : v ≠ u₀) : kBot u₀ e v < 0 := by
+private theorem kBot_neg (e : V → ℕ) {v : V} (hv : v ≠ u₀) : kBot u₀ e v < 0 := by
   simp only [kBot, hv, ↓reduceIte]
   linarith [(Nat.cast_nonneg (e v) : (0 : ℝ) ≤ e v)]
 
@@ -82,8 +83,8 @@ def drawBot {w : ℂ} (hw : w ≠ 0) (e : V → ℕ) (he : Function.Injective e)
 variable {R u₀ w}
 
 /-- The drawing of the empty graph satisfies the invariant. -/
-theorem inv_bot (hw : w ≠ 0) (e : V → ℕ) (he : Function.Injective e) :
-    Inv R u₀ w ⊥ (drawBot u₀ hw e he) := by
+theorem realizationInv_bot (hw : w ≠ 0) (e : V → ℕ) (he : Function.Injective e) :
+    RealizationInv R u₀ w ⊥ (drawBot u₀ hw e he) := by
   refine ⟨bot_le, fun _ => 1, fun _ => one_ne_zero, rfl, fun x => absurd x.adj (by simp),
     by simp [drawBot, kBot], ?_⟩
   rintro z (⟨v, rfl⟩ | hz) ⟨t, ht, hzt⟩
@@ -95,7 +96,8 @@ theorem inv_bot (hw : w ≠ 0) (e : V → ℕ) (he : Function.Injective e) :
   · simp at hz
 
 /-- The directions of the drawing of `H ⊔ edge u v`, when the old darts keep theirs. -/
-theorem dirInv_sup {H : SimpleGraph V} (h : H ≤ G) {D : H.PlaneDrawing} {c c' : V → ℂ} (hdir : DirInv R h D c)
+private theorem dirInv_sup {H : SimpleGraph V} (h : H ≤ G) {D : H.PlaneDrawing} {c c' : V → ℂ}
+    (hdir : DirectionInv R h D c)
     {u v : V} (huv : G.Adj u v) {D' : (H ⊔ edge u v).PlaneDrawing}
     (hold : ∀ x : (H ⊔ edge u v).Dart, ∀ hx : x.edge ∈ H.edgeSet, D'.dir x = D.dir ⟨x.toProd, hx⟩)
     (hc : ∀ x : H.Dart, c' x.fst = c x.fst)
@@ -103,7 +105,7 @@ theorem dirInv_sup {H : SimpleGraph V} (h : H ≤ G) {D : H.PlaneDrawing} {c c' 
       ∃ r : ℝ, 0 < r ∧ D'.dir x = r * (c' u * omega R ⟨(u, v), huv⟩))
     (hvu' : ∀ x : (H ⊔ edge u v).Dart, x.toProd = (v, u) →
       ∃ r : ℝ, 0 < r ∧ D'.dir x = r * (c' v * omega R ⟨(v, u), huv.symm⟩)) :
-    DirInv R (sup_edge_le h huv) D' c' := by
+    DirectionInv R (sup_edge_le h huv) D' c' := by
   intro x
   by_cases hx : x.edge ∈ H.edgeSet
   · obtain ⟨r, hr, hD⟩ := hdir ⟨x.toProd, hx⟩
@@ -130,8 +132,8 @@ theorem dirInv_sup {H : SimpleGraph V} (h : H ≤ G) {D : H.PlaneDrawing} {c c' 
 
 /-- The new dart `(u, v)` points strictly inside the corner after the dart `y` of `H` at `u` that the restricted
 rotation puts before it. -/
-theorem corner_dir {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V → ℂ} (hc0 : ∀ v, c v ≠ 0)
-    (hdir : DirInv R h D c) {u v : V} (huv : G.Adj u v) (hn : ¬ H.Adj u v) (x₀ : H.Dart) (hx₀ : x₀.fst = u)
+private theorem corner_dir {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V → ℂ} (hc0 : ∀ v, c v ≠ 0)
+    (hdir : DirectionInv R h D c) {u v : V} (huv : G.Adj u v) (hn : ¬ H.Adj u v) (x₀ : H.Dart) (hx₀ : x₀.fst = u)
     {y : G.Dart} (hy : (restrict R (H ⊔ edge u v)).rot y = ⟨(u, v), huv⟩) :
     ∃ hyH : y.edge ∈ H.edgeSet, y.fst = u ∧
       gap (D.dir (ofG y hyH)) (c u * omega R ⟨(u, v), huv⟩) <
@@ -146,19 +148,20 @@ theorem corner_dir {H : SimpleGraph V} {h : H ≤ G} {D : H.PlaneDrawing} {c : V
   exact hgap
 
 /-- A direction strictly inside the corner after `x` misses the rays of the darts at the tail of `x`. -/
-theorem ne_mul_dir_of_gap_lt {H : SimpleGraph V} (D : H.PlaneDrawing) {x : H.Dart} {ζ : ℂ}
+private theorem ne_mul_dir_of_gap_lt {H : SimpleGraph V} (D : H.PlaneDrawing) {x : H.Dart} {ζ : ℂ}
     (hζ : gap (D.dir x) ζ < gap (D.dir x) (D.dir (D.rotationSystem.rot x))) (x' : H.Dart) (hx' : x'.fst = x.fst)
     (s : ℝ) (hs : 0 < s) : ζ ≠ s * D.dir x' := by
   intro h
   rw [h, gap_ofReal_mul_right hs] at hζ
-  exact absurd (gap_rot_le D x x' hx') (not_le.2 hζ)
+  exact absurd (D.gap_rot_le x x' hx') (not_le.2 hζ)
 
 /-- Points of a direction strictly inside the corner after `x` lie, near the tail, in the face on the right of the
 next dart. -/
-theorem exists_ray_mem_dartFace {H : SimpleGraph V} (D : H.PlaneDrawing) {x : H.Dart} {ζ : ℂ} (hζ0 : ζ ≠ 0)
+theorem _root_.SimpleGraph.PlaneDrawing.exists_ray_mem_dartFace {H : SimpleGraph V} (D : H.PlaneDrawing) {x : H.Dart}
+    {ζ : ℂ} (hζ0 : ζ ≠ 0)
     (hζ : gap (D.dir x) ζ < gap (D.dir x) (D.dir (D.rotationSystem.rot x))) :
     ∃ ε > 0, ∀ t : ℝ, 0 < t → t ≤ ε → D.pos x.fst + t * ζ ∈ D.dartFace (D.rotationSystem.rot x) := by
-  obtain ⟨ε, hε, hsec⟩ := exists_sector D x
+  obtain ⟨ε, hε, hsec⟩ := PlaneDrawing.exists_sector D x
   have hn : 0 < ‖ζ‖ := norm_pos_iff.2 hζ0
   refine ⟨ε / (2 * ‖ζ‖), div_pos hε (by positivity), fun t ht hte => hsec _ ?_ ?_ ?_⟩
   · intro h
@@ -175,7 +178,7 @@ theorem exists_ray_mem_dartFace {H : SimpleGraph V} (D : H.PlaneDrawing) {x : H.
     exact hζ
 
 /-- Near its tail, the ray of a dart of `G` in its prescribed direction misses the ray `L` from the origin. -/
-theorem exists_notMem_ray0 (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a)
+private theorem exists_notMem_ray0 (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a)
     (hw : w ≠ 0) {H : SimpleGraph V} {D : H.PlaneDrawing} {c : V → ℂ} (hc0 : ∀ v, c v ≠ 0)
     (hcu₀ : c u₀ = 1) (hpos : D.pos u₀ = 0) (hray : ∀ z ∈ D.points, z ∈ ray0 w → z = 0) (a : G.Dart) :
     ∃ δ > 0, ∀ t : ℝ, 0 < t → t ≤ δ → D.pos a.fst + t * (c a.fst * omega R a) ∉ ray0 w := by
@@ -194,7 +197,8 @@ theorem exists_notMem_ray0 (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ
     push_cast
     field_simp
     linear_combination -h
-  · have hnot : D.pos a.fst ∉ ray0 w := fun h => hu (D.pos_injective ((hray _ (pos_mem_points D _) h).trans hpos.symm))
+  · have hnot : D.pos a.fst ∉ ray0 w := fun h =>
+      hu (D.pos_injective ((hray _ (PlaneDrawing.pos_mem_points D _) h).trans hpos.symm))
     obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 ((isClosed_ray0 hw).isOpen_compl.mem_nhds hnot)
     have hn : 0 < ‖c a.fst * omega R a‖ := norm_pos_iff.2 hζ
     refine ⟨ε / (2 * ‖c a.fst * omega R a‖), div_pos hε (by positivity), fun t ht hte => hball ?_⟩
@@ -206,9 +210,11 @@ theorem exists_notMem_ray0 (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ
 
 /-- **The pendant step.** An edge `uv` of `G` to a vertex `v ≠ u₀` that is isolated in `H` can be added, drawn as a
 short segment in the direction of its dart at `u`, with `v` moved to its end. -/
-theorem inv_leaf (hw : w ≠ 0) (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a)
-    {H : SimpleGraph V} {D : H.PlaneDrawing} (hI : Inv R u₀ w H D) {u v : V} (huv : G.Adj u v)
-    (hv : ∀ x, ¬ H.Adj v x) (hvu₀ : v ≠ u₀) : ∃ D' : (H ⊔ edge u v).PlaneDrawing, Inv R u₀ w (H ⊔ edge u v) D' := by
+private theorem realizationInv_leaf (hw : w ≠ 0) (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a)
+    {H : SimpleGraph V} {D : H.PlaneDrawing} (hI : RealizationInv R u₀ w H D) {u v : V} (huv : G.Adj u v)
+    (hv : ∀ x, ¬ H.Adj v x) (hvu₀ : v ≠ u₀) :
+    ∃ D' : (H ⊔ edge u v).PlaneDrawing, RealizationInv R u₀ w (H ⊔ edge u v) D' := by
+  classical
   obtain ⟨h, c, hc0, hcu₀, hdir, hpos, hray⟩ := hI
   set a : G.Dart := ⟨(u, v), huv⟩
   set ζ := c u * omega R a
@@ -222,7 +228,7 @@ theorem inv_leaf (hw : w ≠ 0) (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s 
     obtain ⟨hyH, hyu, hgap⟩ := corner_dir hc0 hdir huv hn x hx hy
     exact ne_mul_dir_of_gap_lt D hgap x (by rw [hx]; exact hyu.symm)
   obtain ⟨s, hs, D', hpos', hpts, hold, huv', hvu'⟩ :=
-    exists_leaf D hne hv hζ hrayζ (exists_notMem_ray0 hwdir hw hc0 hcu₀ hpos hray a)
+    PlaneDrawing.exists_leaf D hne hv hζ hrayζ (exists_notMem_ray0 hwdir hw hc0 hcu₀ hpos hray a)
   set b : G.Dart := ⟨(v, u), huv.symm⟩
   set c' := Function.update c v (-(c u * omega R a) / omega R b)
   have hc'v : c' v = -(c u * omega R a) / omega R b := Function.update_self _ _ _
@@ -243,7 +249,7 @@ theorem inv_leaf (hw : w ≠ 0) (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s 
 
 omit [Finite V] in
 /-- In a connected graph with at least two vertices, every vertex has a neighbour. -/
-theorem exists_adj_of_preconnected [Nontrivial V] {H : SimpleGraph V} (hH : H.Preconnected) (u : V) :
+private theorem exists_adj_of_preconnected [Nontrivial V] {H : SimpleGraph V} (hH : H.Preconnected) (u : V) :
     ∃ x, H.Adj u x := by
   obtain ⟨x, hx⟩ := exists_ne u
   obtain ⟨p⟩ := hH u x
@@ -254,10 +260,11 @@ theorem exists_adj_of_preconnected [Nontrivial V] {H : SimpleGraph V} (hH : H.Pr
 /-- **The face step.** In a planar rotation system, an edge `uv` of `G` between two vertices of a connected spanning
 subgraph `H` can be added: the corners of its two darts lie on one face of `H` (`sameFace_corners`), and the edge is
 drawn inside it (`exists_chord`). -/
-theorem inv_chord [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
+private theorem realizationInv_chord [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
     (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a)
-    {H : SimpleGraph V} {D : H.PlaneDrawing} (hI : Inv R u₀ w H D) (hconn : H.Connected) {u v : V}
-    (huv : G.Adj u v) (hn : ¬ H.Adj u v) : ∃ D' : (H ⊔ edge u v).PlaneDrawing, Inv R u₀ w (H ⊔ edge u v) D' := by
+    {H : SimpleGraph V} {D : H.PlaneDrawing} (hI : RealizationInv R u₀ w H D) (hconn : H.Connected) {u v : V}
+    (huv : G.Adj u v) (hn : ¬ H.Adj u v) :
+    ∃ D' : (H ⊔ edge u v).PlaneDrawing, RealizationInv R u₀ w (H ⊔ edge u v) D' := by
   obtain ⟨h, c, hc0, hcu₀, hdir, hpos, hray⟩ := hI
   set a : G.Dart := ⟨(u, v), huv⟩
   set b : G.Dart := ⟨(v, u), huv.symm⟩
@@ -282,26 +289,25 @@ theorem inv_chord [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
     (D.dartFace_eq_dartFace_iff hconn _ _).2 (sameFace_of_restrict R hc0 hdir hsf')
   have hζu : c u * omega R a ≠ 0 := mul_ne_zero (hc0 u) (omega_ne_zero R a)
   have hζv : c v * omega R b ≠ 0 := mul_ne_zero (hc0 v) (omega_ne_zero R b)
-  obtain ⟨εu, hεu, hFu⟩ := exists_ray_mem_dartFace D hζu hgu
-  obtain ⟨εv, hεv, hFv⟩ := exists_ray_mem_dartFace D hζv hgv
+  obtain ⟨εu, hεu, hFu⟩ := PlaneDrawing.exists_ray_mem_dartFace D hζu hgu
+  obtain ⟨εv, hεv, hFv⟩ := PlaneDrawing.exists_ray_mem_dartFace D hζv hgv
   have hyHu : yH.fst = u := hyu
   have hzHv : zH.fst = v := hzv
   rw [hyHu] at hFu
   rw [hzHv, ← hF] at hFv
-  have h0 : (0 : ℂ) ∈ D.points := hpos ▸ pos_mem_points D u₀
+  have h0 : (0 : ℂ) ∈ D.points := hpos ▸ PlaneDrawing.pos_mem_points D u₀
   obtain ⟨D', hpos', hray', hold, ⟨su, hsu, huv'⟩, ⟨sv, hsv, hvu'⟩⟩ :=
-    exists_chord D hne hn (D.dartFace_mem_faces _) hζu hζv ⟨εu, hεu, hFu⟩ ⟨εv, hεv, hFv⟩ hw h0 hray
+    PlaneDrawing.exists_chord D hne hn (D.dartFace_mem_faces _) hζu hζv ⟨εu, hεu, hFu⟩ ⟨εv, hεv, hFv⟩ hw h0 hray
       (exists_notMem_ray0 hwdir hw hc0 hcu₀ hpos hray a) (exists_notMem_ray0 hwdir hw hc0 hcu₀ hpos hray b)
   exact ⟨D', sup_edge_le h huv, c, hc0, hcu₀, dirInv_sup h hdir huv hold (fun _ => rfl)
     (fun x hx => ⟨su, hsu, huv' x hx⟩) (fun x hx => ⟨sv, hsv, hvu' x hx⟩), by rw [hpos', hpos], hray'⟩
 
-
 /-- The pendant steps, until every vertex is reached from `u₀`. -/
-theorem exists_inv_reachable (hG : G.Connected) (hw : w ≠ 0)
+theorem exists_realizationInv_reachable (hG : G.Connected) (hw : w ≠ 0)
     (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a) :
-    ∀ N : ℕ, ∀ (H : SimpleGraph V) (D : H.PlaneDrawing), Inv R u₀ w H D →
+    ∀ N : ℕ, ∀ (H : SimpleGraph V) (D : H.PlaneDrawing), RealizationInv R u₀ w H D →
       (∀ x, H.Reachable u₀ x ∨ ∀ y, ¬ H.Adj x y) → {x | ¬ H.Reachable u₀ x}.ncard ≤ N →
-      ∃ (H' : SimpleGraph V) (D' : H'.PlaneDrawing), Inv R u₀ w H' D' ∧ ∀ x, H'.Reachable u₀ x := by
+      ∃ (H' : SimpleGraph V) (D' : H'.PlaneDrawing), RealizationInv R u₀ w H' D' ∧ ∀ x, H'.Reachable u₀ x := by
   intro N
   induction N with
   | zero =>
@@ -328,7 +334,7 @@ theorem exists_inv_reachable (hG : G.Connected) (hw : w ≠ 0)
       apply hdv
       show H.Reachable u₀ v
       rw [h]
-    obtain ⟨D', hI'⟩ := inv_leaf hw hwdir hI huv hv hvu₀
+    obtain ⟨D', hI'⟩ := realizationInv_leaf hw hwdir hI huv hv hvu₀
     have hle : H ≤ H ⊔ edge u v := le_sup_left
     have hreach' : ∀ x, (H ⊔ edge u v).Reachable u₀ x ∨ ∀ y, ¬ (H ⊔ edge u v).Adj x y := by
       intro x
@@ -349,12 +355,12 @@ theorem exists_inv_reachable (hG : G.Connected) (hw : w ≠ 0)
     exact hsub hdv ((Reachable.mono hle hdu).trans (adj_sup_edge hne).reachable)
 
 /-- The face steps, until every edge of `G` is drawn. -/
-theorem exists_inv_top [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
+theorem exists_realizationInv_top [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
     (hwdir : ∀ a : G.Dart, a.fst = u₀ → ∀ s : ℝ, 0 < s → w ≠ s * omega R a) :
-    ∀ N : ℕ, ∀ (H : SimpleGraph V) (D : H.PlaneDrawing), Inv R u₀ w H D → H.Connected →
-      (G.edgeSet \ H.edgeSet).ncard ≤ N → ∃ D' : G.PlaneDrawing, Inv R u₀ w G D' := by
-  have hdone : ∀ (H : SimpleGraph V) (D : H.PlaneDrawing), Inv R u₀ w H D → G.edgeSet ⊆ H.edgeSet →
-      ∃ D' : G.PlaneDrawing, Inv R u₀ w G D' := by
+    ∀ N : ℕ, ∀ (H : SimpleGraph V) (D : H.PlaneDrawing), RealizationInv R u₀ w H D → H.Connected →
+      (G.edgeSet \ H.edgeSet).ncard ≤ N → ∃ D' : G.PlaneDrawing, RealizationInv R u₀ w G D' := by
+  have hdone : ∀ (H : SimpleGraph V) (D : H.PlaneDrawing), RealizationInv R u₀ w H D → G.edgeSet ⊆ H.edgeSet →
+      ∃ D' : G.PlaneDrawing, RealizationInv R u₀ w G D' := by
     intro H D hI hsub
     obtain ⟨h, hrest⟩ := hI
     have hHG : H = G := le_antisymm h (edgeSet_subset_edgeSet.1 hsub)
@@ -375,7 +381,7 @@ theorem exists_inv_top [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
     | h u v =>
       have huv : G.Adj u v := heG
       have hn : ¬ H.Adj u v := heH
-      obtain ⟨D', hI'⟩ := inv_chord hR hw hwdir hI hconn huv hn
+      obtain ⟨D', hI'⟩ := realizationInv_chord hR hw hwdir hI hconn huv hn
       have hle : H ≤ H ⊔ edge u v := le_sup_left
       refine ih _ D' hI' (hconn.mono hle) (Nat.lt_succ_iff.1 (lt_of_lt_of_le ?_ hN))
       refine Set.ncard_lt_ncard ⟨fun e he => ⟨he.1, fun h => he.2 (edgeSet_mono hle h)⟩, fun hsub' => ?_⟩
@@ -383,4 +389,4 @@ theorem exists_inv_top [Nontrivial V] (hR : R.IsPlanar) (hw : w ≠ 0)
       have := (hsub' ⟨heG, heH⟩).2
       exact this ((mem_edgeSet_sup_edge huv.ne).2 (Or.inr rfl))
 
-end RealizationAux
+end SimpleGraph.RotationSystem

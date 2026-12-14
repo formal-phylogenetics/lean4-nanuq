@@ -13,19 +13,20 @@ their lengths: the rest of the disc consists of two sectors, each connected and 
 in its closure. If the segments make an angle other than a straight one, the sectors are the convex cone they span
 and its complement; if they are opposite, the sectors are two half-discs.
 
-This is the local picture of a polygon about each of its points, at a corner or inside a side, on which the strip
-argument of Diestel, *Graph Theory* (GTM 173), proof of Theorem 4.1.1, rests.
+This is the local picture of a polygon about each of its points, at a corner or inside a side, and of an arc about
+each of its inner points. The proof of the Jordan curve theorem for polygons (`Polygon.IsSimple.regions_compl`) uses
+it to show that the points of the polygon in the closure of a region form an open subset of the polygon.
 
 ## Main results
 
-* `Polygon.Jordan.exists_two_sectors`: the two sectors.
+* `Complex.exists_two_sectors`: the two sectors.
 -/
 
 @[expose] public section
 
 open Set Filter Topology Metric
 
-namespace Polygon.Jordan
+namespace Complex
 
 /-- The cross product of `x` and `y`: `x.re * y.im - x.im * y.re`. -/
 def cross (x y : ℂ) : ℝ := x.re * y.im - x.im * y.re
@@ -73,7 +74,7 @@ theorem mem_segment_iff_eq_mul {p a z : ℂ} :
     exact ⟨l, ⟨h0, h1⟩, by dsimp only; rw [Complex.real_smul, ← h]; ring⟩
 
 /-- In a disc about `p` of radius at most `‖a - p‖`, a point `p + l * (a - p)` with `l ≥ 0` has `l ≤ 1`. -/
-theorem le_one_of_mem_ball {p a z : ℂ} {r l : ℝ} (hz : z ∈ ball p r) (hr : r ≤ ‖a - p‖) (hl : 0 ≤ l)
+private theorem le_one_of_mem_ball {p a z : ℂ} {r l : ℝ} (hz : z ∈ ball p r) (hr : r ≤ ‖a - p‖) (hl : 0 ≤ l)
     (h : z - p = l * (a - p)) : l ≤ 1 := by
   rw [mem_ball, dist_eq_norm, h, norm_mul, Complex.norm_real, Real.norm_of_nonneg hl] at hz
   by_contra h1
@@ -81,13 +82,13 @@ theorem le_one_of_mem_ball {p a z : ℂ} {r l : ℝ} (hz : z ∈ ball p r) (hr :
   nlinarith [norm_nonneg (a - p)]
 
 /-- In a disc about `p` of radius at most `‖a - p‖`, a point `p + l * (a - p)` with `l ≥ 0` lies on `[p, a]`. -/
-theorem mem_segment_of_eq_mul {p a z : ℂ} {r l : ℝ} (hz : z ∈ ball p r) (hr : r ≤ ‖a - p‖) (hl : 0 ≤ l)
+private theorem mem_segment_of_eq_mul {p a z : ℂ} {r l : ℝ} (hz : z ∈ ball p r) (hr : r ≤ ‖a - p‖) (hl : 0 ≤ l)
     (h : z - p = l * (a - p)) : z ∈ segment ℝ p a :=
   mem_segment_iff_eq_mul.mpr ⟨l, hl, le_one_of_mem_ball hz hr hl h, h⟩
 
 /-- A point `z` of a disc about `p` is in the closure of the points of a set `S` in the disc if the points
 `z + ε * d`, `ε > 0`, are in `S`. -/
-theorem mem_closure_ball_inter {S : Set ℂ} {p z d : ℂ} {r : ℝ} (hz : z ∈ ball p r)
+private theorem mem_closure_ball_inter {S : Set ℂ} {p z d : ℂ} {r : ℝ} (hz : z ∈ ball p r)
     (h : ∀ ε : ℝ, 0 < ε → z + ε * d ∈ S) : z ∈ closure (ball p r ∩ S) := by
   have ht : Tendsto (fun ε : ℝ => z + ε * d) (𝓝[>] 0) (𝓝 z) := by
     have hc : Continuous fun ε : ℝ => z + ε * d := by fun_prop
@@ -326,4 +327,4 @@ theorem exists_two_sectors {p a b : ℂ} (ha : a ≠ p) (hb : b ≠ p) (hab : se
           rw [h1]
           linarith
 
-end Polygon.Jordan
+end Complex

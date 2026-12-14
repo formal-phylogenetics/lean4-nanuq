@@ -15,7 +15,7 @@ of the grove, cycle edges and cut edges, and the splits they define. The definit
   `isCutSplit_iff`, `isCycleSplit_iff_not_isCutSplit` (`cl:split-classes`).
 * `lemma26`: **Lemma 26**. `lemma27_imp`, `lemma27`: **Lemma 27**, its direction "only if", and the whole of it
   corrected: the direction "if" is false for cycles of size at least `5` (`not_lemma27_converse`).
-* `exists_incompatible_of_isCycleSplit` (lines 1274-1276).
+* `exists_incompatible_of_isCycleSplit` (`cl:cycle-incompatible`, lines 1274-1276), from Lemma 26.
 
 The proofs rest on the structure of the grove (`Nanuq/SplitSystems/GroveStructure.lean`) and on facts proved
 here: the splits of a binary tree are maximal with respect to compatibility (Lemma 26), and an arc of `N⁻` kept by a parent
@@ -1203,18 +1203,26 @@ theorem lemma27 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelO
 
 /-- **A cycle split is incompatible with a cycle split of another tree** (`cl:cycle-incompatible`, lines 1274-1276):
 "The equivalences in Lemma 26 imply that a split from a cycle edge in some `T ∈ 𝒢` is incompatible with some split from
-a cycle edge on some other tree in `𝒢`". -/
+a cycle edge on some other tree in `𝒢`". A cycle split is no cut split (`isCycleSplit_iff_not_isCutSplit`), so it fails
+(2) of Lemma 26, hence (3): some `s' ∈ 𝒮(N⁻)` is incompatible with it. Then `s'` fails (3), hence (2), so it is no cut
+split, and it is a cycle split. The statement leaves out "on some other tree", which follows since the splits of one
+tree are compatible (`compatible_of_isUnrootedTree`). -/
 theorem exists_incompatible_of_isCycleSplit (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
     {s : Split X} (hs : IsCycleSplit N s) : ∃ s', IsCycleSplit N s' ∧ ¬ s.Compatible s' := by
   have hsm := mem_minusSplits_of_isCycleSplit_or_isCutSplit (Or.inl hs)
   have hnc := (isCycleSplit_iff_not_isCutSplit hN hBin hLevel hsm).1 hs
+  -- `s` is no cut split, so (2) of Lemma 26 fails for it, and so does (3)
   obtain ⟨s', hs', hinc⟩ : ∃ s' ∈ minusSplits N, ¬ s.Compatible s' := by
     by_contra h3
     push Not at h3
     obtain ⟨c⟩ := nonempty_parentChoice hN
     have h32 := (lemma26 hN hBin hLevel hsm).out 3 2
     exact hnc ⟨c, h32.1 h3 c⟩
-  obtain ⟨-, -, -, e', -, c', -, -, -, hI', -⟩ := lemma27_imp hN hBin hLevel hsm hs' hinc
-  exact ⟨s', ⟨c', e', hI'⟩, hinc⟩
+  -- (3) of Lemma 26 fails for `s'`, so (2) does, and `s'` is no cut split
+  refine ⟨s', (isCycleSplit_iff_not_isCutSplit hN hBin hLevel hs').2 fun ⟨c, hc⟩ => hinc ?_, hinc⟩
+  have h2 : ∀ c' : N.ParentChoice, IsCutEdgeOf N c' s' := fun c' =>
+    isCutEdgeOf_of_mem_treeOfBlobs hN c' (mem_treeOfBlobs_of_isCutEdgeOf hN hBin hLevel hc)
+  have h23 := (lemma26 hN hBin hLevel hs').out 2 3
+  exact compatible_symm (h23.1 h2 s hsm)
 
 end Nanuq

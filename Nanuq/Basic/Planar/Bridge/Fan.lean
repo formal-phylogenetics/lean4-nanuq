@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.Topology.Connected.Basic
+public import Nanuq.Basic.Analysis.Convex.Topology
 
 /-!
 # Fans and strips beside a polygonal arc
@@ -17,23 +18,24 @@ complement of any set that meets the arc only along it, away from its ends (`fan
 
 ## Main definitions
 
-* `PlanarBridge.gap a b`: the anticlockwise angle from `a` to `b`, in `(0, 2π]`.
-* `PlanarBridge.fan c w ρ α β`: the points `c + t e^{iθ} w` with `0 < t < ρ` and `α < θ < β`.
+* `Complex.gap a b`: the anticlockwise angle from `a` to `b`, in `(0, 2π]`.
+* `Complex.fan c w ρ α β`: the points `c + t e^{iθ} w` with `0 < t < ρ` and `α < θ < β`.
 
 ## Main results
 
-* `PlanarBridge.eq_mul_exp_gap`: `b` is `a` turned by `gap a b` and scaled.
-* `PlanarBridge.gap_eq_sub`: gaps add up around a point.
-* `PlanarBridge.fan_subset_of_segment`: the fans on the right of a segment at its two ends lie in one region.
-* `PlanarBridge.exists_corner_fan`: the fan on the right of a corner of two segments.
-* `PlanarBridge.fan_subset_chain`: the fans on the right of a polygonal arc at its two ends lie in one region.
+* `Complex.eq_mul_exp_gap`, `Complex.eq_of_gap_eq`: `b` is `a` turned by `gap a b` and scaled.
+* `Complex.gap_eq_sub`: gaps add up around a point.
+* `Complex.gap_mul_mul`, `Complex.gap_mul_exp`: turning both directions keeps the gap; the gap from `x` to `x e^{iθ}`
+  is `θ`.
+* `Complex.fan_subset_chain`: the fans on the right of a polygonal arc at its two ends lie in one region. The fans on
+  the right of a segment at its two ends, and the fan on the right of a corner of two segments, link up along it.
 -/
 
 @[expose] public noncomputable section
 
 open Set Complex Filter Topology Metric
 
-namespace PlanarBridge
+namespace Complex
 
 /-! ### Angles -/
 
@@ -63,18 +65,22 @@ theorem gap_eq_of_arg_eq {a b : ℂ} (h : arg a = arg b) : gap a b = 2 * Real.pi
 
 theorem gap_self (a : ℂ) : gap a a = 2 * Real.pi := gap_eq_of_arg_eq rfl
 
-/-- The gap of an angle in `(0, 2π]`. -/
-theorem toIocMod_of_mem {x : ℝ} (h0 : 0 < x) (h1 : x ≤ 2 * Real.pi) : toIocMod Real.two_pi_pos 0 x = x :=
+end Complex
+
+namespace Real
+
+/-- An angle in `(0, 2π]` is its own representative modulo `2π` in `(0, 2π]`. -/
+theorem toIocMod_two_pi_of_mem {x : ℝ} (h0 : 0 < x) (h1 : x ≤ 2 * Real.pi) : toIocMod Real.two_pi_pos 0 x = x :=
   (toIocMod_eq_self _).2 ⟨h0, by simpa using h1⟩
 
-/-- The gap of an angle in `(-2π, 0]`. -/
-theorem toIocMod_of_mem' {x : ℝ} (h0 : -(2 * Real.pi) < x) (h1 : x ≤ 0) :
+/-- An angle in `(-2π, 0]` has the representative `x + 2π` modulo `2π` in `(0, 2π]`. -/
+theorem toIocMod_two_pi_of_mem_neg {x : ℝ} (h0 : -(2 * Real.pi) < x) (h1 : x ≤ 0) :
     toIocMod Real.two_pi_pos 0 x = x + 2 * Real.pi := by
   rw [toIocMod_eq_iff]
   exact ⟨⟨by linarith, by linarith⟩, -1, by simp⟩
 
 /-- An integer `k` with `k · 2π` strictly between `-2π` and `2π` is `0`. -/
-theorem int_eq_zero_of {k : ℤ} {x : ℝ} (h : x = k * (2 * Real.pi)) (h1 : -(2 * Real.pi) < x)
+theorem int_eq_zero_of_mul_two_pi {k : ℤ} {x : ℝ} (h : x = k * (2 * Real.pi)) (h1 : -(2 * Real.pi) < x)
     (h2 : x < 2 * Real.pi) : k = 0 := by
   have hp := Real.pi_pos
   have a : (k : ℝ) < 1 := by nlinarith
@@ -83,12 +89,16 @@ theorem int_eq_zero_of {k : ℤ} {x : ℝ} (h : x = k * (2 * Real.pi)) (h1 : -(2
   have b' : -1 < k := by exact_mod_cast b
   omega
 
+end Real
+
+namespace Complex
+
 /-- Two directions at the same gap from a third have the same argument. -/
 theorem arg_eq_of_gap_eq {a b c : ℂ} (h : gap a b = gap a c) : arg b = arg c := by
   obtain ⟨k, hk⟩ := exists_gap_eq a b
   obtain ⟨m, hm⟩ := exists_gap_eq a c
   have h1 : arg b - arg c = ((m - k : ℤ) : ℝ) * (2 * Real.pi) := by push_cast; linarith
-  have := int_eq_zero_of h1 (by linarith [neg_pi_lt_arg b, arg_le_pi c, neg_pi_lt_arg c, arg_le_pi b])
+  have := Real.int_eq_zero_of_mul_two_pi h1 (by linarith [neg_pi_lt_arg b, arg_le_pi c, neg_pi_lt_arg c, arg_le_pi b])
     (by linarith [neg_pi_lt_arg b, arg_le_pi c, neg_pi_lt_arg c, arg_le_pi b])
   rw [this] at h1
   simp at h1
@@ -141,8 +151,82 @@ theorem exists_int_of_mul_exp_eq {t τ θ φ : ℝ} {w : ℂ} (ht : 0 < t) (hτ 
   have := congrArg im hn
   simpa using this
 
+/-- The angle `θ ∈ (0, 2π]` is the anticlockwise angle from `x` to `y` iff it turns the argument of `x` into that of
+`y`, as angles. -/
+private theorem gap_eq_iff {x y : ℂ} {θ : ℝ} :
+    gap x y = θ ↔ θ ∈ Ioc 0 (2 * Real.pi) ∧ (arg y : Real.Angle) = (arg x : Real.Angle) + θ := by
+  unfold gap
+  rw [toIocMod_eq_iff, zero_add]
+  refine and_congr Iff.rfl ⟨fun ⟨k, hk⟩ => ?_, fun h => ?_⟩
+  · rw [← Real.Angle.coe_add, Real.Angle.angle_eq_iff_two_pi_dvd_sub]
+    exact ⟨k, by rw [zsmul_eq_mul] at hk; linarith⟩
+  · rw [← Real.Angle.coe_add, Real.Angle.angle_eq_iff_two_pi_dvd_sub] at h
+    obtain ⟨k, hk⟩ := h
+    exact ⟨k, by rw [zsmul_eq_mul]; linarith⟩
+
+/-- The anticlockwise angle from `x` turns the argument of `x` into that of `y`, as angles. -/
+private theorem coe_arg_eq_add_gap (x y : ℂ) : (arg y : Real.Angle) = (arg x : Real.Angle) + gap x y :=
+  (gap_eq_iff.1 rfl).2
+
+/-- The anticlockwise angle depends only on the difference of the arguments, as angles. -/
+private theorem gap_congr {x y x' y' : ℂ}
+    (h : (arg y' : Real.Angle) - arg x' = (arg y : Real.Angle) - arg x) : gap x' y' = gap x y := by
+  rw [gap_eq_iff]
+  refine ⟨gap_mem_Ioc x y, ?_⟩
+  have := coe_arg_eq_add_gap x y
+  rw [sub_eq_iff_eq_add] at h
+  rw [h, this]
+  abel
+
+/-- A positive factor of the second direction does not change the angle. -/
+theorem gap_ofReal_mul_right {r : ℝ} (hr : 0 < r) (x y : ℂ) : gap x (r * y) = gap x y := by
+  unfold gap
+  rw [arg_ofReal_mul hr]
+
+/-- A positive factor of the first direction does not change the angle. -/
+theorem gap_ofReal_mul_left {r : ℝ} (hr : 0 < r) (x y : ℂ) : gap (r * x) y = gap x y := by
+  unfold gap
+  rw [arg_ofReal_mul hr]
+
+/-- Turning both directions by the same angle keeps the angle between them. -/
+theorem gap_mul_mul {c x y : ℂ} (hc : c ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) : gap (c * x) (c * y) = gap x y := by
+  apply gap_congr
+  rw [arg_mul_coe_angle hc hx, arg_mul_coe_angle hc hy]
+  abel
+
+/-- The argument of `e^{iθ}` is `θ`, as an angle. -/
+private theorem coe_arg_exp_mul_I (θ : ℝ) : (arg (exp (θ * I)) : Real.Angle) = θ := by
+  rw [arg_exp_mul_I]
+  exact Real.Angle.coe_toIocMod _ _
+
+/-- The anticlockwise angle from `1` to `e^{iθ}` is `θ`, for `θ ∈ (0, 2π]`. -/
+private theorem gap_one_exp {θ : ℝ} (hθ : θ ∈ Ioc 0 (2 * Real.pi)) : gap 1 (exp (θ * I)) = θ := by
+  rw [gap_eq_iff]
+  refine ⟨hθ, ?_⟩
+  rw [coe_arg_exp_mul_I, arg_one, Real.Angle.coe_zero, zero_add]
+
+/-- The anticlockwise angle from `x` to `x e^{iθ}` is `θ`, for `θ ∈ (0, 2π]`. -/
+theorem gap_mul_exp {x : ℂ} (hx : x ≠ 0) {θ : ℝ} (hθ : θ ∈ Ioc 0 (2 * Real.pi)) :
+    gap x (x * exp (θ * I)) = θ := by
+  have h := gap_mul_mul hx one_ne_zero (exp_ne_zero (θ * I))
+  rw [mul_one] at h
+  rw [h, gap_one_exp hθ]
+
+/-- A direction at the angle `θ` from `x` is a positive multiple of `x e^{iθ}`. -/
+theorem eq_of_gap_eq {x y : ℂ} (hx : x ≠ 0) (hy : y ≠ 0) {θ : ℝ} (h : gap x y = θ) :
+    y = ((‖y‖ / ‖x‖ : ℝ) : ℂ) * (x * exp (θ * I)) := by
+  have hxn : 0 < ‖x‖ := norm_pos_iff.2 hx
+  have hyn : 0 < ‖y‖ := norm_pos_iff.2 hy
+  have hr : 0 < ‖y‖ / ‖x‖ := div_pos hyn hxn
+  apply ext_norm_arg
+  · rw [norm_mul, norm_mul, norm_exp_ofReal_mul_I, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
+    field_simp
+  · rw [arg_ofReal_mul hr, ← arg_coe_angle_eq_iff, arg_mul_coe_angle hx (exp_ne_zero _), coe_arg_exp_mul_I]
+    rw [← h]
+    exact coe_arg_eq_add_gap x y
+
 /-- `exp (θ i) = cos θ + i sin θ`, with real cosine and sine. -/
-theorem exp_mul_I_eq (θ : ℝ) : exp (θ * I) = (Real.cos θ : ℂ) + Real.sin θ * I := by
+private theorem exp_mul_I_eq (θ : ℝ) : exp (θ * I) = (Real.cos θ : ℂ) + Real.sin θ * I := by
   rw [exp_mul_I, ← ofReal_cos, ← ofReal_sin]
 
 /-! ### Fans -/
@@ -163,13 +247,13 @@ theorem mem_fan {c w z : ℂ} {ρ α β : ℝ} :
 theorem isPreconnected_fan (c w : ℂ) (ρ α β : ℝ) : IsPreconnected (fan c w ρ α β) :=
   (isPreconnected_Ioo.prod isPreconnected_Ioo).image _ (by fun_prop : Continuous _).continuousOn
 
-theorem fan_mono {c w : ℂ} {ρ ρ' α β : ℝ} (h : ρ ≤ ρ') : fan c w ρ α β ⊆ fan c w ρ' α β := by
+private theorem fan_mono {c w : ℂ} {ρ ρ' α β : ℝ} (h : ρ ≤ ρ') : fan c w ρ α β ⊆ fan c w ρ' α β := by
   intro z hz
   obtain ⟨t, ht, θ, hθ, rfl⟩ := mem_fan.1 hz
   exact mem_fan.2 ⟨t, ⟨ht.1, ht.2.trans_le h⟩, θ, hθ, rfl⟩
 
 /-- A fan of base `μ e^{iφ} w`, `μ > 0`, is a fan of base `w`, with the angles turned by `φ`. -/
-theorem fan_rebase (c w : ℂ) {μ : ℝ} (hμ : 0 < μ) (φ ρ α β : ℝ) :
+private theorem fan_rebase (c w : ℂ) {μ : ℝ} (hμ : 0 < μ) (φ ρ α β : ℝ) :
     fan c ((μ : ℂ) * exp (φ * I) * w) ρ α β = fan c w (ρ * μ) (α + φ) (β + φ) := by
   ext z
   simp only [mem_fan]
@@ -203,21 +287,17 @@ theorem eventually_mem_fan (c w : ℂ) {ρ κ : ℝ} (hρ : 0 < ρ) (hκ : 0 < �
   exact mem_fan_of_lt hr.1 (hr.2.trans_le (min_le_left _ _)) (hr.2.trans_le (min_le_right _ _))
 
 /-- A preconnected set in `Xᶜ` that meets the component of `z` lies in it. -/
-theorem subset_cc {X S : Set ℂ} {q z : ℂ} (hS : IsPreconnected S) (hSX : S ⊆ Xᶜ) (hq : q ∈ S)
+private theorem subset_cc {X S : Set ℂ} {q z : ℂ} (hS : IsPreconnected S) (hSX : S ⊆ Xᶜ) (hq : q ∈ S)
     (hqz : q ∈ connectedComponentIn Xᶜ z) : S ⊆ connectedComponentIn Xᶜ z := by
   rw [connectedComponentIn_eq hqz]
   exact hS.subset_connectedComponentIn hq hSX
-
-theorem isClosed_segment (a b : ℂ) : IsClosed (segment ℝ a b) := by
-  rw [segment_eq_image]
-  exact (isCompact_Icc.image (by fun_prop)).isClosed
 
 /-! ### The right side of a segment and of a corner -/
 
 /-- The right side of a segment from `a` to `b`, which `X` meets only along the segment away from its ends: the fan
 just clockwise of the segment at `a` and the fan just anticlockwise of it at `b` lie in one region of `Xᶜ`, linked by a
 thin strip along the segment. -/
-theorem fan_subset_of_segment {a b z : ℂ} (hab : a ≠ b) {X Z : Set ℂ} (hZ : IsClosed Z)
+private theorem fan_subset_of_segment {a b z : ℂ} (hab : a ≠ b) {X Z : Set ℂ} (hZ : IsClosed Z)
     (hX : X ⊆ segment ℝ a b ∪ Z) (hZs : Disjoint Z (openSegment ℝ a b))
     {ρa κa ρb κb : ℝ} (hρa : 0 < ρa) (hκa : 0 < κa) (hρb : 0 < ρb) (hκb : 0 < κb)
     (hB : fan b (a - b) ρb 0 κb ⊆ Xᶜ) (hz : fan a (b - a) ρa (-κa) 0 ⊆ connectedComponentIn Xᶜ z) :
@@ -336,7 +416,7 @@ theorem fan_subset_of_segment {a b z : ℂ} (hab : a ≠ b) {X Z : Set ℂ} (hZ 
 
 /-- The fan on the right of a corner: two segments `[a, p]` and `[p, b]` meeting only in `p`, and `X` near `p` only
 along them. The fan anticlockwise of `a - p` up to `b - p` misses `X`, and is the fan clockwise of `b - p`. -/
-theorem exists_corner_fan {p a b : ℂ} (ha : a ≠ p) (hb : b ≠ p) (hab : segment ℝ a p ∩ segment ℝ p b ⊆ {p})
+private theorem exists_corner_fan {p a b : ℂ} (ha : a ≠ p) (hb : b ≠ p) (hab : segment ℝ a p ∩ segment ℝ p b ⊆ {p})
     {X Z : Set ℂ} (hZ : IsClosed Z) (hpZ : p ∉ Z) (hX : X ⊆ segment ℝ a p ∪ segment ℝ p b ∪ Z) :
     ∃ ρ κ, 0 < ρ ∧ 0 < κ ∧ fan p (a - p) ρ 0 κ ⊆ Xᶜ ∧
       ∃ ρ', 0 < ρ' ∧ fan p (b - p) ρ' (-κ) 0 = fan p (a - p) ρ 0 κ := by
@@ -389,7 +469,7 @@ theorem exists_corner_fan {p a b : ℂ} (ha : a ≠ p) (hb : b ≠ p) (hab : seg
         simp only [ofReal_zero, zero_mul, exp_zero, mul_one]
         linear_combination -hτ
       obtain ⟨k, hk⟩ := exists_int_of_mul_exp_eq ht0 hτ0 ha0 this
-      have := int_eq_zero_of (x := θ) (k := k) (by linarith) (by linarith) (by linarith)
+      have := Real.int_eq_zero_of_mul_two_pi (x := θ) (k := k) (by linarith) (by linarith) (by linarith)
       rw [this] at hk
       simp at hk
       linarith
@@ -401,7 +481,7 @@ theorem exists_corner_fan {p a b : ℂ} (ha : a ≠ p) (hb : b ≠ p) (hab : seg
         push_cast
         linear_combination -hτ
       obtain ⟨k, hk⟩ := exists_int_of_mul_exp_eq ht0 (by positivity) ha0 this
-      have := int_eq_zero_of (x := θ - g) (k := k) (by linarith) (by linarith) (by linarith)
+      have := Real.int_eq_zero_of_mul_two_pi (x := θ - g) (k := k) (by linarith) (by linarith) (by linarith)
       rw [this] at hk
       simp at hk
       linarith
@@ -436,7 +516,7 @@ theorem fan_subset_chain {n : ℕ} (hn : 0 < n) (c : ℕ → ℂ) (hinj : ∀ j 
     refine fan_subset_of_segment hne
       (Z := Y ∪ ⋃ j ∈ {j | j < n ∧ j ≠ k}, segment ℝ (c j) (c (j + 1))) ?_ ?_ ?_ h1 h2 h3 h4 hB' hz'
     · exact hY.union (((Set.finite_Iio n).subset (t := {j | j < n ∧ j ≠ k}) fun j hj => hj.1).isClosed_biUnion
-        fun j _ => isClosed_segment _ _)
+        fun j _ => (isCompact_segment ℝ _ _).isClosed)
     · intro x hx
       rcases hX hx with h | h
       · simp only [mem_iUnion, mem_Iio] at h
@@ -512,7 +592,7 @@ theorem fan_subset_chain {n : ℕ} (hn : 0 < n) (c : ℕ → ℂ) (hinj : ∀ j 
       have hZc : IsClosed (Y ∪ ⋃ j ∈ {j | j < n ∧ j ≠ k ∧ j ≠ k + 1}, segment ℝ (c j) (c (j + 1))) :=
         hY.union (((Set.finite_Iio n).subset (t := {j | j < n ∧ j ≠ k ∧ j ≠ k + 1})
           fun j hj => hj.1).isClosed_biUnion
-          fun j _ => isClosed_segment _ _)
+          fun j _ => (isCompact_segment ℝ _ _).isClosed)
       have hpZ : c (k + 1) ∉ Y ∪ ⋃ j ∈ {j | j < n ∧ j ≠ k ∧ j ≠ k + 1}, segment ℝ (c j) (c (j + 1)) := by
         rintro (h | h)
         · refine hYd k (by omega) _ (right_mem_segment _ _ _) ?_ ?_ h
@@ -553,4 +633,4 @@ theorem fan_subset_chain {n : ℕ} (hn : 0 < n) (c : ℕ → ℂ) (hinj : ∀ j 
   have := step (n - 1) (by omega) ρa κa ρ' κ' h1 h2 hρ' hκ' (by rw [e]; exact hB) hz'
   rwa [e] at this
 
-end PlanarBridge
+end Complex

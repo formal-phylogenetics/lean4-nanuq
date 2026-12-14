@@ -42,7 +42,7 @@ theorem continuous_plMap (c : ℕ → ℂ) (k : ℕ) : Continuous (plMap c k) :=
 
 /-- On `[i, i + 1]` the parametrization runs along the segment `[c i, c (i + 1)]`: the earlier terms sum
 to `c i - c 0` and the later ones vanish. -/
-theorem plMap_eq {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i + 1)) :
+private theorem plMap_eq {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i + 1)) :
     plMap c k t = c i + (t - i) • (c (i + 1) - c i) := by
   have hsplit := Finset.sum_range_add_sum_Ico
     (fun l => (projIcc (0 : ℝ) 1 zero_le_one (t - l) : ℝ) • (c (l + 1) - c l)) (Nat.succ_le_of_lt hi)
@@ -64,7 +64,7 @@ theorem plMap_eq {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i +
   abel
 
 /-- At the integer time `j ≤ k` the parametrization is at the corner `c j`. -/
-theorem plMap_natCast {j : ℕ} (hj : j ≤ k) : plMap c k j = c j := by
+private theorem plMap_natCast {j : ℕ} (hj : j ≤ k) : plMap c k j = c j := by
   rcases hj.lt_or_eq with hj | rfl
   · rw [plMap_eq hj ⟨le_rfl, by linarith⟩]
     simp
@@ -76,11 +76,11 @@ theorem plMap_natCast {j : ℕ} (hj : j ≤ k) : plMap c k j = c j := by
       simp
 
 /-- At time `0` the parametrization is at the first corner. -/
-theorem plMap_zero : plMap c k 0 = c 0 := by
+private theorem plMap_zero : plMap c k 0 = c 0 := by
   simpa using plMap_natCast (c := c) (Nat.zero_le k)
 
 /-- The image of `[i, i + 1]` is the `i`-th segment. -/
-theorem image_plMap_Icc {i : ℕ} (hi : i < k) : plMap c k '' Icc (i : ℝ) (i + 1) = seg c i := by
+private theorem image_plMap_Icc {i : ℕ} (hi : i < k) : plMap c k '' Icc (i : ℝ) (i + 1) = seg c i := by
   rw [seg, segment_eq_image']
   ext x
   constructor
@@ -92,7 +92,7 @@ theorem image_plMap_Icc {i : ℕ} (hi : i < k) : plMap c k '' Icc (i : ℝ) (i +
     simp
 
 /-- A time of `[0, k]` is in some `[i, i + 1]`, `i < k`. -/
-theorem exists_mem_Icc (hk : 0 < k) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) k) : ∃ i < k, t ∈ Icc (i : ℝ) (i + 1) := by
+private theorem exists_mem_Icc (hk : 0 < k) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) k) : ∃ i < k, t ∈ Icc (i : ℝ) (i + 1) := by
   by_cases h : ⌊t⌋₊ < k
   · exact ⟨⌊t⌋₊, h, Nat.floor_le ht.1, (Nat.lt_floor_add_one t).le⟩
   · refine ⟨k - 1, by omega, ?_⟩
@@ -116,7 +116,7 @@ theorem image_plMap (hk : 0 < k) : plMap c k '' Icc (0 : ℝ) k = points c k := 
     exact ⟨t, ⟨(Nat.cast_nonneg i).trans ht.1, ht.2.trans hi'⟩, rfl⟩
 
 /-- On a nondegenerate segment, the parametrization is at its first end only at the time `i`. -/
-theorem eq_of_plMap_eq_left {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i + 1))
+private theorem eq_of_plMap_eq_left {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i + 1))
     (hne : c i ≠ c (i + 1)) (h : plMap c k t = c i) : t = i := by
   rw [plMap_eq hi ht, add_eq_left, smul_eq_zero] at h
   rcases h with h | h
@@ -125,7 +125,7 @@ theorem eq_of_plMap_eq_left {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i 
 
 /-- On a nondegenerate segment, the parametrization is at its second end only at the time
 `i + 1`. -/
-theorem eq_of_plMap_eq_right {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i + 1))
+private theorem eq_of_plMap_eq_right {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i : ℝ) (i + 1))
     (hne : c i ≠ c (i + 1)) (h : plMap c k t = c (i + 1)) : t = i + 1 := by
   rw [plMap_eq hi ht] at h
   have h' : (t - i) • (c (i + 1) - c i) = (1 : ℝ) • (c (i + 1) - c i) := by
@@ -134,7 +134,7 @@ theorem eq_of_plMap_eq_right {i : ℕ} (hi : i < k) {t : ℝ} (ht : t ∈ Icc (i
   linarith
 
 /-- Two times of `[0, k]` with the same point are equal, or are corners `a`, `b` with `c a = c b`. -/
-theorem plMap_eq_plMap (hinter : ∀ i < k, ∀ j < k, i ≠ j → seg c i ∩ seg c j ⊆ {c i, c (i + 1)})
+private theorem plMap_eq_plMap (hinter : ∀ i < k, ∀ j < k, i ≠ j → seg c i ∩ seg c j ⊆ {c i, c (i + 1)})
     (hne : ∀ i < k, c i ≠ c (i + 1)) {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) k) (ht : t ∈ Icc (0 : ℝ) k)
     (h : plMap c k s = plMap c k t) :
     s = t ∨ ∃ a ≤ k, ∃ b ≤ k, s = a ∧ t = b ∧ c a = c b := by
@@ -165,7 +165,7 @@ theorem plMap_eq_plMap (hinter : ∀ i < k, ∀ j < k, i ≠ j → seg c i ∩ s
   exact ⟨a, ha, b, hb, hsa, htb, hxa.symm.trans (h.trans hxb)⟩
 
 /-- The parametrization of a simple chain is injective on `[0, k]`. -/
-theorem IsSimple.injOn_plMap (h : IsSimple c k) : InjOn (plMap c k) (Icc (0 : ℝ) k) := by
+private theorem IsSimple.injOn_plMap (h : IsSimple c k) : InjOn (plMap c k) (Icc (0 : ℝ) k) := by
   intro s hs t ht hst
   rcases plMap_eq_plMap (fun i hi j hj hij => h.inter_subset i hi j hj hij)
     (fun i hi hc => by have := h.injOn (mem_Iic.2 hi.le) (mem_Iic.2 hi) hc; omega) hs ht hst with
@@ -174,7 +174,7 @@ theorem IsSimple.injOn_plMap (h : IsSimple c k) : InjOn (plMap c k) (Icc (0 : �
   · rw [h.injOn (mem_Iic.2 ha) (mem_Iic.2 hb) hab]
 
 /-- The parametrization of a simple closed chain is injective on `[0, k)`. -/
-theorem IsSimpleCycle.injOn_plMap (h : IsSimpleCycle c k) : InjOn (plMap c k) (Ico (0 : ℝ) k) := by
+private theorem IsSimpleCycle.injOn_plMap (h : IsSimpleCycle c k) : InjOn (plMap c k) (Ico (0 : ℝ) k) := by
   have hne : ∀ i < k, c i ≠ c (i + 1) := fun i hi hc => by
     rcases (Nat.succ_le_of_lt hi).lt_or_eq with hi' | hi'
     · have := h.injOn (mem_Iio.2 hi) (mem_Iio.2 hi') hc; omega

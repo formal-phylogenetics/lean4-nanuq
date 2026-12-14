@@ -507,8 +507,14 @@ theorem exists_cycleNetwork (hX : 4 ≤ Fintype.card X) (σ : Fin (Fintype.card 
   have := rot_spec (hσ x) hp
   omega
 
-/-- **The forward direction of Theorem 2**: a circular split system is consistent with an unrooted level-1 network:
-attach the taxa to a cycle in the circular order; on two or three taxa, to an edge or a star. -/
+/-- **The forward direction of Theorem 2**: a circular split system is consistent with an unrooted level-1 network. On
+four taxa or more, the source's proof: "We build the simple unrooted level-1 network `N` by attaching the leaves of `X` to
+a cycle respecting the order `σ`" (`exists_cycleNetwork`).
+
+Departure from the source: on two or three taxa the source's construction is the same, and its cycle is a double edge
+or a blob of three vertices, which the source's own conventions exclude ("the graphs and directed graphs we consider do
+not have multiple edges or arcs"; no "block or blob with less than four vertices"). There every split has a single taxon
+on one side, and the network is an edge or a star (`exists_isLevelOneNetwork_small`). -/
 theorem exists_isLevelOneNetwork_of_isCircularG (hX : 2 ≤ Fintype.card X) {S : Set (Split X)}
     (hS : IsCircularG S) :
     ∃ (n : ℕ) (N : UnrootedNetwork (Fin n) X), N.IsLevelOneNetwork ∧ S ⊆ N.networkSplits := by
@@ -523,10 +529,11 @@ theorem exists_isLevelOneNetwork_of_isCircularG (hX : 2 ≤ Fintype.card X) {S :
 
 /-- **Theorem 2** of Gambette et al. 2012, NANUQ's **Theorem 15** (`thm:gambette`, TeX lines 991-995): "Let `S` be a
 split system on a set `X` of taxa. Then `S` is circular if and only if there exists an unrooted level-1 network `N` such
-that `S ⊆ 𝒮(N)`", on at least two taxa. The forward direction is the source's: the taxa attached to a cycle in the
-circular order, or, on two or three taxa, to an edge or a star (`exists_isLevelOneNetwork_of_isCircularG`). The converse
-orders the taxa by a traversal of a spanning tree of `N` that goes around its cycles, where the source uses an
-outerplanar embedding (`isCircularG_of_isLevelOneNetwork`). -/
+that `S ⊆ 𝒮(N)`", on at least two taxa. The forward direction is the source's on four taxa or more, the taxa attached to
+a cycle in the circular order; on two or three taxa it departs from the source, with an edge or a star in place of a
+cycle that the source's conventions exclude (`exists_isLevelOneNetwork_of_isCircularG`). The converse orders the taxa by
+a traversal of a spanning tree of `N` that goes around its cycles, where the source uses an outerplanar embedding
+(`isCircularG_of_isLevelOneNetwork`). -/
 theorem theorem2 (hX : 2 ≤ Fintype.card X) (S : Set (Split X)) :
     IsCircularG S ↔
       ∃ (n : ℕ) (N : UnrootedNetwork (Fin n) X), N.IsLevelOneNetwork ∧ S ⊆ N.networkSplits := by

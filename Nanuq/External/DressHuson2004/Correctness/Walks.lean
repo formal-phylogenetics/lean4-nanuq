@@ -8,8 +8,10 @@ public import Nanuq.External.DressHuson2004.Correctness.Basic
 Walks of a map on `ℕ` as lists of darts (`DartWalk`), and a labelling `Φ` of the darts by sets of colours that is
 constant at each vertex and changes by the colour of an edge across it: along a walk `Φ` changes by the colours of its
 edges, so a walk has at least as many edges as colours separate its ends, and a walk with exactly that many edges uses
-each of these colours once and no other (the proof of Theorem 1 of Dress and Huson, "any path `P` from `v` to `w`,
-shortest or not, must use all colors from `C(v, w)`").
+each of these colours once and no other. The proof of Theorem 1 of Dress and Huson says the first of a splits graph
+with an isometric colouring ("any path `P` from `v` to `w`, shortest or not, must use all colors from `C(v, w)`"); here
+both follow from `Φ`, and give the isometric colouring in the proof of Theorem 3 in place of the source's "by
+induction" (the departure is described at `Sides`).
 
 * `DartWalk.append`, `DartWalk.reverse`, `DartWalk.congr_left`, `DartWalk.congr_right`: walks join, reverse, and start
   or end at any dart of their end vertices.

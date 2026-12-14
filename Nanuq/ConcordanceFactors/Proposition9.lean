@@ -9,7 +9,7 @@ public import PhyloNetwork.External.HuberEtAl2025.Theorem51
 /-!
 # Proposition 9 of NANUQ on binary level-1 networks
 
-The source takes its Proposition 9 (line 462) from its references [1, 3], and prints no proof. It is proved here, with
+The source takes its Proposition 9 (lines 688-710) from Baños 2019 (line 684), and prints no proof. It is proved here, with
 `Nanuq/ConcordanceFactors/Placement.lean`, for the network multispecies coalescent at any `0 ≤ ρ ≤ 1`, on binary level-1 networks, so
 that Theorem 36 (`Nanuq/Algorithm/Theorem36.lean`) does not have it as a hypothesis.
 
@@ -842,7 +842,7 @@ theorem exists_cycle_of_not_isTreelike (hN : N.IsPhylogenetic) (hBin : N.IsBinar
 
 /-- **What a `4₁`-cycle is, in terms of blocks.** On a binary level-1 network, a set of four taxa has no cut-edge
 split on its induced network if and only if its taxa are in distinct blocks at a blob with a reticulation, with
-exactly one of them below the reticulation. This is the description by contraction of the source (lines 455-461) with
+exactly one of them below the reticulation. This is the description by contraction of the source (lines 683-689) with
 no contraction: four taxa in distinct blocks are four pendant parts around the cycle of the blob. -/
 theorem not_isTreelike_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) {q : Finset X}
     (hq : #q = 4) :
@@ -1488,7 +1488,7 @@ theorem isStrictMin_of_not_groveDisplays (hN : N.IsPhylogenetic) (hBin : N.IsBin
 
 /-- **Proposition 9 of NANUQ** (`prop:CF`), parts 1 and 3, on binary level-1 networks, for the network
 multispecies coalescent with any `0 ≤ ρ ≤ 1` and any valid parameters. The source prints no proof: it takes the
-proposition from its references [1, 3] (line 462). The proof here is the placement calculus of `Nanuq/ConcordanceFactors/Placement.lean`.
+proposition from Baños 2019 (line 684). The proof here is the placement calculus of `Nanuq/ConcordanceFactors/Placement.lean`.
 
 Part 2 is `proposition9_part2`, in `Nanuq/ConcordanceFactors/Proposition9Part2.lean`, which Theorem 36 does not use.
 

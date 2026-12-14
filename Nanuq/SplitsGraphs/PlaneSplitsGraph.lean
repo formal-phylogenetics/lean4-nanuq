@@ -9,9 +9,9 @@ public import Nanuq.SplitSystems.Splits
 
 The definitions of the second half of the section "Splits graphs from the network quartet distance" (lines 1313-1446).
 
-* `splitToHRS`: the splits of `X` (line 901) are the splits of Huson, Rupp, Scornavacca 2010 (their Definition 5.2.1),
-  both being the unordered pairs `{A, Aᶜ}` of two nonempty complementary sets, and compatible for both in the same
-  cases (`compatible_splitToHRS`).
+* `splitToHRS`: the splits of `X` (lines 899-900) are the splits of Huson, Rupp, Scornavacca 2010 (their Definition
+  5.2.1), both being the unordered pairs `{A, Aᶜ}` of two nonempty complementary sets, and compatible for both in the
+  same cases (`compatible_splitToHRS`).
 * `IsOuterLabelledPlanarSplitsGraph`: a splits graph (lines 1319-1322, the split networks of Huson, Rupp, Scornavacca
   2010, `External.HusonRuppScornavacca2010.IsSplitNetwork`, read through `splitToHRS`) drawn in the plane, with its
   labelled vertices in the frontier (lines 1332-1336).
@@ -35,13 +35,13 @@ The definitions of the second half of the section "Splits graphs from the networ
 * **A blob is a class of edges.** Two edges on a common cycle are in the same blob, and a blob is a class of the
   transitive closure of this relation; an edge on no cycle, a bridge, is in no blob ("this edge is not in any blob",
   Lemma 28 (1)). Two cycles sharing only a vertex are different blobs ("if two blobs in `G` shared a vertex they would
-  be collapsed to a single node in the tree of blobs", line 1586).
+  be collapsed to a single node in the tree of blobs", line 1588).
 * **The tree of blobs is given by the sides of its splits**, as the library's trees and `Phylogenetics.treeOfBlobs`:
   contracting the blobs leaves the bridges as edges, and a bridge splits the taxa by the two components it leaves. The
   tree of blobs of a splits graph is a phylogenetic `X`-tree (no unlabelled vertex of degree at most two: such a vertex
   would leave two bridges with the same split, while the colour of a bridge is the only colour of its edge class), and
   an `X`-tree is determined by its splits (the splits-equivalence theorem of Buneman), so Corollary 31 compares the
-  sides.
+  sides. This reading is argued in prose only.
 -/
 
 @[expose] public noncomputable section
@@ -57,7 +57,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {W : Type*}
 
 /-! ### The splits of Huson, Rupp and Scornavacca -/
 
-/-- The splits of `X` (line 901) are the splits of Huson, Rupp and Scornavacca (Definition 5.2.1): both are the
+/-- The splits of `X` (lines 899-900) are the splits of Huson, Rupp and Scornavacca (Definition 5.2.1): both are the
 unordered pairs `{A, Aᶜ}` of two nonempty complementary sets of taxa. -/
 def splitToHRS : Split X ≃ External.HusonRuppScornavacca2010.Split X where
   toFun s := ⟨s.1, s.2⟩
@@ -81,7 +81,13 @@ theorem compatible_splitToHRS {s t : Split X} : (splitToHRS s).Compatible (split
 colored by exactly one of the splits, with each split possibly coloring multiple edges. Deleting all edges with a common
 color leaves two connected components, with taxon labels on the components giving the split sets" (lines 1319-1322), the
 split network `(G, σ, lab)` of Huson, Rupp, Scornavacca 2010 representing `S`, its splits read as theirs (`splitToHRS`);
-drawn in the plane by `D`; and outer-labelled: "the labelled vertices are in the frontier" (lines 1335-1336). -/
+drawn in the plane by `D`; and outer-labelled: "the labelled vertices are in the frontier" (lines 1335-1336).
+
+The definition is that of the source the paper cites for the term (lines 1313-1314), Huson, Rupp and Scornavacca's
+Definition 5.5.3 through Definition 5.5.1, which is stronger than the paper's paraphrase: the graph is connected and
+bipartite, and the colouring isometric (the shortest walks between two vertices use distinct colours, the same set for
+all of them). Proposition 30 uses the source's contraction lemma, Lemma 5.10.1 (line 1397), which is stated for this
+class, and the minimum of Definition 29 is taken over it. -/
 structure IsOuterLabelledPlanarSplitsGraph [Finite W] (S : Set (Split X)) (G : SimpleGraph W) (σ : Sym2 W → Split X)
     (lab : X → W) (D : G.PlaneDrawing) : Prop where
   splitNetwork : IsSplitNetwork G (splitToHRS ∘ σ) lab (splitToHRS '' S)

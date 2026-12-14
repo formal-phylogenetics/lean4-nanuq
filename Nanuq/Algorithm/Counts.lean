@@ -5,12 +5,15 @@ public import Tinnik.Algorithms.Counts
 /-!
 # NANUQ: the running time
 
-The source (lines 1780-1791): "To analyze the running time for this algorithm, suppose `|X| = n` and the input set contains `m` trees. First note that tallying displayed quartets in Step 1 can be done in time `O(n⁴ m)` [...]. The hypothesis tests for Step 2 are performed in
+The source (lines 1705-1718): "To analyze the running time for this algorithm, suppose `|X| = n` and the input set contains `m` trees. First note that tallying displayed quartets in Step 1 can be done in time `O(n⁴ m)` [...]. The hypothesis tests for Step 2 are performed in
 constant time for each set of 4 taxa, for a total of `O(n⁴)`. Step 3 [...] an additional time of `O(n⁴)`. The NeighborNet algorithm in Step 4 takes time `O(n³)` [6]. Since NeighborNet can produce positive weights for all `O(n²)` splits consistent with some circular ordering of the taxa,
 results from [7] show that the time for the Circular Network Algorithm in Step 5 is `O(n⁴)`. Thus the total time for NANUQ is `O(n⁴ m)`."
 
-Steps 1 to 3 are counted as in TINNiK (`Tinnik.card_tabulation`, `Tinnik.sum_step2_statistics`, `Tinnik.sum_distance_incidences`). NeighborNet and the Circular Network algorithm are not formalized (the module's README): Steps 4 and 5 are costs `nn`, `cn` from their references, bounded as the source
-says. What is proved of them is the count of splits, `card_circularSplits_le`.
+Steps 1 to 3 are counted as in TINNiK (`Tinnik.card_tabulation`, `Tinnik.sum_step2_statistics`,
+`Tinnik.sum_distance_incidences`). NeighborNet and the Circular Network Algorithm are defined
+(`External.BryantMoulton2004.IsNeighborNetRun`, `External.DressHuson2004.run`) with no model of their running times:
+Steps 4 and 5 enter as costs `nn`, `cn`, bounded as the source says from its references. What is proved of them is the
+count of splits, `card_circularSplits_le`.
 -/
 
 @[expose] public noncomputable section

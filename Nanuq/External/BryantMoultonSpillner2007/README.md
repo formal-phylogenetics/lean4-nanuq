@@ -36,14 +36,16 @@ Every statement is proved. The proofs are in helper modules, in the namespace `B
 | [`Reduction.lean`](Reduction.lean) | Propositions 4.3 (`prop4_3`) and 4.4 (`prop4_4`) |
 | [`Merge.lean`](Merge.lean) | Proposition 4.5 (`prop4_5_i`, `prop4_5_ii`) |
 | [`Theorem48.lean`](Theorem48.lean) | Lemma 4.7 (`lemma4_7`) and Theorem 4.8 for the elements of an ordering (`theorem4_8_list`) |
-| [`Selection.lean`](Selection.lean) | Proposition 4.6 with Corollary 4.9 (`exists_adjacent_clusters`), as one induction on the clusters of two nodes |
+| [`Selection.lean`](Selection.lean) | the distance between the clusters (`dBar`), Proposition 4.6 (`prop4_6`), Corollary 4.9 (`corollary4_9`), and the two together as the proof of Proposition 4.10 uses them (`exists_adjacent_clusters`) |
 | [`Proposition410.lean`](Proposition410.lean) | Proposition 4.10 (`prop4_10`) |
 | [`Theorem42.lean`](Theorem42.lean) | the induction of Theorem 4.2 on the derivation of `FindOrdering` (`findOrdering_lcompat`) |
 
 Beyond the repair of Theorem 4.8 below: Proposition 4.3 also checks the triangle inequality for the reduced distance,
 which the characterization of Chepoi and Fichet asks and the source leaves out; for Case 2 of Proposition 4.10, where
-the source writes "a similar argument", the argument is the comparison `Q̂(y₁, y₄) ≤ Q̂(y₂, y₃)`; and Proposition 4.5,
-for which the source points to "convexity arguments, or [...] Propositions 4.3 and 4.4", is proved that way.
+the source writes "a similar argument", the argument is the comparison `Q̂(y₁, y₄) ≤ Q̂(y₂, y₃)`, and its case of four
+nodes, which the source leaves out (it takes `n ≥ 5`), is handled: there `y₁` and `y₄` are neighbours on the circle,
+and the new ordering `y₂, y₁, y₄, y₃` is the reversal of a rotation of `Θ`; and Proposition 4.5, for which the source
+points to "convexity arguments, or [...] Propositions 4.3 and 4.4", is proved that way.
 
 ## The proof of Theorem 4.2
 
@@ -53,20 +55,25 @@ the derivation of `FindOrdering`, which follows the recursion of the procedure.
 * Reduction (Section 4.1). Proposition 4.3: the reduced distance is compatible with the reduced ordering
   `u, v, y₄, …, yₙ`. It checks Kalmanson's inequalities `d'(z₁, z₃) + d'(z₂, z₄) ≥ d'(z₁, z₂) + d'(z₃, z₄)`,
   `d'(z₁, z₃) + d'(z₂, z₄) ≥ d'(z₁, z₄) + d'(z₂, z₃)` on four nodes in order, which characterize the distances
-  compatible with an ordering (Chepoi, Fichet 1998, the source's [12]). Proposition 4.4: the expanded ordering is
-  compatible with `ω`, by the expression of the weight of a split compatible with an ordering as a combination of
-  four distances, `2ω'(S') = d'(z₁, z_j) + d'(z_{j-1}, z_{n-1}) - d'(z₁, z_{j-1}) - d'(z_j, z_{n-1})`, in five cases,
-  the third using `α + β > 0`. Both facts on the distances compatible with an ordering, the characterization and the
-  weights as second differences, are those of lean4-brooqs-k's `BrooqsK/Kalmanson/Circular/`
-  (`circularSplit_representation_unique`, `sum_splitWeights_containing`), for one cyclic order; the argument can be
-  reused, with attribution.
+  compatible with an ordering, with the symmetry, the zero diagonal and the triangle inequality (Chepoi, Fichet 1998,
+  the source's [12]). Proposition 4.4: the expanded ordering is compatible with `ω`, by the expression of the weight
+  of a split compatible with an ordering as a combination of four distances,
+  `2ω'(S') = d'(z₁, z_j) + d'(z_{j-1}, z_{n-1}) - d'(z₁, z_{j-1}) - d'(z_j, z_{n-1})`, in five cases, the third using
+  `α + β > 0`. The characterization ([`BMS.compat_iff_kal`](Kalmanson.lean)), which the source cites with no proof, is
+  proved by the formalization's argument; the weights as second differences ([`BMS.rep_sw`](Kalmanson.lean)) follow
+  the argument of `sum_splitWeights_containing` of lean4-brooqs-k (`BrooqsK/Kalmanson/Circular/`), for one cyclic
+  order; and the uniqueness of the weights comes from Bandelt, Dress 1992
+  (`External.BandeltDress1992.eq_of_splitDist_eq_of_isCircular`, through [`BMS.isRun_or_sdiff`](Kalmanson.lean)).
 * Selection (Section 4.2). Proposition 4.5: replacing two neighbours `x₁, x₂` of a compatible ordering by a node at the
   distances `λ d(x₁, ·) + (1 - λ) d(x₂, ·)` keeps the distance circular, and an ordering compatible with the new
   distance gives one compatible with the old, with `x₁, x₂` or `x₂, x₁` in its place. Proposition 4.6: the distance
-  between clusters is circular, by Proposition 4.5 with `λ = 1/2`, once for each cluster of two nodes. Lemma 4.7: the
+  between clusters is circular, and an ordering of the clusters compatible with it, each cluster read in one of its
+  two orders, is an ordering of the nodes compatible with the distance, by Proposition 4.5 with `λ = 1/2`, once for
+  each cluster of two nodes. Lemma 4.7: the
   signs of `λ(S) = ∑_{l < r} Q_S(x_l, x_{l+1}) - (r - 1) Q_S(x₁, x_r)` on the split metrics, by the cases of the source's
   Tables 1 and 2. Theorem 4.8 and Corollary 4.9: the two clusters selected by (3) of Bryant, Moulton, Spillner 2007
-  are adjacent in an ordering compatible with the distance between clusters. Proposition 4.10: the two nodes selected
+  begin an ordering of the clusters compatible with the distance between clusters, by Theorem 4.8 for that distance on
+  the clusters. Proposition 4.10: the two nodes selected
   by (4) of Bryant, Moulton, Spillner 2007 can be made adjacent, in two cases, by the same kind of computation on split
   metrics.
 

@@ -5,10 +5,11 @@ public import Nanuq.External.DressHuson2004.Correctness.Path
 /-!
 # The step of the induction: the isometric colouring and the blobs
 
-One step of Algorithm 4 keeps the sides of the splits (`Sides`), so the colouring stays isometric: the source's proof
-of Theorem 3, "Claim: `G_t` is a splits graph with isometric coloring". It also keeps the blobs of NANUQ's Lemma 28:
-"Then any two edges colored by the same split lie in the same blob, as do frontier edges coloring incompatible
-splits".
+One step of Algorithm 4 keeps the sides of the splits (`Sides`), so the colouring stays isometric, the source's
+"Claim: `G_t` is a splits graph with isometric coloring" in the proof of Theorem 3, argued through the sides in place of
+the source's "clearly" and "by induction" (the departure is described at `Sides`). It also keeps the blobs of NANUQ's
+Lemma 28, facts about the algorithm that the source does not state: "Then any two edges colored by the same split lie
+in the same blob, as do frontier edges coloring incompatible splits".
 
 ## The sides after the ladder
 
@@ -16,8 +17,10 @@ The side `S'(x₁)` of `s` holds exactly the vertices `u_1, …, u_g` of the pat
 λ(x_q)`: the splits being processed by decreasing `|S'(x₁)|`, the darts at `u_{j+1}` between `rev d_j` and `d_{j+1}`
 are the edges `f_x`, `x_p < x < x_q` (`PathFacts.skip`, `PathFacts.aleaf`). The new sides `Φ'` are those of the vertex
 of `M` below (`u_{j+1}` for `u'_{j+1}`), with `s` added on that side. Every edge then changes `Φ'` by its colour. A walk
-with as many edges as splits separate its ends (the source: "Consider the set of shortest paths `U` from `v` to `w` in
-`G_{t-1}`") is found in three cases:
+with as many edges as splits separate its ends is found in three cases. The first two, both ends on one side of `s`,
+are the source's "If `v` and `w` lie in the same connected component of `G_t`, then clearly
+`d_{G_t}(v, w) = |C_t(v, w)|`", for which it gives no argument; the arguments are the formalization's. The third is
+the source's construction ("Consider the set of shortest paths `U` from `v` to `w` in `G_{t-1}`").
 
 * both ends off `S'(x₁)`: a shortest walk of `G_{t-1}` between the vertices below meets no labelled vertex `λ(x)` in its
   inside, and moves to the copy (`u'_j` for `u_j`, `e'_j` for `e_j`, the edges `l` at `u'_j`);
@@ -2050,7 +2053,10 @@ private theorem blob_pair_step' (hI : Inv σ T st) (hS : StepHyp σ T s)
 
 /-- **The sides after the step**: the colouring stays isometric. The sides are those of the vertex below, with `s` on
 `S'(x₁)` (`newSides`); a walk between two vertices with as many edges as splits separate them is found in the three
-cases of the module docstring (`walk_off_off`, `walk_on_on`, `walk_on_off`). -/
+cases of the module docstring: both ends on one side of `s` (`walk_off_off`, `walk_on_on`), in place of the source's
+"clearly", and the ends on the two sides (`walk_on_off`), the source's construction. With the lower bound that the
+sides give every walk, this takes the place of the source's "by induction, no shortest path from `v` to `w` in `G_t`
+can use other colors" (the departure is described at `Sides`). -/
 theorem sides_step (h3 : 3 ≤ Fintype.card X) (hI : Inv σ T st) (hS : StepHyp σ T s) :
     ∃ Φ, Sides σ (insert s T) (step σ st s) Φ := by
   obtain ⟨seg, hseg⟩ := hI.outer

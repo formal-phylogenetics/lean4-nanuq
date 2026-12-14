@@ -6,7 +6,7 @@ public import Nanuq.Basic.Planar.Realization.Geometry
 /-!
 # Adding an edge to a drawing
 
-`RealizationAux.insertArc` draws a new edge `uv` of `H ⊔ edge u v` as a given arc, possibly moving the point of an
+`insertArc` draws a new edge `uv` of `H ⊔ edge u v` as a given arc, possibly moving the point of an
 isolated vertex. Two cases are used: a pendant edge to an isolated vertex `v`, drawn as a short segment from `u` in a
 free direction, with `v` moved to its end (`exists_leaf`); and an edge between two vertices whose corners lie on one
 face, drawn inside the face (`exists_chord`). Both keep the other arcs, so the directions of the old darts, and both
@@ -16,42 +16,42 @@ avoid a ray from the origin that the drawing meets only at the origin.
 @[expose] public noncomputable section
 
 open Set Complex Metric SimpleGraph
-open scoped Classical
 
-namespace RealizationAux
+namespace SimpleGraph.PlaneDrawing
 
 variable {V : Type*} {H : SimpleGraph V}
 
 /-- `u` and `v` are adjacent in `H ⊔ edge u v`. -/
-theorem adj_sup_edge {u v : V} (huv : u ≠ v) : (H ⊔ edge u v).Adj u v :=
+theorem _root_.SimpleGraph.adj_sup_edge {u v : V} (huv : u ≠ v) : (H ⊔ edge u v).Adj u v :=
   (sup_adj _ _ _ _).2 (Or.inr ((edge_adj _ _ _ _).2 ⟨Or.inl ⟨rfl, rfl⟩, huv⟩))
 
 /-- The interior of an edge lies in the drawing. -/
-theorem inner_subset_points (D : H.PlaneDrawing) {e : Sym2 V} (he : e ∈ H.edgeSet) :
+private theorem inner_subset_points (D : H.PlaneDrawing) {e : Sym2 V} (he : e ∈ H.edgeSet) :
     (D.arc e).inner ⊆ D.points := fun _ hz =>
   Or.inr (mem_biUnion he (Set.sdiff_subset hz))
 
 /-- The arc of an edge lies in the drawing. -/
-theorem carrier_subset_points (D : H.PlaneDrawing) {e : Sym2 V} (he : e ∈ H.edgeSet) :
+private theorem carrier_subset_points (D : H.PlaneDrawing) {e : Sym2 V} (he : e ∈ H.edgeSet) :
     (D.arc e).carrier ⊆ D.points := fun _ hz => Or.inr (mem_biUnion he hz)
 
 /-- The point of a vertex lies in the drawing. -/
 theorem pos_mem_points (D : H.PlaneDrawing) (w : V) : D.pos w ∈ D.points := Or.inl ⟨w, rfl⟩
 
 /-- A point of an arc is an inner point or an end. -/
-theorem mem_or_eq_of_mem_carrier (A : PolygonalArc) {z : ℂ} (hz : z ∈ A.carrier) :
+private theorem mem_or_eq_of_mem_carrier (A : PolygonalArc) {z : ℂ} (hz : z ∈ A.carrier) :
     z ∈ A.inner ∨ z = A.start ∨ z = A.finish := by
   by_cases h : z = A.start ∨ z = A.finish
   · exact Or.inr h
   · exact Or.inl ⟨hz, by simpa using h⟩
 
 /-- An edge of `H` is not a pair that is no edge of `H`. -/
-theorem ne_of_mem_of_notMem' {e e' : Sym2 V} (he : e ∈ H.edgeSet) (he' : e' ∉ H.edgeSet) : e ≠ e' :=
+private theorem ne_of_mem_of_notMem' {e e' : Sym2 V} (he : e ∈ H.edgeSet) (he' : e' ∉ H.edgeSet) : e ≠ e' :=
   fun h => he' (h ▸ he)
 
+open scoped Classical in
 /-- The drawing of `H ⊔ edge u v` that draws the new edge as the arc `A`, with the points `pos'`, which agree with
 those of `D` at the ends of the edges of `H`. -/
-def insertArc (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (hn : s(u, v) ∉ H.edgeSet) (pos' : V → ℂ)
+private def insertArc (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (hn : s(u, v) ∉ H.edgeSet) (pos' : V → ℂ)
     (A : PolygonalArc) (h₁ : Function.Injective pos') (h₂ : ∀ e ∈ H.edgeSet, e.map pos' = e.map D.pos)
     (h₃ : A.start = pos' u) (h₄ : A.finish = pos' v) (h₅ : ∀ w, pos' w ∉ A.inner)
     (h₆ : ∀ e ∈ H.edgeSet, ∀ w, pos' w ∉ (D.arc e).inner)
@@ -87,8 +87,9 @@ variable (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (hn : s(u, v) ∉ H.edge
   {h₈ : ∀ e ∈ H.edgeSet, Disjoint (D.arc e).inner A.carrier}
 
 /-- The drawing with the new arc lies in the old drawing, the new points of the vertices and the new arc. -/
-theorem points_insertArc_subset :
+private theorem points_insertArc_subset :
     (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).points ⊆ range pos' ∪ D.points ∪ A.carrier := by
+  classical
   rintro z (hz | hz)
   · exact Or.inl (Or.inl hz)
   · simp only [mem_iUnion] at hz
@@ -103,8 +104,10 @@ theorem points_insertArc_subset :
       exact Or.inr hz
 
 /-- The old darts keep their directions. -/
-theorem dir_insertArc_old (x : (H ⊔ edge u v).Dart) (hx : x.edge ∈ H.edgeSet) (hpos : pos' x.fst = D.pos x.fst) :
+private theorem dir_insertArc_old (x : (H ⊔ edge u v).Dart) (hx : x.edge ∈ H.edgeSet)
+    (hpos : pos' x.fst = D.pos x.fst) :
     (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).dir x = D.dir ⟨x.toProd, hx⟩ := by
+  classical
   have harc : (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).arc x.edge = D.arc x.edge :=
     Function.update_of_ne (ne_of_mem_of_notMem' hx hn) _ _
   unfold SimpleGraph.PlaneDrawing.dir
@@ -114,8 +117,9 @@ theorem dir_insertArc_old (x : (H ⊔ edge u v).Dart) (hx : x.edge ∈ H.edgeSet
   rfl
 
 /-- The dart `(u, v)` of the new edge leaves `u` in the direction of the new arc. -/
-theorem dir_insertArc_uv (x : (H ⊔ edge u v).Dart) (hx : x.toProd = (u, v)) :
+private theorem dir_insertArc_uv (x : (H ⊔ edge u v).Dart) (hx : x.toProd = (u, v)) :
     (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).dir x = A.startDir := by
+  classical
   have he : x.edge = s(u, v) := by rw [Dart.edge, hx]
   have harc : (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).arc x.edge = A := by
     rw [he]; exact Function.update_self _ _ _
@@ -126,8 +130,9 @@ theorem dir_insertArc_uv (x : (H ⊔ edge u v).Dart) (hx : x.toProd = (u, v)) :
   rw [hf, ite_eq_left h₃]
 
 /-- The dart `(v, u)` of the new edge leaves `v` in the direction of the new arc run backwards. -/
-theorem dir_insertArc_vu (x : (H ⊔ edge u v).Dart) (hx : x.toProd = (v, u)) :
+private theorem dir_insertArc_vu (x : (H ⊔ edge u v).Dart) (hx : x.toProd = (v, u)) :
     (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).dir x = A.reverse.startDir := by
+  classical
   have he : x.edge = s(u, v) := by rw [Dart.edge, hx]; exact Sym2.eq_swap
   have harc : (insertArc D huv hn pos' A h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈).arc x.edge = A := by
     rw [he]; exact Function.update_self _ _ _
@@ -141,51 +146,22 @@ end InsertArc
 
 /-! ### Finite unions of segments -/
 
-/-- The union of two finite unions of segments is one. -/
-theorem isSegmentUnion_union {X Y : Set ℂ} (hX : X.IsSegmentUnion) (hY : Y.IsSegmentUnion) :
-    (X ∪ Y).IsSegmentUnion := by
-  obtain ⟨S, rfl⟩ := hX
-  obtain ⟨T, rfl⟩ := hY
-  exact ⟨S ∪ T, by rw [Finset.set_biUnion_union]⟩
-
-/-- A finite union of finite unions of segments is one. -/
-theorem isSegmentUnion_biUnion {ι : Type*} (s : Finset ι) (f : ι → Set ℂ)
-    (h : ∀ i ∈ s, (f i).IsSegmentUnion) : (⋃ i ∈ s, f i).IsSegmentUnion := by
-  induction s using Finset.induction_on with
-  | empty => exact ⟨∅, by simp⟩
-  | insert a s ha ih =>
-    rw [Finset.set_biUnion_insert]
-    exact isSegmentUnion_union (h a (Finset.mem_insert_self a s))
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
-/-- A segment is a finite union of segments. -/
-theorem isSegmentUnion_segment (a b : ℂ) : (segment ℝ a b).IsSegmentUnion := ⟨{(a, b)}, by simp⟩
-
-/-- The point set of a polygonal arc is a finite union of segments. -/
-theorem isSegmentUnion_carrier (γ : PolygonalArc) : γ.carrier.IsSegmentUnion := by
-  have : γ.carrier = ⋃ i ∈ (Finset.univ : Finset (Fin γ.n)), γ.seg i := by simp [PolygonalArc.carrier]
-  rw [this]
-  exact isSegmentUnion_biUnion _ _ fun i _ => isSegmentUnion_segment _ _
-
 /-- The point set of a drawing is a finite union of segments, the points of the vertices being degenerate segments. -/
-theorem isSegmentUnion_points [Finite V] (D : H.PlaneDrawing) : D.points.IsSegmentUnion := by
-  have := Fintype.ofFinite V
-  have hfin : H.edgeSet.Finite := Set.toFinite _
-  have hr : range D.pos = ⋃ w ∈ (Finset.univ : Finset V), segment ℝ (D.pos w) (D.pos w) := by
-    ext z; simp [segment_same, eq_comm]
-  have he : (⋃ e ∈ H.edgeSet, (D.arc e).carrier) = ⋃ e ∈ hfin.toFinset, (D.arc e).carrier := by
-    simp
+private theorem isSegmentUnion_points [Finite V] (D : H.PlaneDrawing) : D.points.IsSegmentUnion := by
+  have hr : range D.pos = ⋃ w ∈ (univ : Set V), ({D.pos w} : Set ℂ) := by
+    ext z
+    simp [eq_comm]
   unfold SimpleGraph.PlaneDrawing.points
-  rw [hr, he]
-  exact isSegmentUnion_union (isSegmentUnion_biUnion _ _ fun _ _ => isSegmentUnion_segment _ _)
-    (isSegmentUnion_biUnion _ _ fun e _ => isSegmentUnion_carrier _)
+  rw [hr]
+  exact (Set.isSegmentUnion_biUnion (toFinite _) fun w _ => Set.isSegmentUnion_singleton _).union
+    (Set.isSegmentUnion_biUnion (toFinite _) fun e _ => (D.arc e).isSegmentUnion_carrier)
 
 /-! ### A pendant edge -/
 
 /-- A point of the segment from `a` to `a + s ζ`, `s > 0`, is `a` or `a + t ζ` with `0 < t ≤ s`. -/
-theorem segment_param {a ζ z : ℂ} {s : ℝ} (hs : 0 < s) (hz : z ∈ segment ℝ a (a + s * ζ)) :
+private theorem segment_param {a ζ z : ℂ} {s : ℝ} (hs : 0 < s) (hz : z ∈ segment ℝ a (a + s * ζ)) :
     z = a ∨ ∃ t : ℝ, 0 < t ∧ t ≤ s ∧ z = a + t * ζ := by
-  obtain ⟨θ, ⟨hθ0, hθ1⟩, rfl⟩ := mem_segment_iff'.1 hz
+  obtain ⟨θ, ⟨hθ0, hθ1⟩, rfl⟩ := mem_segment_iff_add_mul.1 hz
   rcases eq_or_lt_of_le hθ0 with h | h
   · left; rw [← h]; simp
   · right
@@ -193,11 +169,11 @@ theorem segment_param {a ζ z : ℂ} {s : ℝ} (hs : 0 < s) (hz : z ∈ segment 
     push_cast; ring
 
 /-- The first end of a nondegenerate segment is not in the open segment. -/
-theorem notMem_openSegment_left {a b : ℂ} (h : a ≠ b) : a ∉ openSegment ℝ a b := fun ha =>
+private theorem notMem_openSegment_left {a b : ℂ} (h : a ≠ b) : a ∉ openSegment ℝ a b := fun ha =>
   h (left_mem_openSegment_iff.1 ha)
 
 /-- The second end of a nondegenerate segment is not in the open segment. -/
-theorem notMem_openSegment_right {a b : ℂ} (h : a ≠ b) : b ∉ openSegment ℝ a b := fun hb =>
+private theorem notMem_openSegment_right {a b : ℂ} (h : a ≠ b) : b ∉ openSegment ℝ a b := fun hb =>
   h (right_mem_openSegment_iff.1 hb)
 
 /-- A pendant edge from `u` to the isolated vertex `v`: a short segment from `u` in a direction `ζ` that misses the
@@ -211,6 +187,7 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
       (∀ x : (H ⊔ edge u v).Dart, ∀ hx : x.edge ∈ H.edgeSet, D'.dir x = D.dir ⟨x.toProd, hx⟩) ∧
       (∀ x : (H ⊔ edge u v).Dart, x.toProd = (u, v) → D'.dir x = s * ζ) ∧
       (∀ x : (H ⊔ edge u v).Dart, x.toProd = (v, u) → D'.dir x = -(s * ζ)) := by
+  classical
   obtain ⟨ε, hε, hball⟩ := exists_ball_points D u
   obtain ⟨δ, hδ, hδK⟩ := hK
   have hζn : 0 < ‖ζ‖ := norm_pos_iff.2 hζ
@@ -219,8 +196,8 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
   have key : ∀ t : ℝ, 0 < t → t ≤ s → D.pos u + t * ζ ∉ D.points ∧ D.pos u + t * ζ ∉ K := by
     intro t ht hts
     refine ⟨fun hz => ?_, hδK t ht (hts.trans (min_le_left _ _))⟩
-    have hd : dist (D.pos u + t * ζ) (D.pos u) < ε := by
-      rw [dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
+    have hd : Dist.dist (D.pos u + t * ζ) (D.pos u) < ε := by
+      rw [_root_.dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
       have h1 : t * ‖ζ‖ ≤ s * ‖ζ‖ := by gcongr
       have h2 : s * ‖ζ‖ ≤ ε / (2 * ‖ζ‖) * ‖ζ‖ := by gcongr; exact min_le_right _ _
       have h3 : ε / (2 * ‖ζ‖) * ‖ζ‖ = ε / 2 := by field_simp
@@ -253,7 +230,7 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
   set A := PolygonalArc.ofSegment (D.pos u) q hpq
   have hAinner : ∀ z ∈ A.inner, z ∉ D.points ∧ z ∉ K := by
     intro z hz
-    rw [inner_ofSegment] at hz
+    rw [PolygonalArc.inner_ofSegment] at hz
     exact hseg z (openSegment_subset_segment _ _ _ hz) (fun h => notMem_openSegment_left hpq (h ▸ hz))
   set pos' := Function.update D.pos v q
   have hpos' : ∀ w, w ≠ v → pos' w = D.pos w := fun w hw => Function.update_of_ne hw _ _
@@ -280,12 +257,12 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
     | h a b =>
       rw [Sym2.map_mk, Sym2.map_mk, hpos' a fun h => hv' (h ▸ Sym2.mem_mk_left _ _),
         hpos' b fun h => hv' (h ▸ Sym2.mem_mk_right _ _)]
-  have h₃ : A.start = pos' u := by rw [start_ofSegment, hpos' u huv]
-  have h₄ : A.finish = pos' v := by rw [finish_ofSegment, hposv]
+  have h₃ : A.start = pos' u := by rw [PolygonalArc.start_ofSegment, hpos' u huv]
+  have h₄ : A.finish = pos' v := by rw [PolygonalArc.finish_ofSegment, hposv]
   have h₅ : ∀ w, pos' w ∉ A.inner := by
     intro w hw
     by_cases hwv : w = v
-    · rw [hwv, hposv, inner_ofSegment] at hw
+    · rw [hwv, hposv, PolygonalArc.inner_ofSegment] at hw
       exact notMem_openSegment_right hpq hw
     · rw [hpos' w hwv] at hw
       exact (hAinner _ hw).1 (pos_mem_points D w)
@@ -301,7 +278,7 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
   have h₈ : ∀ e ∈ H.edgeSet, Disjoint (D.arc e).inner A.carrier := by
     intro e he
     refine Set.disjoint_left.2 fun z hz hz' => ?_
-    rw [carrier_ofSegment] at hz'
+    rw [PolygonalArc.carrier_ofSegment] at hz'
     by_cases hzu : z = D.pos u
     · exact D.pos_notMem_inner e he u (hzu ▸ hz)
     · exact (hseg z hz' hzu).1 (inner_subset_points D he hz)
@@ -313,7 +290,7 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
         exact absurd hzK hq.2
       · rw [hpos' w hwv]; exact pos_mem_points D w
     · exact hz
-    · rw [carrier_ofSegment] at hz
+    · rw [PolygonalArc.carrier_ofSegment] at hz
       by_cases hzu : z = D.pos u
       · rw [hzu]; exact pos_mem_points D u
       · exact absurd hzK (hseg z hz hzu).2
@@ -322,32 +299,27 @@ theorem exists_leaf [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (h
     have : H.Adj x.fst x.snd := hx
     rwa [h] at this
   · intro x hx
-    rw [dir_insertArc_uv D huv hn x hx, startDir_ofSegment]
+    rw [dir_insertArc_uv D huv hn x hx, PolygonalArc.startDir_ofSegment]
     simp [q]
   · intro x hx
-    rw [dir_insertArc_vu D huv hn x hx, startDir_reverse_ofSegment]
+    rw [dir_insertArc_vu D huv hn x hx, PolygonalArc.startDir_reverse_ofSegment]
     simp [q]
 
 /-! ### An edge inside a face -/
 
-/-- A segment of the plane is compact. -/
-theorem isCompact_segment' (a b : ℂ) : IsCompact (segment ℝ a b) := by
-  rw [segment_eq_image']
-  exact isCompact_Icc.image (by fun_prop)
-
 /-- The chain `a`, the corners of `γ`, `b`. -/
-def chainOf (a b : ℂ) (γ : PolygonalArc) : Fin (γ.n + 1 + 1 + 1) → ℂ := Fin.cons a (Fin.snoc γ.corner b)
+private def chainOf (a b : ℂ) (γ : PolygonalArc) : Fin (γ.n + 1 + 1 + 1) → ℂ := Fin.cons a (Fin.snoc γ.corner b)
 
 /-- The chain starts at `a`. -/
-theorem chainOf_zero (a b : ℂ) (γ : PolygonalArc) : chainOf a b γ 0 = a := Fin.cons_zero _ _
+private theorem chainOf_zero (a b : ℂ) (γ : PolygonalArc) : chainOf a b γ 0 = a := Fin.cons_zero _ _
 
 /-- The chain ends at `b`. -/
-theorem chainOf_last (a b : ℂ) (γ : PolygonalArc) : chainOf a b γ (Fin.last (γ.n + 1 + 1)) = b := by
+private theorem chainOf_last (a b : ℂ) (γ : PolygonalArc) : chainOf a b γ (Fin.last (γ.n + 1 + 1)) = b := by
   unfold chainOf
   rw [← Fin.succ_last, Fin.cons_succ, Fin.snoc_last]
 
 /-- Each segment of the chain lies in `[a, γ.start]`, in `γ` or in `[γ.finish, b]`. -/
-theorem chainOf_subset (a b : ℂ) (γ : PolygonalArc) (i : Fin (γ.n + 1 + 1)) :
+private theorem chainOf_subset (a b : ℂ) (γ : PolygonalArc) (i : Fin (γ.n + 1 + 1)) :
     segment ℝ (chainOf a b γ i.castSucc) (chainOf a b γ i.succ) ⊆
       segment ℝ a γ.start ∪ γ.carrier ∪ segment ℝ γ.finish b := by
   unfold chainOf
@@ -387,7 +359,7 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
   have hFc : F ⊆ D.pointsᶜ := by
     obtain ⟨y, -, rfl⟩ := hF
     exact connectedComponentIn_subset _ _
-  set d := dist (D.pos u) (D.pos v) with hd_def
+  set d := Dist.dist (D.pos u) (D.pos v) with hd_def
   have hd : 0 < d := _root_.dist_pos.2 (D.pos_injective.ne huv)
   have hnu : 0 < ‖ζu‖ := norm_pos_iff.2 hζu
   have hnv : 0 < ‖ζv‖ := norm_pos_iff.2 hζv
@@ -408,9 +380,9 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
     simp only [c]
     rw [div_mul_eq_mul_div, div_lt_div_iff₀ (by positivity) two_pos]
     nlinarith
-  have hnear : ∀ {a ζ : ℂ} {t : ℝ}, 0 < t → t ≤ t₁ → t₁ * ‖ζ‖ < d / 2 → dist (a + t * ζ) a < d / 2 := by
+  have hnear : ∀ {a ζ : ℂ} {t : ℝ}, 0 < t → t ≤ t₁ → t₁ * ‖ζ‖ < d / 2 → Dist.dist (a + t * ζ) a < d / 2 := by
     intro a ζ t ht htt h
-    rw [dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
+    rw [_root_.dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht]
     calc t * ‖ζ‖ ≤ t₁ * ‖ζ‖ := by gcongr
       _ < d / 2 := h
   have hu' : t₁ * ‖ζu‖ < d / 2 := lt_of_le_of_lt (by gcongr) hcu
@@ -421,13 +393,13 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
   have hqF : q ∈ F := hFv t₁ ht₁ ht₁εv
   have hpL : p ∉ ray0 w := hLu t₁ ht₁ ht₁δu
   have hqL : q ∉ ray0 w := hLv t₁ ht₁ ht₁δv
-  have hpu : dist p (D.pos u) < d / 2 := hnear ht₁ le_rfl hu'
-  have hqv : dist q (D.pos v) < d / 2 := hnear ht₁ le_rfl hv'
+  have hpu : Dist.dist p (D.pos u) < d / 2 := hnear ht₁ le_rfl hu'
+  have hqv : Dist.dist q (D.pos v) < d / 2 := hnear ht₁ le_rfl hv'
   have hpq : p ≠ q := by
     intro h
     have h1 := _root_.dist_triangle (D.pos u) p (D.pos v)
-    have h2 : dist p (D.pos v) < d / 2 := by rw [h]; exact hqv
-    have h3 : dist (D.pos u) p < d / 2 := by rw [_root_.dist_comm]; exact hpu
+    have h2 : Dist.dist p (D.pos v) < d / 2 := by rw [h]; exact hqv
+    have h3 : Dist.dist (D.pos u) p < d / 2 := by rw [_root_.dist_comm]; exact hpu
     linarith
   -- the polygonal arc inside the face
   obtain ⟨γ, hγs, hγf, hγF, hγL⟩ := exists_arc_avoid_ray (isSegmentUnion_points D) D.isCompact_points hF hw h0 hL
@@ -443,13 +415,13 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
     rwa [hγs, hγf, segment_symm ℝ q] at this
   -- the two segments
   have hsegu : ∀ z ∈ segment ℝ (D.pos u) p, z = D.pos u ∨
-      (z ∈ F ∧ z ∉ ray0 w ∧ dist z (D.pos u) < d / 2) := by
+      (z ∈ F ∧ z ∉ ray0 w ∧ Dist.dist z (D.pos u) < d / 2) := by
     intro z hz
     rcases segment_param ht₁ hz with h | ⟨t, ht, htt, rfl⟩
     · exact Or.inl h
     · exact Or.inr ⟨hFu t ht (htt.trans ht₁εu), hLu t ht (htt.trans ht₁δu), hnear ht htt hu'⟩
   have hsegv : ∀ z ∈ segment ℝ (D.pos v) q, z = D.pos v ∨
-      (z ∈ F ∧ z ∉ ray0 w ∧ dist z (D.pos v) < d / 2) := by
+      (z ∈ F ∧ z ∉ ray0 w ∧ Dist.dist z (D.pos v) < d / 2) := by
     intro z hz
     rcases segment_param ht₁ hz with h | ⟨t, ht, htt, rfl⟩
     · exact Or.inl h
@@ -477,8 +449,8 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
       · exact absurd hzL h.2.1
   -- the directions at the two ends
   have hdu : ∃ l : ℝ, 0 < l ∧ A.startDir = l * (p - D.pos u) := by
-    refine startDir_eq_of_subset hAs
-      (γ.isCompact_carrier.isClosed.union (isCompact_segment' (D.pos v) q).isClosed)
+    refine PolygonalArc.startDir_eq_of_subset hAs
+      (γ.isCompact_carrier.isClosed.union (isCompact_segment ℝ (D.pos v) q).isClosed)
       ?_ (by rw [← Set.union_assoc]; exact hAsub)
     rintro (h | h)
     · exact hγp h (pos_mem_points D u)
@@ -487,8 +459,8 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
       · have := h'.2.2
         linarith
   have hdv : ∃ l : ℝ, 0 < l ∧ A.reverse.startDir = l * (q - D.pos v) := by
-    refine startDir_eq_of_subset (by rw [PolygonalArc.start_reverse, hAf])
-      ((isCompact_segment' (D.pos u) p).isClosed.union γ.isCompact_carrier.isClosed) ?_ ?_
+    refine PolygonalArc.startDir_eq_of_subset (by rw [PolygonalArc.start_reverse, hAf])
+      ((isCompact_segment ℝ (D.pos u) p).isClosed.union γ.isCompact_carrier.isClosed) ?_ ?_
     · rintro (h | h)
       · rcases hsegu _ h with h' | h'
         · exact D.pos_injective.ne huv h'.symm
@@ -532,4 +504,4 @@ theorem exists_chord [Finite V] (D : H.PlaneDrawing) {u v : V} (huv : u ≠ v) (
     rw [dir_insertArc_vu D huv hn' x hx, hAv]
     simp [q]; ring
 
-end RealizationAux
+end SimpleGraph.PlaneDrawing

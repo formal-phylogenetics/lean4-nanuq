@@ -29,7 +29,12 @@ Algorithm.
   of precisely two connected components, one containing all nodes labeled with elements of `A` and the other containing
   all nodes labeled with elements of `B`".
 * `theorem5_5_2` (Theorem 5.5.2; Dress-Huson 2004, Theorem 1): in a split graph, deleting the edges of one colour leaves
-  exactly two connected components. The proof is the book's.
+  exactly two connected components. The proof is the book's; its two parts are `not_reachable_of_adj` (deleting the
+  colour of an edge separates its ends) and `reachable_or_reachable` (every vertex stays with one of them).
+* `eq_of_adj_adj_color`, `color_ne_of_adj_adj`, `color_eq_of_square`, `contractRel_iff`: in a split graph a colour
+  class is a matching, so the classes of the contraction of a colour are its edges and the other vertices; the opposite
+  edges of a square with two edges of one colour have one colour. These are steps of the proof of
+  `isSplitNetwork_contractSplit`.
 * `contractSplit`, `isSplitNetwork_contractSplit` (Section 5.10): "For each edge `e = (v, w)` in `E_S` merge the source
   node `v` and the target node `w` and then delete `e`. We refer to this operation as the contraction of the split `S`.
   It follows from the definition of a split network that `N'` is a split network representing `𝒮 - {S}`." The book
@@ -55,6 +60,19 @@ def IsSplit (s : Finset (Finset X)) : Prop :=
 
 /-- The splits of `X`. -/
 abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
+
+/-- The sides of a split are nonempty: a side has a taxon, and misses one. -/
+theorem Split.exists_mem_notMem_of_mem {r : Split X} {A : Finset X} (hA : A ∈ r.val) :
+    (∃ x, x ∈ A) ∧ ∃ y, y ∉ A := by
+  obtain ⟨A₀, h1, h2, h3⟩ := r.property
+  rw [h3, Finset.mem_insert, Finset.mem_singleton] at hA
+  rcases hA with rfl | rfl
+  · obtain ⟨x, hx⟩ := h1
+    obtain ⟨y, hy⟩ := h2
+    exact ⟨⟨x, hx⟩, y, Finset.mem_compl.1 hy⟩
+  · obtain ⟨x, hx⟩ := h2
+    obtain ⟨y, hy⟩ := h1
+    exact ⟨⟨x, hx⟩, y, by simpa using hy⟩
 
 /-- **Definition 5.3.1**, compatible splits: one of the four intersections of their sides is empty. -/
 def Split.Compatible (s t : Split X) : Prop := ∃ A ∈ s.val, ∃ B ∈ t.val, Disjoint A B
@@ -200,7 +218,7 @@ private lemma not_reachable_of_mem (hbip : G.IsBipartite) (hiso : IsIsometricCol
 
 /-- The first part of the proof of Theorem 5.5.2: deleting the edges of the colour of an edge `ab` separates `a` from
 `b`, the edge being a shortest walk from `a` to `b`. -/
-private lemma not_reachable_of_adj (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ) {a b : W}
+theorem not_reachable_of_adj (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ) {a b : W}
     (h : G.Adj a b) : ¬ (G.deleteEdges {e | σ e = σ s(a, b)}).Reachable a b :=
   not_reachable_of_mem hbip hiso (SimpleGraph.Walk.cons h SimpleGraph.Walk.nil)
     (by simp [SimpleGraph.dist_eq_one_iff_adj.mpr h]) (by simp [walkColors])
@@ -209,7 +227,7 @@ private lemma not_reachable_of_adj (hbip : G.IsBipartite) (hiso : IsIsometricCol
 vertex `v` is joined to `w'` or to `w`. With `P` a shortest walk from `v` to `w'`: (1) if `d(v, w) = d(v, w') + 1`,
 `P` followed by `w'w` is a shortest walk, so `P` avoids `c` by isometry; (2) if `d(v, w') = d(v, w) + 1`, a shortest
 walk from `v` to `w` followed by `ww'` is a shortest walk, so the former avoids `c`. -/
-private lemma reachable_or_reachable (hconn : G.Connected) (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ)
+theorem reachable_or_reachable (hconn : G.Connected) (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ)
     {w' w : W} (h : G.Adj w' w) (v : W) :
     (G.deleteEdges {e | σ e = σ s(w', w)}).Reachable v w' ∨
       (G.deleteEdges {e | σ e = σ s(w', w)}).Reachable v w := by
@@ -257,7 +275,10 @@ def contractSetoid (G : SimpleGraph W) (σ : Sym2 W → Split X) (s : Split X) :
   Relation.EqvGen.setoid fun v w => G.Adj v w ∧ σ s(v, w) = s
 
 /-- **The contraction of the split `s`** (Section 5.10): the vertices are the classes of the ends of the edges of colour
-`s`; two classes are adjacent when an edge of another colour joins them, and that edge gives the colour. -/
+`s`; two classes are adjacent when an edge of another colour joins them, and that edge gives the colour. The book's
+"merge [...] and then delete `e`" can leave parallel edges between two classes, and Definition 5.5.1 asks for a simple
+graph: parallel edges are identified here, the classes being adjacent once, and in a split network they have one colour
+(`isSplitNetwork_contractSplit`). -/
 def contractSplit (G : SimpleGraph W) (σ : Sym2 W → Split X) (lab : X → W) (s : Split X) :
     SimpleGraph (Quotient (contractSetoid G σ s)) × (Sym2 (Quotient (contractSetoid G σ s)) → Split X) ×
       (X → Quotient (contractSetoid G σ s)) :=
@@ -275,7 +296,7 @@ variable {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W} {s : Spli
 local notation "π" => Quotient.mk (contractSetoid G σ s)
 
 /-- A bipartite graph has no triangle. -/
-private lemma not_adj_of_adj_adj {V : Type*} {H : SimpleGraph V} (hbip : H.IsBipartite) {a b c : V}
+theorem not_adj_of_adj_adj {V : Type*} {H : SimpleGraph V} (hbip : H.IsBipartite) {a b c : V}
     (hab : H.Adj a b) (hbc : H.Adj b c) : ¬ H.Adj a c := by
   intro hac
   have := SimpleGraph.isBipartite_iff_forall_walk_even_length.mp hbip a
@@ -293,7 +314,7 @@ private lemma dist_eq_two {V : Type*} {H : SimpleGraph V} (hbip : H.IsBipartite)
 
 /-- In a split graph, two edges of the same colour have no common end: otherwise they would form a shortest walk of
 length two that is not properly coloured. -/
-private lemma eq_of_adj_adj_color {K : Type*} {σ : Sym2 W → K} (hbip : G.IsBipartite)
+theorem eq_of_adj_adj_color {K : Type*} {σ : Sym2 W → K} (hbip : G.IsBipartite)
     (hiso : IsIsometricColoring G σ) {a b c : W} (hab : G.Adj a b) (hbc : G.Adj b c)
     (hcol : σ s(a, b) = σ s(b, c)) : a = c := by
   by_contra hac
@@ -302,6 +323,30 @@ private lemma eq_of_adj_adj_color {K : Type*} {σ : Sym2 W → K} (hbip : G.IsBi
     (SimpleGraph.Walk.cons hab (SimpleGraph.Walk.cons hbc SimpleGraph.Walk.nil)) (by simp [hd])
     (by simp [hd])).1
   simp [walkColors, hcol] at this
+
+/-- **A colour class is a matching**: in a split graph, two edges at a vertex have different colours
+(`eq_of_adj_adj_color`). -/
+theorem color_ne_of_adj_adj {K : Type*} {κ : Sym2 W → K} (hbip : G.IsBipartite) (hiso : IsIsometricColoring G κ)
+    {u v w : W} (huv : G.Adj u v) (huw : G.Adj u w) (hvw : v ≠ w) : κ s(u, v) ≠ κ s(u, w) := fun h =>
+  hvw (eq_of_adj_adj_color hbip hiso huv.symm huw (by rwa [Sym2.eq_swap]))
+
+/-- **Opposite edges of a square** `a-b-b'-a'` whose edges `aa'` and `bb'` have one colour, different from that of
+`ab`, have equal colours: the two walks from `a` to `b'` are shortest and use the same colours. -/
+theorem color_eq_of_square {K : Type*} {κ : Sym2 W → K} (hbip : G.IsBipartite) (hiso : IsIsometricColoring G κ)
+    {a b a' b' : W} (hab : G.Adj a b) (haa : G.Adj a a') (hbb : G.Adj b b') (hab' : G.Adj a' b')
+    (hne : κ s(a, b) ≠ κ s(a, a')) (hcol : κ s(a, a') = κ s(b, b')) : κ s(a, b) = κ s(a', b') := by
+  have hab'ne : a ≠ b' := by
+    rintro rfl
+    rw [hcol, Sym2.eq_swap] at hne
+    exact hne rfl
+  have hd := dist_eq_two hbip hab hbb hab'ne
+  have hmem := (mem_walkColors_iff hiso
+    (p := SimpleGraph.Walk.cons hab (SimpleGraph.Walk.cons hbb SimpleGraph.Walk.nil))
+    (q := SimpleGraph.Walk.cons haa (SimpleGraph.Walk.cons hab' SimpleGraph.Walk.nil)) (by simp [hd])
+    (by simp [hd]) (κ s(a, b))).mp (by simp [walkColors])
+  simp only [walkColors, SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_nil, List.map_cons,
+    List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
+  exact hmem.resolve_left hne
 
 /-- The classes of the contraction of `s`: two vertices are identified exactly when they are equal or joined by an edge
 of colour `s`, the edges of colour `s` having no common end. -/
@@ -327,6 +372,12 @@ private lemma mk_eq_iff (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ)
   · rintro (rfl | h)
     · exact Relation.EqvGen.refl _
     · exact Relation.EqvGen.rel _ _ h
+
+/-- **The classes of the contraction of `s`**: two vertices are identified exactly when they are equal or joined by an
+edge of colour `s`, the colour class of `s` being a matching. -/
+theorem contractRel_iff (hbip : G.IsBipartite) (hiso : IsIsometricColoring G σ) {u w : W} :
+    contractRel G σ s u w ↔ u = w ∨ (G.Adj u w ∧ σ s(u, w) = s) :=
+  (Quotient.eq (r := contractSetoid G σ s)).symm.trans (mk_eq_iff hbip hiso)
 
 /-- Two edges of colours other than `s` whose ends are identified by the contraction of `s` have the same colour: in a
 square `v w w' v'` whose edges `vv'` and `ww'` have colour `s`, the walks `v w w'` and `v v' w'` are shortest, so their

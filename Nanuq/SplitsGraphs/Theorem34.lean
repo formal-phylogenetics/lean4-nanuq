@@ -1,7 +1,6 @@
 module
 
 public import Nanuq.SplitsGraphs.DartGraph
-public import Nanuq.SplitsGraphs.Corollary31
 public import Nanuq.SplitsGraphs.Theorem34.Bridges
 public import Nanuq.SplitsGraphs.Theorem34.Classes
 public import Nanuq.SplitsGraphs.Theorem34.Frontier
@@ -16,7 +15,7 @@ public import Nanuq.SplitsGraphs.Theorem34.AssemblyIso
 # Reading `N⁻` off the frontier: Theorem 34
 
 * `theorem34_blobs`: the step of the proof of Theorem 34 matching the blobs of a frontier-minimal splits graph with the
-  cycles of `N⁻` of size at least 4 (lines 1583-1597).
+  cycles of `N⁻` of size at least 4 (lines 1584-1600).
 * `theorem34`: **Theorem 34** (`thm:splitsgraphinterp`), on the graph `dartGraph` of `Nanuq/SplitsGraphs/DartGraph.lean`.
 
 The steps of the proofs are in `Nanuq/SplitsGraphs/Theorem34/`: `Bridges.lean` on the colour classes and the bridges
@@ -36,7 +35,7 @@ map from `dartGraph` to the frontier and the isomorphism.
 
 Figure 6 (`cl:fig-nanuq`, lines 1615-1628) draws a network with a 4-cycle, a 5-cycle and a 6-cycle, and its
 frontier-minimal splits graph with "a 4-cycle, a 5-dart, and a 6-dart, arising from the 4-, 5-, and 6-cycles of `N⁻`".
-The network is the one of Table 1 (lines 2148-2166), in extended Newick; the claim is Theorem 34 on it, in
+The network is the one of Table 1 (lines 2148-2167), in extended Newick; the claim is Theorem 34 on it, in
 `Nanuq/SplitsGraphs/Figure6.lean`.
 -/
 
@@ -74,21 +73,23 @@ variable {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (
 
 include hN hBin hLevel in
 /-- **The blobs of a frontier-minimal splits graph for `𝒮(N⁻)`**, the step of the proof of Theorem 34 (lines
-1583-1597): a frontier edge is in a blob exactly when its colour is a cycle split of a cycle of size at least `4`, and
+1584-1600): a frontier edge is in a blob exactly when its colour is a cycle split of a cycle of size at least `4`, and
 two such frontier edges are in the same blob exactly when their colours are cycle splits of the same cycle: "This
 establishes a one-to-one correspondence between cycles in `N⁻` and blobs in `G`, according to the coloring of frontier
 edges".
 
-The paper's argument: by Lemma 26 the cut splits are `S_c` and the cycle splits `S_i`
+The paper's argument, with the identification of the trees of blobs (Corollary 31) taken through its ingredients,
+Lemma 26 and Proposition 30 (1) (see `theorem34`): by Lemma 26 the cut splits are `S_c` and the cycle splits `S_i`
 (`Nanuq.T34.mem_compatibleSplits_iff`, `Nanuq.T34.mem_incompatibleSplits_iff`), so Proposition 30 puts the frontier
 edges of cut splits in no blob and those of cycle splits in blobs; two cycle splits of one cycle have their frontier
 edges in one blob, "since Lemma 32 shows two such cycle splits are either incompatible, or both incompatible with a
-third", which is false as printed and holds through the connectedness of the incompatibility graph on the splits of one
-cycle (`Nanuq.T34.rel_of_isCycleSplitAt`, the repair of `lemma33`); and the tree of blobs separates the cycles. For two
-cycles `C ≠ C'`, the splits of `C'` are compatible with those of `C` (Lemma 32), so a split of `C'` has a side inside a
-block `X_k` of `C` (`Nanuq.T34.exists_subset_block`); `X_k | X ∖ X_k` is the split of the cut edge leaving `C` at the
-attachment of `X_k`, an edge of the tree of blobs, and colours a single frontier edge, a bridge of `G`
-(`isBridge_of_frontier_eq_singleton`); the splits of `C` have a side outside `X_k` (`Nanuq.T34.exists_isCutSplit_block`).
+third". Departure from the paper: that reason is false as printed, and the step holds through the connectedness of the
+incompatibility graph on the splits of one cycle (`rel_of_isCycleSplitAt`), as in `lemma33`. The tree of blobs
+separates the cycles. For two cycles `C ≠ C'`, the splits of `C'` are compatible with those of `C` (Lemma 32), so a
+split of `C'` has a side inside a block `X_k` of `C` (`Nanuq.T34.exists_subset_block`); `X_k | X ∖ X_k` is the split of
+the cut edge leaving `C` at the attachment of `X_k`, an edge of the tree of blobs, and colours a single frontier edge, a
+bridge of `G` (`isBridge_of_frontier_eq_singleton`); the splits of `C` have a side outside `X_k`
+(`Nanuq.T34.exists_isCutSplit_block`).
 An edge `uv` of a splits graph joins the two parts left by deleting its colour class
 (`Nanuq.T34.not_reachable_deleteEdges`), so the edges of a colour with a side inside a side `A` of the bridge lie on the
 side of the bridge holding `A` (`Nanuq.T34.exists_reachable_of_subset`), and the edges of one blob lie on one side
@@ -167,7 +168,7 @@ theorem theorem34_blobs {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W 
     obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
     obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
     have hmem : ∀ s, IsCycleSplitAt N h s → s ∈ incompatibleSplits S := fun s hs => (hcyc s).2 ⟨h, hh, hs⟩
-    refine T34.rel_of_isCycleSplitAt hN hBin hLevel hC hm (hm ▸ h4) hO
+    refine rel_of_isCycleSplitAt hN hBin hLevel hC hm (hm ▸ h4) hO
       (fun s s' => ∀ e ∈ D.frontierEdges, σ e = s → ∀ f ∈ D.frontierEdges, σ f = s' → InSameBlob G e f)
       (fun s s' hR e he hes f hf hfs => T34.inSameBlob_symm (hR f hf hfs e he hes))
       (fun s s' s'' hs' hR hR' e he hes f hf hfs => ?_)
@@ -184,16 +185,29 @@ frontier-minimal splits graph for `𝒮(N⁻)` is the graph obtained from `N⁻`
 3-cycles, 2. Undirect the hybrid edges in any 4-cycles, 3. Replace any `m`-cycle, `m ≥ 5`, with the frontier of an
 `m`-dart so that the point is at the hybrid node and with the `m` cut edges incident to the cycle connected to the
 corners of the dart in the same circular ordering as in the cycle" (lines 1566-1574): the boundary of the outer face is
-isomorphic to `dartGraph`, by an isomorphism sending the vertex labelled by each taxon to its leaf.
+isomorphic to `dartGraph`, by an isomorphism sending the vertex labelled by each taxon to its leaf. Correction of the
+statement: `dartGraph` is built on `N_c^u`, which also suppresses the vertex of degree two that the contraction of a
+2-cycle leaves, as Lemma 25's `N_c⁻` does (lines 1242-1244); the two edges at that vertex have one split, which the
+frontier colours once (`Nanuq/SplitsGraphs/DartGraph.lean`, "Representations").
 
-The paper's proof (lines 1577-1613): by Lemma 25, `𝒮(N⁻) = 𝒮(N_c⁻)`; "the tree of blobs of `N⁻` and the tree of blobs
-of `G` are isomorphic, so we identify them" (Corollary 31): the bridges of `G` are those of the cut splits, the far
-sides of the bridges of `N_c^u` (`Nanuq.T34.exists_isCutSplit_farSide`); the blobs of `G` with frontier edges match
-the cycles of size at least `4` (`theorem34_blobs`), and "contracting all edges of `G` not labeled by splits associated
-to `C` preserves the frontier of the blob of `G` corresponding to `C`", a frontier-minimal splits graph for `𝒮(C)`,
-whose frontier is that of an `m`-dart with the corners `X_0, …, X_{m-1}` in the order of the cycle, the point at the
-hybrid node (Lemma 33, `Nanuq.T34.exists_isDartFrontier`). "Thus both `C` in `N⁻` and the blob of `G` associated to
-`C` must map to the same multifurcation in the tree of blobs, and the frontier of `G` must have the form described."
+The paper's proof (lines 1577-1613): "By Lemma 25, we may assume `N⁻` has no 2- or 3-cycles"; "the tree of blobs of
+`N⁻` and the tree of blobs of `G` are isomorphic, so we identify them" (Corollary 31); the blobs of `G` with frontier
+edges match the cycles of size at least `4` (`theorem34_blobs`), and "contracting all edges of `G` not labeled by
+splits associated to `C` preserves the frontier of the blob of `G` corresponding to `C`", a frontier-minimal splits
+graph for `𝒮(C)`, whose frontier is that of an `m`-dart with the corners `X_0, …, X_{m-1}` in the order of the cycle,
+the point at the hybrid node (Lemma 33, `Nanuq.T34.exists_isDartFrontier`). "Thus both `C` in `N⁻` and the blob of `G`
+associated to `C` must map to the same multifurcation in the tree of blobs, and the frontier of `G` must have the form
+described."
+
+Departure from the paper: the proof uses neither Lemma 25 nor Corollary 31. The reduction "we may assume `N⁻` has no
+2- or 3-cycles" would replace `N` by `N_c⁻` (`contractedMinus`), a semidirected network and not a `RootedNetwork`, on
+which Lemma 26, Lemma 32 and the cycles of `N⁻` are not stated; so the proof keeps `N`, works with its cycles of size at
+least `4` (`bigCycles`), and reads the bridges of `N_c^u` as cut splits of `N`: the bridges of `G` are those of the cut
+splits, the far sides of the bridges of `N_c^u` (`Nanuq.T34.exists_isCutSplit_farSide`). Corollary 31's statement, that
+the two trees of blobs have the same sides, does not say which bridge of `G` carries which split, so the proof uses its
+two ingredients: by Lemma 26 the cut splits are `S_c` (`Nanuq.T34.mem_compatibleSplits_iff`), and by Proposition 30 (1)
+each colours a single frontier edge, a bridge of `G` and the only edge of its colour
+(`isBridge_of_frontier_eq_singleton`).
 
 The isomorphism read off this identification is the formalization's. A vertex of `N_c^u` off the cycles goes to the
 common end of the bridges of the cut splits of its edges (`Nanuq.T34.exists_common_end`), and the dart of a cycle goes

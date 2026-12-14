@@ -28,13 +28,15 @@ split (`CombinatorialMap.splitVertex`), and the new vertices are joined by inser
 
 * `IsTrivialSplit`, `trivialSplit`: the trivial splits `{x}|X - {x}`, the source's `Σ^O`.
 * `IsIntervalRealizable`, `IsCircularFor`: "every split `S ∈ Σ` is interval-realizable, by which we mean that there
-  exist `p, q`, with `1 < p ≤ q ≤ n`, such that `S = {x_p, …, x_q} | X - {x_p, …, x_q}`" (counted from `0` here:
-  `1 ≤ p ≤ q < n`).
+  exist `p, q`, with `1 < p < q ≤ n`, such that `S = {x_p, …, x_q} | X - {x_p, …, x_q}`", with `p ≤ q` in place of
+  `p < q` (counted from `0` here: `1 ≤ p ≤ q < n`). Departure from the source: with `p < q` no trivial split
+  `{x_p} | X - {x_p}`, `p ≥ 2`, is interval-realizable, so `Σ ∪ Σ^O` is never circular, against the source's Theorem 2;
+  with `p ≤ q` they are. For a nontrivial split, as in Algorithm 4, the two conditions agree.
 * `homeSide`, `awaySide`: `S(x₁)` and `S'(x₁)`, the sides of a split containing and avoiding `x₁`.
 * `IsProcessingOrder`: Algorithm 4 orders the nontrivial splits "by increasing size of the split part containing
   `x₁`". The source leaves the order of splits with parts of the same size open; every such order is allowed.
 * `State`: the map; a colour at each number, at a dart the colour of its edge; the dart of the edge `f_x` leaving the
-  labelled vertex `λ(x)`; and the counter.
+  labelled vertex `λ(x)` (the source's `ν(x)`); and the counter.
 * `star`: **Algorithm 1** (Add trivial splits): a vertex `v₀` and, for each taxon `x_i`, a vertex `v_i = λ(x_i)` and an
   edge `f_i` coloured by `{x_i}|X - {x_i}`, with `E(v₀) = (f₁, f₂, …, f_n)`. The dart of `f_i` at `v₀` is `2(i - 1)`,
   that at `v_i` is `2(i - 1) + 1`.
@@ -75,7 +77,10 @@ def trivialSplit (x : X) : Option (Split X) :=
 def pos (σ : Fin (Fintype.card X) ≃ X) (x : X) : ℕ := σ.symm x
 
 /-- The split `s` is interval-realizable for the ordering `σ`: its side avoiding `x₁` is `{x_p, …, x_q}`, counted from
-`0`, `1 ≤ p ≤ q < n`. -/
+`0`, `1 ≤ p ≤ q < n`. The source: "there exist `p, q`, with `1 < p < q ≤ n`, such that
+`S = {x_p, …, x_q} | X - {x_p, …, x_q}`" (Sections 2 and 4.1). Departure from the source: `p ≤ q` in place of `p < q`,
+so that the trivial splits `{x_p} | X - {x_p}`, `p ≥ 2`, are interval-realizable; with `p < q` none of them is, and
+`Σ ∪ Σ^O` is never circular, against the source's Theorem 2. For a nontrivial split the two conditions agree. -/
 def IsIntervalRealizable (σ : Fin (Fintype.card X) ≃ X) (s : Split X) : Prop :=
   ∃ p q : ℕ, 1 ≤ p ∧ p ≤ q ∧ q < Fintype.card X ∧ (univ.filter fun x => p ≤ pos σ x ∧ pos σ x ≤ q) ∈ s.val
 
@@ -188,7 +193,7 @@ def leafAt (σ : Fin (Fintype.card X) ≃ X) (st : State X) (i : ℕ) : ℕ :=
   if h : i < Fintype.card X then st.leaf (σ ⟨i, h⟩) else 0
 
 /-- **Algorithm 2** (Find shortest path): the darts `d₀, …, d_g` of the path `P = (u₀, e₀, u₁, e₁, …, u_g, e_g, w)` from
-`u₀ = λ(x_p)` to `w = λ(x_q)`, `d_i` the dart of `e_i` leaving `u_i`. "Set `u₀ = λ(x_p)` and `e₀ = f_p`. [...] Define
+`u₀ = λ(x_p)` to `w = λ(x_q)`, `d_i` the dart of `e_i` leaving `u_i`. "Set `u₀ = ν(x_p)` and `e₀ = f_p`. [...] Define
 `u_i` to be the vertex opposite to `u_{i-1}` across `e_{i-1}`. Define `e_i` to be the first successor of `e_{i-1}` in
 `E(u_i)` such that `e_i ∉ {f₁, …, f_n} - {f_q}`, until `e_i = f_q`": the darts skipped are those of the edges `f_x`,
 `x ≠ x_q`, at their inner ends. The walk has at most as many steps as there are darts. -/
