@@ -1,36 +1,22 @@
 module
 
+public import Nanuq.SplitsGraphs.DartGraph
 public import Nanuq.SplitsGraphs.Corollary31
-public import Nanuq.SplitsGraphs.Lemma33
+public import Nanuq.SplitsGraphs.Theorem34.Bridges
+public import Nanuq.SplitsGraphs.Theorem34.Classes
 
 /-!
 # Reading `N⁻` off the frontier: Theorem 34
 
-* `subdivide`: the subdivision of a graph, each edge `e` replaced by a path of `len e` edges.
-* `ContractedVertex`, `DartGapAt`, `dartLength`, `dartGraph`: **the graph of Theorem 34**, obtained from `N⁻` by
-  contracting its 2- and 3-cycles (and suppressing the vertices of degree two, as `N_c⁻` of Lemma 25), undirecting the
-  hybrid edges of its 4-cycles, and replacing each `m`-cycle, `m ≥ 5`, by the frontier of an `m`-dart with the point at
-  the hybrid node: `N_c^u` (`contractedUnderlying`) with the edge from the `i`-th to the next attachment of a cycle of
-  size `m ≥ 4` subdivided into `dartGap m i` edges.
-* `hybridMarks`, `ReducedIso`: the network "obtained from `N⁻` by suppressing 2- and 3-cycles and undirecting 4-cycles"
-  (Corollary 35) up to isomorphism: `N_c^u` with the hybrid nodes of its cycles of size at least 5.
-* `dartLength_eq`: the length of a subdivided edge does not depend on the order chosen around the cycle.
 * `theorem34_blobs`: the step of the proof of Theorem 34 matching the blobs of a frontier-minimal splits graph with the
   cycles of `N⁻` of size at least 4 (lines 1583-1597).
-* `theorem34`: **Theorem 34** (`thm:splitsgraphinterp`).
-* `reverse_interp`: the remark `cl:reverse-interp` (lines 1639-1650), Theorem 34 "in reverse".
+* `theorem34`: **Theorem 34** (`thm:splitsgraphinterp`), on the graph `dartGraph` of `Nanuq/SplitsGraphs/DartGraph.lean`.
+
+The steps of the proof of `theorem34_blobs` are in `Nanuq/SplitsGraphs/Theorem34/`: `Bridges.lean` on the colour classes
+and the bridges of a splits graph, `Classes.lean` on the cut splits, the cycle splits and the blocks of a cycle.
 
 ## Representations
 
-* **The graph of Theorem 34 is built from `N_c^u`.** Step 1 of the theorem, "contract any 2- and 3-cycles", must
-  suppress the vertices of degree two that the contraction of a 2-cycle leaves, as Lemma 25's `N_c⁻` does: the two edges
-  at such a vertex have the same split, which a frontier-minimal splits graph colours on a single edge. The proof starts
-  from this reading ("By Lemma 25, we may assume `N⁻` has no 2- or 3-cycles", line 1579). Step 2 is the undirected
-  graph; the gaps of a 4-cycle are `1, 1, 1, 1`.
-* **"Replace any `m`-cycle with the frontier of an `m`-dart"** is a subdivision: the corners of the dart are the
-  attachments of the cycle, in their order around it, the point at the hybrid node, and the `m` cut edges at the cycle
-  stay at the same attachments. The gaps are symmetric, `dartGap m i = dartGap m (m - 1 - i)`, so the direction around
-  the cycle does not matter (`dartLength_eq`).
 * **The frontier of a splits graph is the boundary of the outer face**, `D.boundary D.outerFace`: its vertices are the
   frontier vertices and its edges the frontier edges (`SimpleGraph.PlaneDrawing.frontierEdges_eq_edgeSet_boundary`).
   Theorem 34 is a label-preserving isomorphism of this graph with `dartGraph`.
@@ -39,8 +25,8 @@ public import Nanuq.SplitsGraphs.Lemma33
 
 Figure 6 (`cl:fig-nanuq`, lines 1615-1628) draws a network with a 4-cycle, a 5-cycle and a 6-cycle, and its
 frontier-minimal splits graph with "a 4-cycle, a 5-dart, and a 6-dart, arising from the 4-, 5-, and 6-cycles of `N⁻`".
-The network is given only as a picture; the claim is Theorem 34 on it, and its general form is `theorem34_blobs` with
-`theorem34`. It is not formalized on the pictured network.
+The network is the one of Table 1 (lines 2148-2166), in extended Newick; the claim is Theorem 34 on it, in
+`Nanuq/SplitsGraphs/Figure6.lean`.
 -/
 
 @[expose] public noncomputable section
@@ -53,89 +39,32 @@ namespace Nanuq
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-! ### Subdivisions -/
-
-/-- **The subdivision** of `G` in which each edge `e` becomes a path of `len e` edges, one when `len e ≤ 1`: the new
-vertices on `e` are the pairs `(e, j)`, `0 < j < len e`, the vertex `(e, j)` at `j` edges from the end
-`(Quot.out e).1` of `e`. -/
-def subdivide {W : Type*} (G : SimpleGraph W) (len : Sym2 W → ℕ) :
-    SimpleGraph (W ⊕ {p : Sym2 W × ℕ // p.1 ∈ G.edgeSet ∧ 0 < p.2 ∧ p.2 < len p.1}) :=
-  SimpleGraph.fromRel fun a b =>
-    match a, b with
-    | .inl u, .inl v => G.Adj u v ∧ len s(u, v) ≤ 1
-    | .inl u, .inr p => (p.1.2 = 1 ∧ u = (Quot.out p.1.1).1) ∨ (p.1.2 + 1 = len p.1.1 ∧ u = (Quot.out p.1.1).2)
-    | .inr p, .inr p' => p.1.1 = p'.1.1 ∧ p'.1.2 = p.1.2 + 1
-    | .inr _, .inl _ => False
-
-/-! ### The graph of Theorem 34 -/
-
 variable {V E : Type*} [Fintype V] [Fintype E]
-
-/-- The vertices of `N_c^u` (`contractedUnderlying`): the classes of the vertices of `N⁻` under the contraction of its
-2- and 3-cycles, but those of degree two. -/
-abbrev ContractedVertex (N : RootedNetwork V E X) :=
-  {w : Quartet.TildeV N univ // Allman2023.nodeDegree (Quartet.tildeGraph N univ) w ≠ 2}
-
-/-- The edge `e` of `N_c^u` joins the attachments `b i` and `b (i + 1)` of a cycle of `N⁻` of size `m ≥ 4`, ordered
-around it from its hybrid node `b 0` (`CycleOrder`), and `g = dartGap m i` is the number of edges of the `m`-dart
-between the corners `X_i` and `X_{i+1}`. -/
-def DartGapAt (N : RootedNetwork V E X) (e : Sym2 (ContractedVertex N)) (g : ℕ) : Prop :=
-  ∃ h ∈ bigCycles N, ∃ (m : ℕ) (_ : NeZero m) (b : Fin m → V) (P : Fin m → List (E × V)) (t : Fin m → E),
-    minusCycleSize N h = m ∧ CycleOrder N h m b P t ∧
-      ∃ (i : Fin m) (u w : ContractedVertex N), u.1.1 = Quot.mk _ (b i) ∧ w.1.1 = Quot.mk _ (b (i + 1)) ∧
-        e = s(u, w) ∧ g = dartGap m i
-
-/-- The number of edges replacing the edge `e` of `N_c^u`: its dart gap on a cycle of size at least `4`
-(`dartLength_eq`), and `1` off these cycles. -/
-def dartLength (N : RootedNetwork V E X) (e : Sym2 (ContractedVertex N)) : ℕ := max 1 (sInf {g | DartGapAt N e g})
-
-/-- The vertices of the graph of Theorem 34: those of `N_c^u`, and the new vertices of the darts. -/
-abbrev DartVertex {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) :=
-  ContractedVertex N ⊕
-    {p : Sym2 (ContractedVertex N) × ℕ // p.1 ∈ (contractedUnderlying hN hX).graph.edgeSet ∧ 0 < p.2 ∧
-      p.2 < dartLength N p.1}
-
-/-- **The graph of Theorem 34** (`thm:splitsgraphinterp`, lines 1566-1574), "obtained from `N⁻` by the following steps:
-1. Contract any 2- and 3-cycles, 2. Undirect the hybrid edges in any 4-cycles, 3. Replace any `m`-cycle, `m ≥ 5`, with
-the frontier of an `m`-dart so that the point is at the hybrid node and with the `m` cut edges incident to the cycle
-connected to the corners of the dart in the same circular ordering as in the cycle": `N_c^u` with each edge of a cycle
-of size `m ≥ 4` subdivided into the gap of the dart between its ends. -/
-def dartGraph {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) :
-    SimpleGraph (DartVertex hN hX) :=
-  subdivide (contractedUnderlying hN hX).graph (dartLength N)
-
-/-- The vertex of the taxon `x` in the graph of Theorem 34: its leaf in `N_c^u`. -/
-def dartLeaf {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) (x : X) :
-    DartVertex hN hX :=
-  Sum.inl ((contractedUnderlying hN hX).leaf x)
-
-/-- The hybrid nodes of the cycles of `N⁻` of size at least `5`, as vertices of `N_c^u`. -/
-def hybridMarks (N : RootedNetwork V E X) : Set (ContractedVertex N) :=
-  {w | ∃ h, IsMinusCycle N h ∧ 5 ≤ minusCycleSize N h ∧ w.1.1 = Quot.mk _ h}
-
-/-- **The networks obtained from `N⁻` and `N'⁻` "by suppressing 2- and 3-cycles and undirecting 4-cycles" are
-isomorphic** (Corollary 35): an isomorphism of `N_c^u` and `N'_c^u` that keeps the taxa and sends the hybrid nodes of
-the cycles of size at least `5` to those of `N'`. In `N⁻` the edges of a cycle at its hybrid node are its two hybrid
-edges, directed to it, and the other edges are undirected, so the marks carry the directions that remain. -/
-def ReducedIso {V' E' : Type*} [Fintype V'] [Fintype E'] {N : RootedNetwork V E X} {N' : RootedNetwork V' E' X}
-    (hN : N.IsPhylogenetic) (hN' : N'.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) : Prop :=
-  ∃ φ : (contractedUnderlying hN hX).graph ≃g (contractedUnderlying hN' hX).graph,
-    (∀ x, φ ((contractedUnderlying hN hX).leaf x) = (contractedUnderlying hN' hX).leaf x) ∧
-      ∀ w, φ w ∈ hybridMarks N' ↔ w ∈ hybridMarks N
 
 /-! ### Theorem 34 -/
 
-variable {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
+/-! ### Blobs -/
 
-include hN hBin hLevel in
-/-- The edge of `N_c^u` between the attachments `b i` and `b (i + 1)` of a cycle of size `m ≥ 4` is replaced by
-`dartGap m i` edges, whatever the order chosen around the cycle: the two orders from the hybrid node are reverse to each
-other, and the gaps are symmetric. -/
-theorem dartLength_eq {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m] (hm : minusCycleSize N h = m) (h4 : 4 ≤ m)
-    {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) (i : Fin m)
-    {u w : ContractedVertex N} (hu : u.1.1 = Quot.mk _ (b i)) (hw : w.1.1 = Quot.mk _ (b (i + 1))) :
-    dartLength N s(u, w) = dartGap m i := by
-  sorry
+section Blobs
+
+variable {W : Type*} {G : SimpleGraph W}
+
+/-- An edge in a blob with another edge is in a blob. -/
+private theorem T34.inBlob_of_inSameBlob {e f : Sym2 W} (hef : InSameBlob G e f) : InBlob G e := by
+  obtain ⟨g, ⟨u, c, hc, he, -⟩, -⟩ := Relation.TransGen.head'_iff.1 hef
+  exact ⟨u, c, hc, he, he⟩
+
+/-- Being in one blob is symmetric. -/
+private theorem T34.inSameBlob_symm {e f : Sym2 W} (hef : InSameBlob G e f) : InSameBlob G f e := by
+  have hs : ∀ {e f : Sym2 W}, OnCommonCycle G e f → OnCommonCycle G f e :=
+    fun ⟨u, c, hc, he, hf⟩ => ⟨u, c, hc, hf, he⟩
+  induction hef with
+  | single h => exact .single (hs h)
+  | tail _ h ih => exact Relation.TransGen.head (hs h) ih
+
+end Blobs
+
+variable {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
 
 include hN hBin hLevel in
 /-- **The blobs of a frontier-minimal splits graph for `𝒮(N⁻)`**, the step of the proof of Theorem 34 (lines
@@ -144,18 +73,104 @@ two such frontier edges are in the same blob exactly when their colours are cycl
 establishes a one-to-one correspondence between cycles in `N⁻` and blobs in `G`, according to the coloring of frontier
 edges".
 
-The paper's argument: by Lemma 26 the cut splits are `S_c` and the cycle splits `S_i`, so Proposition 30 puts the
-frontier edges of cut splits in no blob; two cycle splits of one cycle have their frontier edges in one blob, "since
-Lemma 32 shows two such cycle splits are either incompatible, or both incompatible with a third", which is false as
-printed and holds through the connectedness of the incompatibility graph on the splits of one cycle (see `lemma33`); and
-the tree of blobs, the same for `N⁻` and `G` (Corollary 31), separates the cycles: a cut split between two cycles
-colours a bridge of `G`, and the colour class of a cycle split, a bond, lies on the side of the taxa it separates. -/
+The paper's argument: by Lemma 26 the cut splits are `S_c` and the cycle splits `S_i`
+(`Nanuq.T34.mem_compatibleSplits_iff`, `Nanuq.T34.mem_incompatibleSplits_iff`), so Proposition 30 puts the frontier
+edges of cut splits in no blob and those of cycle splits in blobs; two cycle splits of one cycle have their frontier
+edges in one blob, "since Lemma 32 shows two such cycle splits are either incompatible, or both incompatible with a
+third", which is false as printed and holds through the connectedness of the incompatibility graph on the splits of one
+cycle (`Nanuq.T34.rel_of_isCycleSplitAt`, the repair of `lemma33`); and the tree of blobs separates the cycles. For two
+cycles `C ≠ C'`, the splits of `C'` are compatible with those of `C` (Lemma 32), so a split of `C'` has a side inside a
+block `X_k` of `C` (`Nanuq.T34.exists_subset_block`); `X_k | X ∖ X_k` is the split of the cut edge leaving `C` at the
+attachment of `X_k`, an edge of the tree of blobs, and colours a single frontier edge, a bridge of `G`
+(`isBridge_of_frontier_eq_singleton`); the splits of `C` have a side outside `X_k` (`Nanuq.T34.exists_isCutSplit_block`).
+An edge `uv` of a splits graph joins the two parts left by deleting its colour class
+(`Nanuq.T34.not_reachable_deleteEdges`), so the edges of a colour with a side inside a side `A` of the bridge lie on the
+side of the bridge holding `A` (`Nanuq.T34.exists_reachable_of_subset`), and the edges of one blob lie on one side
+(`Nanuq.T34.reachable_of_inSameBlob`). -/
 theorem theorem34_blobs {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
     {D : G.PlaneDrawing} (hmin : IsFrontierMinimal (minusSplits N : Set (Split X)) G σ lab D) :
     ∀ e ∈ D.frontierEdges, (InBlob G e ↔ ∃ h ∈ bigCycles N, IsCycleSplitAt N h (σ e)) ∧
       ∀ f ∈ D.frontierEdges, InBlob G e → InBlob G f →
         (InSameBlob G e f ↔ ∃ h ∈ bigCycles N, IsCycleSplitAt N h (σ e) ∧ IsCycleSplitAt N h (σ f)) := by
-  sorry
+  have hS := corollary16 hN hBin hLevel
+  have hP := proposition30 hS hmin
+  have hnet := hmin.1.splitNetwork
+  set S := (minusSplits N : Set (Split X))
+  have hcol : ∀ e ∈ D.frontierEdges, σ e ∈ S := fun e he => T34.color_mem hnet he.1
+  have hcut := T34.mem_compatibleSplits_iff hN hBin hLevel
+  have hcyc := T34.mem_incompatibleSplits_iff hN hBin hLevel
+  have hdisj : ∀ s, s ∈ compatibleSplits S → s ∉ incompatibleSplits S :=
+    fun s ⟨_, hall⟩ ⟨_, t, ht, hnc⟩ => hnc (hall t ht)
+  -- by Proposition 30, a frontier edge is in a blob exactly when its colour is in `S_i`
+  have hinb : ∀ e ∈ D.frontierEdges, InBlob G e ↔ σ e ∈ incompatibleSplits S := by
+    intro e he
+    constructor
+    · intro hb
+      by_contra hni
+      have hc : σ e ∈ compatibleSplits S := ⟨hcol e he, fun t ht => by
+        by_contra hnc
+        exact hni ⟨hcol e he, t, ht, hnc⟩⟩
+      obtain ⟨e₀, he₀, hnb⟩ := hP.compatible _ hc
+      have : e ∈ ({e₀} : Set (Sym2 W)) := he₀ ▸ ⟨he, rfl⟩
+      exact hnb (Set.mem_singleton_iff.1 this ▸ hb)
+    · intro hi
+      exact T34.inBlob_of_inSameBlob ((hP.incompatible _ hi).2 e he rfl e he rfl)
+  intro e he
+  refine ⟨(hinb e he).trans (hcyc _), fun f hf heb hfb => ⟨fun hef => ?_, fun ⟨h, hh, hse, hsf⟩ => ?_⟩⟩
+  · -- the tree of blobs separates the cycles
+    obtain ⟨h, hh, hse⟩ := (hcyc _).1 ((hinb e he).1 heb)
+    obtain ⟨h', hh', hsf⟩ := (hcyc _).1 ((hinb f hf).1 hfb)
+    by_contra hno
+    have hnf : ¬ IsCycleSplitAt N h (σ f) := fun hf' => hno ⟨h, hh, hse, hf'⟩
+    obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
+    obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
+    have h4' : 4 ≤ m := hm ▸ h4
+    -- the colour of `f` has a side inside a block `X_k` of the cycle of `h`
+    obtain ⟨k, D₁, hD₁, hD₁k⟩ := T34.exists_subset_block hN hBin hLevel hC hm h4' hO (s' := σ f)
+      fun s hs => (lemma32_compatible hN hBin hLevel hC hm h4' hO).2.2.2 s (σ f) hs (hcol f hf) hnf
+    -- `X_k | X ∖ X_k` is a cut split, the colour of a bridge
+    obtain ⟨sc, hkc, hsc, hside⟩ := T34.exists_isCutSplit_block hN hBin hLevel hC hm h4' hO k
+    obtain ⟨D₂, hD₂, hD₂k⟩ := hside _ hse
+    have hscc := (hcut sc).2 hsc
+    obtain ⟨eb, heb₀, -⟩ := hP.compatible _ hscc
+    obtain ⟨hbr, hcls⟩ := isBridge_of_frontier_eq_singleton hmin.1 hscc.1 heb₀
+    have hebm : eb ∈ G.edgeSet ∧ σ eb = sc := by
+      have : eb ∈ ({eb} : Set (Sym2 W)) := rfl
+      rw [← hcls] at this
+      exact this
+    have hbS : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => by
+      have : e' ∈ {f | f ∈ G.edgeSet ∧ σ f = sc} := ⟨he', hσ.trans hebm.2⟩
+      rwa [hcls] at this
+    have hσb : σ eb ∈ S := T34.color_mem hnet hebm.1
+    have hne : ∀ s ∈ incompatibleSplits S, s ≠ σ eb := fun s hs hseq =>
+      hdisj _ hscc (hebm.2 ▸ hseq ▸ hs)
+    -- the edges `e` and `f` are on the two sides of the bridge
+    induction e using Sym2.ind with
+    | _ u v =>
+    induction f using Sym2.ind with
+    | _ u' v' =>
+    obtain ⟨a, ha, hra⟩ := T34.exists_reachable_of_subset hnet hebm.1 hbS (hcol _ he)
+      (hne _ ((hinb _ he).1 heb)) (hebm.2 ▸ T34.compl_mem_val hkc) hD₂ hD₂k he.1 rfl
+    obtain ⟨a', ha', hra'⟩ := T34.exists_reachable_of_subset hnet hebm.1 hbS (hcol _ hf)
+      (hne _ ((hinb _ hf).1 hfb)) (hebm.2 ▸ hkc) hD₁ hD₁k hf.1 rfl
+    have hj := (T34.reachable_of_inSameBlob hbr hef ⟨u, Sym2.mem_mk_left _ _, hra⟩ u'
+      (Sym2.mem_mk_left _ _)).trans hra'.symm
+    rw [← T34.deleteEdges_eq_of_unique hbS, T34.reachable_iff hnet hσb (hebm.2 ▸ hkc)] at hj
+    exact mem_compl.1 ha (hj.2 ha')
+  · -- the incompatibility graph on the splits of one cycle is connected
+    obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
+    obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
+    have hmem : ∀ s, IsCycleSplitAt N h s → s ∈ incompatibleSplits S := fun s hs => (hcyc s).2 ⟨h, hh, hs⟩
+    refine T34.rel_of_isCycleSplitAt hN hBin hLevel hC hm (hm ▸ h4) hO
+      (fun s s' => ∀ e ∈ D.frontierEdges, σ e = s → ∀ f ∈ D.frontierEdges, σ f = s' → InSameBlob G e f)
+      (fun s s' hR e he hes f hf hfs => T34.inSameBlob_symm (hR f hf hfs e he hes))
+      (fun s s' s'' hs' hR hR' e he hes f hf hfs => ?_)
+      (fun s s' hs hs' hnc => hP.pair s (hmem s hs) s' (hmem s' hs') hnc) hse hsf e he rfl f hf rfl
+    obtain ⟨g, hg, hgs⟩ : ∃ g ∈ D.frontierEdges, σ g = s' := by
+      have h2 := (hP.incompatible _ (hmem s' hs')).1
+      obtain ⟨g, hg⟩ := Set.nonempty_of_ncard_ne_zero (s := {f | f ∈ D.frontierEdges ∧ σ f = s'}) (by omega)
+      exact ⟨g, hg.1, hg.2⟩
+    exact (hR e he hes g hg hgs).trans (hR' g hg hgs f hf hfs)
 
 include hBin hLevel in
 /-- **Theorem 34** (`thm:splitsgraphinterp`): "Given a level-1 unrooted network `N⁻`, the frontier of any
@@ -175,24 +190,6 @@ theorem theorem34 (hX : 2 ≤ Fintype.card X) {W : Type*} [Finite W] {G : Simple
     {lab : X → W} {D : G.PlaneDrawing} (hmin : IsFrontierMinimal (minusSplits N : Set (Split X)) G σ lab D) :
     ∃ φ : (D.boundary D.outerFace).coe ≃g dartGraph hN hX,
       ∀ x (hx : lab x ∈ (D.boundary D.outerFace).verts), φ ⟨lab x, hx⟩ = dartLeaf hN hX x := by
-  sorry
-
-include hBin hLevel in
-/-- **Theorem 34 "in reverse"** (`cl:reverse-interp`): "although the correspondence between level-1 networks `N⁻` and
-frontier-minimal splits graphs as described in Theorem 34 is not one-to-one, the only information lost from `N⁻` is that
-of the existence of 2- and 3-cycles and the determination of the hybrid node in a 4-cycle. The specific geometry of the
-frontier of an `m`-dart in `G` for `m ≥ 5` allows one to identify such `m`-cycles and hybrid nodes in `N⁻`" (lines
-1639-1648): the graphs of Theorem 34 of two networks are isomorphic, keeping the taxa, exactly when the networks with
-their 2- and 3-cycles contracted and their 4-cycles undirected are (`ReducedIso`).
-
-The paper gives no proof. The vertices of degree two of `dartGraph` are the new vertices of the darts, those of `N_c^u`
-having degree one or three; suppressing them gives back `N_c^u`, its cycles of size `m ≥ 4` being the cycles of the
-graph with `m` vertices of degree three, and on a cycle of size `m ≥ 5` the point is the unique corner at `m - 3` edges
-from both neighbouring corners (`dartGap_point_iff`). -/
-theorem reverse_interp (hX : 2 ≤ Fintype.card X) {V' E' : Type*} [Fintype V'] [Fintype E'] {N' : RootedNetwork V' E' X}
-    (hN' : N'.IsPhylogenetic) (hBin' : N'.IsBinary) (hLevel' : N'.IsLevelOne) :
-    (∃ ψ : dartGraph hN hX ≃g dartGraph hN' hX, ∀ x, ψ (dartLeaf hN hX x) = dartLeaf hN' hX x) ↔
-      ReducedIso hN hN' hX := by
   sorry
 
 end Nanuq
