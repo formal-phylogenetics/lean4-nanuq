@@ -2,6 +2,7 @@ module
 
 public import Nanuq.SplitsGraphs.PlaneSplitsGraph
 public import Nanuq.External.DressHuson2004.Correctness
+public import Nanuq.SplitsGraphs.Lemma28.Frontier
 
 /-!
 # The splits graph of the Circular Network Algorithm: Lemma 28
@@ -35,6 +36,8 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 avoiding the last taxon exactly when the side avoiding the first taxon is an interval. -/
 theorem isCircularFor_iff {σ : Fin (Fintype.card X) ≃ X} {S : Set (Split X)} :
     IsCircularFor σ (splitToHRS '' S) ↔ IsCircularOrdering σ S := by
+  -- a split `{A, Aᶜ}` holds an interval `[p, q]` with `1 ≤ p ≤ q < n` iff it holds one with `q + 1 < n`: the
+  -- complement of `[p, n - 1]` is `[0, p - 1]`, that of `[0, q]` is `[q + 1, n - 1]`, the other intervals serve both
   sorry
 
 /-- An outer-labeled plane splits graph in the sense of Dress and Huson ("all labeled vertices of `G` are of degree one
@@ -70,6 +73,17 @@ theorem lemma28 {σ : Fin (Fintype.card X) ≃ X} {S : Set (Split X)} (hσ : IsC
       ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (col : Sym2 (Fin n) → Split X) (lab : X → Fin n) (D : G.PlaneDrawing),
         IsDrawing (run σ (L.map splitToHRS)) G (splitToHRS ∘ col) lab D →
           IsOuterLabelledPlanarSplitsGraph S G col lab D ∧ HasFrontierProperties S G col D := by
-  sorry
+  have hσ' := isCircularFor_iff.2 hσ
+  have hout : External.DressHuson2004.outputSplits (splitToHRS '' S) = splitToHRS '' S := by
+    refine Set.union_eq_left.2 fun t ht => ⟨splitToHRS.symm t, hO _ ?_, splitToHRS.apply_symm_apply t⟩
+    rw [splitToHRS.apply_symm_apply]
+    exact ht
+  refine ⟨?_, fun n G col lab D hD => ⟨?_, L28.hasFrontierProperties hσ' hO h3 hL hD⟩⟩
+  · obtain ⟨n, G, col, lab, D, hD⟩ := External.DressHuson2004.exists_isDrawing h3 hσ' hL
+    refine ⟨n, G, splitToHRS.symm ∘ col, lab, D, ?_⟩
+    rwa [← Function.comp_assoc, splitToHRS.self_comp_symm, Function.id_comp]
+  · apply isOuterLabelledPlanarSplitsGraph_of_isOuterLabeled
+    rw [← hout]
+    exact External.DressHuson2004.isOuterLabeledPlaneSplitsGraph_of_isDrawing h3 hσ' hL hD
 
 end Nanuq
