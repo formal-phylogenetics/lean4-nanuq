@@ -334,7 +334,7 @@ theorem DartMap.away {w c v : DG.CV N} (hwc : (DG.CB N).Reachable w c) (hcv : (D
       at hs ⊢
     rw [hψ₁ h hh _ _ (Or.inl ⟨i, rfl, rfl⟩)]
     obtain ⟨z', hz', hcs, -⟩ := exists_adj_of_mem_support cd hsp ((cd h hh).c.getVert_mem_support (dartPos _ i))
-    exact exists_reachable_of_isCycleSplitAt hN hBin hLevel hmin hsp.minus hsp.size hsp.four hsp.order hz' hcs k hs
+    exact exists_reachable_of_isCycleSplitAt hN hBin hLevel hmin hsp.minus hsp.four hsp.order hz' hcs k hs
 
 include hN hBin hLevel hmin hcd hψ₁ hψ₂ in
 /-- **The image keeps the sides of the bridges of `N_c^u`**: a vertex `w` on the side of `b` of a bridge `ab` goes to a

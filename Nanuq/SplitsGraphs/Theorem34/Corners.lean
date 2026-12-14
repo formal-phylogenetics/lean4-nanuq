@@ -315,6 +315,7 @@ private theorem mem_and_not_isCutSplit {s : Split X} (hs : IsCycleSplitAt N h s)
   have hsm := mem_minusSplits_of_isCycleSplit_or_isCutSplit (N := N) (Or.inl ⟨c, e, hI⟩)
   exact ⟨hsm, (isCycleSplit_iff_not_isCutSplit hN hBin hLevel hsm).1 ⟨c, e, hI⟩⟩
 
+omit hm in
 /-- **The ends of an edge coloured by a split of the cycle are away from each block**: for every block `X_k`, they are
 joined, without the bridge of `X_k`, to a taxon outside `X_k`: the split has a side outside `X_k`, and the edges of
 such a colour lie on that side of the bridge (`Nanuq.T34.exists_reachable_of_subset`). -/
@@ -333,6 +334,7 @@ theorem exists_reachable_of_isCycleSplitAt {u v : W} (huv : G.Adj u v) (hs : IsC
   rw [← hebσ, deleteEdges_eq_of_unique hbS']
   exact hra.symm
 
+omit hm in
 /-- **The side of the bridge of a block holds no edge of a colour with a side away from the block**: a vertex joined to a
 taxon of `X_k` without the bridge of `X_k` is joined to it without the colour `r`, for a split `r` other than the
 colour of the bridge with a side outside `X_k`: the edges of the colour `r` lie on the other side of the bridge
@@ -363,6 +365,7 @@ theorem reachable_deleteEdges_of_block (k : Fin m) {sc : Split X} (hkc : cycleBl
     have := (sep a x).1 (hra.trans ⟨w.dropUntil u hu⟩)
     exact mem_compl.1 ha (this.2 hx)
 
+omit hm in
 /-- **The ends of the bridge of a block**: the bridge of `X_k | X ∖ X_k` joins a vertex `p` joined to the taxa of `X_k`
 and a vertex `q` joined to the other taxa, without the bridge (`reachable_colour_or`). -/
 theorem exists_bridge_ends (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) ∈ sc.val) :
@@ -454,12 +457,12 @@ theorem bridge_end_sides (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) 
       have hBk : cycleBlock N h (b k') ⊆ (cycleBlock N h (b k))ᶜ := fun z hz =>
         mem_compl.2 fun hz' => disjoint_left.1 (hdisj _ _ hkk) hz hz'
       refine ⟨x₀, fun hx₀' => disjoint_left.1 (hdisj _ _ hkk) hx₀' hx₀, (hcross sc' hne').trans ?_⟩
-      exact reachable_deleteEdges_of_block hN hBin hLevel hmin hC hm h4 hO k hkc hx₀ (hp x₀ hx₀) hsc'S hne' hkc' hBk
+      exact reachable_deleteEdges_of_block hN hBin hLevel hmin hC h4 hO k hkc hx₀ (hp x₀ hx₀) hsc'S hne' hkc' hBk
   · obtain ⟨hsS, hscut⟩ := mem_and_not_isCutSplit hN hBin hLevel hs
     have hne' : s ≠ sc := fun he => hscut (he ▸ hsc)
     obtain ⟨A, hA, hAk⟩ := hside s hs
     exact (hcross s hne').trans
-      (reachable_deleteEdges_of_block hN hBin hLevel hmin hC hm h4 hO k hkc hx (hp x hx) hsS hne' hA hAk)
+      (reachable_deleteEdges_of_block hN hBin hLevel hmin hC h4 hO k hkc hx (hp x hx) hsS hne' hA hAk)
 
 /-- **A vertex is determined by its sides** (the argument is ours; the paper reads the corners off the picture): two
 vertices `z₁`, `z₂` that are, for each block `X_k`, joined to a taxon outside `X_k` without the bridge of `X_k`, and
@@ -591,9 +594,9 @@ theorem exists_isDartFrontier :
     induction e using Sym2.ind with
     | _ u v =>
       rcases Sym2.mem_iff.1 hze with rfl | rfl
-      · exact exists_reachable_of_isCycleSplitAt hN hBin hLevel hmin hC hm h4 hO (Z.adj_of_mem_edges he) hes k hkc
+      · exact exists_reachable_of_isCycleSplitAt hN hBin hLevel hmin hC h4 hO (Z.adj_of_mem_edges he) hes k hkc
       · rw [Sym2.eq_swap] at he hes
-        exact exists_reachable_of_isCycleSplitAt hN hBin hLevel hmin hC hm h4 hO (Z.adj_of_mem_edges he) hes k hkc
+        exact exists_reachable_of_isCycleSplitAt hN hBin hLevel hmin hC h4 hO (Z.adj_of_mem_edges he) hes k hkc
   -- the contraction of the splits not of the cycle
   obtain ⟨n, G', σ', lab', D', π, ι, hout, href⟩ :=
     SGC.exists_contract_refines hmin.1 {s | ¬ IsCycleSplitAt N h s}
@@ -655,7 +658,7 @@ theorem exists_isDartFrontier :
       ∃ p, G.Adj p (c.getVert (dartPos m i)) ∧ σ s(p, c.getVert (dartPos m i)) = sc ∧
         ∀ x ∈ cycleBlock N h (b i), (G.deleteEdges {e | σ e = sc}).Reachable p (lab x) := by
     intro i sc hic
-    obtain ⟨p, q, hpq, hσ, hp, hq⟩ := exists_bridge_ends hN hBin hLevel hmin hC hm h4 hO i hic
+    obtain ⟨p, q, hpq, hσ, hp, hq⟩ := exists_bridge_ends hN hBin hLevel hmin hC h4 hO i hic
     obtain ⟨hqaway, hqside⟩ := bridge_end_sides hN hBin hLevel hmin hC hm h4 hO i hic hpq hσ hp hq
     obtain ⟨x₀, hx₀⟩ := (lemma32_blocks hN hBin hLevel hC hO).1 i
     have hqκ : q = c.getVert (dartPos m i) := eq_of_forall_reachable hN hBin hLevel hmin hC hm h4 hO hqaway
