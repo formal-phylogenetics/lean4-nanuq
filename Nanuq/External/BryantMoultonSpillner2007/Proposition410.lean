@@ -940,9 +940,10 @@ which `C₁` (in one of its orientations) is followed by `C₂` (in one of its o
 The source's proof, on an ordering `Θ = y₁, …, yₙ` in which `C₁` is followed by `C₂` (`hadj`; a rotation of `Θ` gives
 one of the source's shapes). If `x₁` and `x₂` are neighbours in `Θ`, `C'` is the run of `C₁` and `C₂` in `Θ` or
 its reversal. Otherwise, "up to symmetric situations with roles of `C₁` and `C₂` swapped" (on the reversal of `Θ`, `Q̂`
-being symmetric in `(C₁, x₁)` and `(C₂, x₂)`, `qHat_swap`), there are the source's Case 1 and Case 2 (`core`). The
-statement drops the source's bound `3 < |Y|`, which the proof does not need: for `n = 4` in Case 2 the new ordering is
-the reversal of a rotation of `Θ`. -/
+being symmetric in `(C₁, x₁)` and `(C₂, x₂)`, `qHat_swap`), there are the source's Case 1 and Case 2 (`core`).
+Neither the source's statement nor this one bounds the number of nodes. The source proves the proposition within the
+induction step of Theorem 4.2, where `|Y| > 3`, and its Case 2 takes `n ≥ 5`; here Case 2 also covers `n = 4`, where
+`x₁` and `x₂` are neighbours on the circle and the new ordering is the reversal of a rotation of `Θ`. -/
 theorem prop4_10 {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) (h2 : ∀ C ∈ 𝒞, C.length ≤ 2)
     {d : X → X → ℝ} {Θ : List X} (hΘ : IsOrdering (clusterSet 𝒞) Θ)
     (hΘc : IsCompatibleWithClusters 𝒞 Θ) (hd : LCompat Θ d) {C₁ C₂ : List X} (h₁ : C₁ ∈ 𝒞) (h₂ : C₂ ∈ 𝒞)

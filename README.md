@@ -10,11 +10,15 @@ and the Circular Network Algorithm turn it into a splits graph, and the frontier
 with its 2- and 3-cycles contracted and its 4-cycles undirected (Theorem 34). The main result, Theorem 36, says that
 the algorithm recovers this network with probability tending to one as the number of gene trees grows.
 
-The formalization is unconditional: it proves every result of the paper and the results the paper cites, among them
-Theorem 36 in full, through Neighbor-Net, the Circular Network Algorithm and Theorem 34, the split systems and splits
-graphs, and the plane graphs they need, with the Jordan curve theorem for polygons. Several printed statements are false and are proved in corrected
-form, Theorem 36 among them: as printed it allows the centroid concordance factor, at which it fails. Only the data
-analyses are not formalized. No person has reviewed the proofs.
+The formalization proves every result of the paper, Theorem 36 in full among them, through Neighbor-Net, the Circular
+Network Algorithm and Theorem 34, with the split systems, the splits graphs and the plane graphs they need (the Jordan
+curve theorem for polygons included). Only the running time is conditional, on the running times of Neighbor-Net and
+the Circular Network Algorithm that the paper cites ([below](#what-is-assumed)). The other cited results that the
+proofs use are proved; the facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9
+(that `CF_abcd` depends only on the quartet network `Q_abcd`, and the formula of Figure 5) are not proved in general,
+and no proof uses them. Several printed statements are false and are proved in corrected form, Theorem 36 among them:
+as printed it allows the centroid concordance factor, at which it fails. Only the data analyses are not formalized. No
+person has reviewed the proofs.
 
 This paper belongs to the hub [lean4-phylo-network](https://github.com/formal-phylogenetics/lean4-phylo-network), on
 phylogenetic network estimation, in the collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
@@ -32,7 +36,7 @@ the proofs use results of Allman et al. 2023 and TINNiK, formalized in
 | Network split systems | Definitions 11-14, Theorem 15 (Gambette et al. 2012), Corollary 16 | proved; Definition 11 and Theorem 15 corrected | [`Nanuq/SplitSystems/`](Nanuq/SplitSystems), [`Nanuq/External/Gambette2012/`](Nanuq/External/Gambette2012) |
 | Quartet distance | Theorem 17, Lemmas 19, 21, Theorem 23, Corollary 24 | proved; Theorem 17 and Corollary 24 corrected | [`Nanuq/QuartetDistance/`](Nanuq/QuartetDistance) |
 | Splits graphs | Lemmas 25-28, Proposition 30, Corollary 31, Lemmas 32, 33, Theorem 34, Corollary 35, Figure 6 | proved; Lemmas 27, 28, 32, Proposition 30 and Theorem 34 corrected | [`Nanuq/SplitsGraphs/`](Nanuq/SplitsGraphs), [`Nanuq/External/`](Nanuq/External), [`Nanuq/Basic/Planar/`](Nanuq/Basic/Planar) |
-| The algorithm | Steps 1-5, the running time, Theorem 36, the remark without incomplete lineage sorting | proved; Theorem 36 corrected | [`Nanuq/Algorithm/`](Nanuq/Algorithm) |
+| The algorithm | Steps 1-5, the running time, Theorem 36, the remark without incomplete lineage sorting | proved; the running time conditional on the cited running times of Steps 4 and 5; Theorem 36 corrected | [`Nanuq/Algorithm/`](Nanuq/Algorithm) |
 | Examples | the data analyses | not formalized; the network of Figure 6 is | |
 
 The main results:
@@ -40,8 +44,8 @@ The main results:
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Theorem 36, corrected (**Challenge**) | [`NanuqChallenge.theorem36`](palomar/Nanuq/Challenge.lean#L591) | on a binary level-1 network, at parameters where the `3₂`-cycles are tree-like and no set of four taxa has the centroid concordance factor, there are levels `α_m → 0` such that for any `β` Steps 2 and 3 on `m` gene trees give the network's quartet classes and quartet distance with probability tending to one |
-| Theorem 36 for generic parameters (**Challenge**) | [`NanuqChallenge.theorem36_generic`](palomar/Nanuq/Challenge.lean#L611) | the same with the printed hypothesis, off a null set of parameters |
-| Theorem 36 in full | [`Nanuq.theorem36_full`](Nanuq/Algorithm/Theorem36Full.lean#L135) | with probability tending to one, Step 4 returns `2^{-k} ω_{N⁻}`, and every output of Step 5 is a frontier-minimal splits graph whose frontier is the graph of Theorem 34 |
+| Theorem 36 for generic parameters (**Challenge**) | [`NanuqChallenge.theorem36_generic`](palomar/Nanuq/Challenge.lean#L611) | with the printed hypothesis, off a null set of parameters, the same for the quartet distance of Step 3 only |
+| Theorem 36 in full | [`Nanuq.theorem36_full`](Nanuq/Algorithm/Theorem36Full.lean#L135) | with probability tending to one, Steps 4 and 5 have an output, and every output of Step 5 is a frontier-minimal splits graph whose frontier is the graph of Theorem 34 |
 | Theorem 36 as printed | [`Nanuq.ThreeTwo.not_theorem36AsPrinted_N₃`](Nanuq/ConcordanceFactors/ThreeTwoCycle.lean#L1089) | fails on a network with a `3₂`-cycle at the centroid |
 | Theorem 34 | [`Nanuq.theorem34`](Nanuq/SplitsGraphs/Theorem34.lean#L220) | the frontier of any frontier-minimal splits graph for `𝒮(N⁻)` is `N⁻` with its 2- and 3-cycles contracted, its 4-cycles undirected and its larger cycles replaced by darts |
 | Corollary 35 | [`Nanuq.corollary35`](Nanuq/SplitsGraphs/Corollary35.lean#L267) | for generic parameters, the concordance factors determine that network |
@@ -53,6 +57,15 @@ The main results:
 
 [`Nanuq/README.md`](Nanuq/README.md) lists every result with its module, and [the report](docs/Nanuq/REPORT.md) audits
 the paper against them.
+
+## What is assumed
+
+[`Nanuq.nanuqOperations_le`](Nanuq/Algorithm/Counts.lean#L38), the running time `O(n⁴ m)`, counts the operations of Steps 1 to 3 and takes as hypotheses
+the running times that the paper cites for Steps 4 and 5: `O(n³)` for Neighbor-Net (Bryant, Moulton 2004) and `O(n⁴)`
+for the Circular Network Algorithm on a circular split system (Dress, Huson 2004). They are hypotheses, not axioms,
+because the library defines both algorithms, as a relation and a function, with no model of cost, and a running time
+needs one; a cost model for these definitions would discharge them. No other theorem uses them
+([Section 2 of the report](docs/Nanuq/REPORT.md#assumed)).
 
 ## What the audit found
 

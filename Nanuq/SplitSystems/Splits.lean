@@ -68,7 +68,7 @@ def orderInterval (σ : Fin (Fintype.card X) ≃ X) (p q : ℕ) : Finset X :=
 /-- **Definition 11** (`def:circular split`), for a given ordering: "each split in `𝒮` has the form `A|B` with
 `A = {x_p, x_{p+1}, …, x_{q-1}, x_q}` for appropriately chosen `1 ≤ p < q < n`. The ordering of the `x_i` is a
 circular ordering for `𝒮`" (lines 904-911). Counted from `0`, `0 ≤ p ≤ q < n - 1`. The printed `p < q` excludes the
-splits with a single taxon `x_p`, `p < n`, on one side, which every tree displays; it must read `p ≤ q` (E84). -/
+splits with a single taxon `x_p`, `p < n`, on one side, which every tree displays; it must read `p ≤ q` (E2). -/
 def IsCircularOrdering (σ : Fin (Fintype.card X) ≃ X) (S : Set (Split X)) : Prop :=
   ∀ s ∈ S, ∃ p q : ℕ, p ≤ q ∧ q + 1 < Fintype.card X ∧ orderInterval σ p q ∈ s.val
 

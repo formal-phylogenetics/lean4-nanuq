@@ -5,23 +5,29 @@ project:
   name: "NANUQ: a method for inferring species networks from gene trees under the coalescent model"
   description: >-
     A Lean 4 formalization of Elizabeth S. Allman, Hector Baños and John A. Rhodes (2019), "NANUQ: a method for
-    inferring species networks from gene trees under the coalescent model", Algorithms Mol. Biol. 14 (2019), 24.
-    NANUQ infers a level-1 species network from gene trees: hypothesis tests on the quartet counts, a network quartet
-    distance, Neighbor-Net and the Circular Network Algorithm give a splits graph, whose frontier shows the network with
-    its 2- and 3-cycles contracted and its 4-cycles undirected.
+    inferring species networks from gene trees under the coalescent model", Algorithms Mol. Biol. 14 (2019), 24,
+    conditional only in the running time, on the running times of Neighbor-Net and the Circular Network Algorithm that
+    the paper cites. NANUQ infers a level-1 species network from gene trees: hypothesis tests on the quartet counts, a
+    network quartet distance, Neighbor-Net and the Circular Network Algorithm give a splits graph, whose frontier shows
+    the network with its 2- and 3-cycles contracted and its 4-cycles undirected.
 
 
-    Proved unconditionally: every result of the paper. The statistical consistency of the algorithm (Theorem 36),
-    in full, through Neighbor-Net, the Circular Network Algorithm and the reading of the splits graph (Theorem 34),
-    with a correction of its hypothesis: as printed it allows the centroid concordance factor, at which it fails; for
-    generic parameters with the printed hypothesis; with gene trees on subsets of the taxa; and without incomplete
-    lineage sorting. The split systems of level-1 networks and their quartet distance (Theorems 15, 17, 23, Corollaries
-    16, 24), the splits graphs (Lemmas 25-28, 32, 33, Proposition 30, Corollaries 31, 35, Theorem 34), the concordance
-    factors (Propositions 9 and 10), the running time. The cited results are proved: Gambette, Berry, Paul 2012,
-    Theorem 2; split networks (Huson, Rupp, Scornavacca 2010); the Circular Network Algorithm (Dress, Huson 2004); the
-    split decomposition of circular collections (Bandelt, Dress 1992); Neighbor-Net and its consistency (Bryant,
-    Moulton 2004; Bryant, Moulton, Spillner 2007); and polygonal plane graphs with the Jordan curve theorem for
-    polygons and Euler's formula, after Diestel. Not formalized: the data analyses.
+    Proved: every result of the paper, the running time O(n^4 m) (Nanuq.nanuqOperations_le) from the running times that
+    the paper cites for Steps 4 and 5, O(n^3) for Neighbor-Net (Bryant, Moulton 2004) and O(n^4) for the Circular
+    Network Algorithm (Dress, Huson 2004), which are hypotheses since the library defines both algorithms with no model
+    of cost. Among them, the statistical consistency of the algorithm (Theorem 36), in full, through Neighbor-Net, the
+    Circular Network Algorithm and the reading of the splits graph (Theorem 34), with a correction of its hypothesis: as
+    printed it allows the centroid concordance factor, at which it fails; for generic parameters with the printed
+    hypothesis; with gene trees on subsets of the taxa; and without incomplete lineage sorting. The split systems of
+    level-1 networks and their quartet distance (Theorems 15, 17, 23, Corollaries 16, 24), the splits graphs (Lemmas
+    25-28, 32, 33, Proposition 30, Corollaries 31, 35, Theorem 34), the concordance factors (Propositions 9 and 10). The
+    cited results that the proofs use are proved: Gambette, Berry, Paul 2012, Theorem 2; split networks (Huson, Rupp,
+    Scornavacca 2010); the Circular Network Algorithm (Dress, Huson 2004); the split decomposition of circular
+    collections (Bandelt, Dress 1992); Neighbor-Net and its consistency (Bryant, Moulton 2004; Bryant, Moulton, Spillner
+    2007); and polygonal plane graphs with the Jordan curve theorem for polygons and Euler's formula, after Diestel. The
+    facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9 (the concordance factor
+    of four taxa depends only on their quartet network; the formula of Figure 5) are not proved in general, and no proof
+    uses them. Not formalized: the citations that only give context, the Monte Carlo estimate and the data analyses.
 
 
     The audit records errors in Definition 11, Lemmas 27, 28 and 32, Proposition 30, Theorems 34 and 36 and the proofs
@@ -87,7 +93,8 @@ sources:
       Lemma 3 are in Nanuq/External/DressHuson2004: Theorem 3 by the source's induction, with the formalization's
       argument where the source says "clearly" and "by induction"; planarity, the frontier count, the parallelogram
       faces and the lower bound of Lemma 3 by the formalization's arguments; interval-realizability read with p <= q,
-      and three taxa required.
+      and three taxa required. Its Lemma 2, O(k^2 + nk) steps on k nontrivial splits, which the paper uses as O(n^4)
+      for Step 5, is assumed: a hypothesis of Nanuq.nanuqOperations_le, the definition carrying no model of cost.
   - title: "A canonical decomposition theory for metrics on a finite set"
     authors:
       - "Hans-Jürgen Bandelt"
@@ -109,8 +116,10 @@ sources:
     location: "https://doi.org/10.1093/molbev/msh018"
     relationship: "background"
     note: >-
-      Cited for Step 4. Neighbor-Net is defined in Nanuq/External/BryantMoulton2004 after the pseudo-code of Bryant,
-      Moulton, Spillner 2007, with positive reduction coefficients, which consistency needs.
+      Cited for Step 4 and its running time. Neighbor-Net is defined in Nanuq/External/BryantMoulton2004 after the
+      pseudo-code of Bryant, Moulton, Spillner 2007, with positive reduction coefficients, which consistency needs. Its
+      running time, O(n^3), is assumed: a hypothesis of Nanuq.nanuqOperations_le, the definition carrying no model of
+      cost.
   - title: "Consistency of the Neighbor-Net algorithm"
     authors:
       - "David Bryant"
@@ -155,9 +164,12 @@ sources:
     location: "https://doi.org/10.1007/s11538-018-0485-4"
     relationship: "background"
     note: >-
-      Cited, with Solís-Lemus and Ané 2016, for Proposition 9, which the paper states with no proof. Not used:
-      Proposition 9 is proved by the formalization's own argument (Nanuq.proposition9, Nanuq.proposition9_part2); its
-      rule for generic concordance factors is the reading of Corollary 35.
+      Cited, with Solís-Lemus and Ané 2016, for Proposition 9, which the paper states with no proof, for the dependence
+      of the concordance factor of four taxa on their quartet network only, and for the formula of Figure 5.
+      Proposition 9 is proved by the formalization's own argument (Nanuq.proposition9, Nanuq.proposition9_part2), on
+      four taxa of the whole network. The dependence and the formula are not proved in general, and no proof uses
+      them: Proposition 10 is proved on the whole network, and the formula derived for the network of Figure 5 at
+      independent inheritance. The source's rule for generic concordance factors is the reading of Corollary 35.
   - title: "The tree of blobs of a species network: identifiability under the coalescent"
     authors:
       - "Elizabeth S. Allman"
@@ -238,20 +250,25 @@ related_formalizations:
 
 status:
   scope: >-
-    Unconditional: no result of the literature is assumed. Proved: every result of the paper, Propositions 9, 10 and
-    30, Theorems 15, 17, 23, 34 and 36, Corollaries 16, 24, 31 and 35, Lemmas 19, 21, 25-28, 32 and 33, the claims of
-    the running text, the network of Figure 6, the steps of the algorithm and its running time (as a count of
-    operations), and the remark on consistency without incomplete lineage sorting. Statements false as printed are
-    proved in corrected form: Definition 11 (p <= q), Theorem 15 (two taxa), Theorem 17 (x != y), Corollary 24 (not two
-    taxa), Lemma 27 (k < l), Lemma 28 and Proposition 30 (the trivial splits in the system, three taxa), Lemma 32 (the
-    weights and the compatibility), Theorem 34 (the suppression of vertices of degree two), Theorem 36 (no centroid
-    concordance factor, or generic parameters; three taxa for Step 5). The results the proofs cite are proved:
-    Gambette et al. 2012, Huson, Rupp, Scornavacca 2010, Dress, Huson 2004, Bandelt, Dress 1992 on circular
-    collections, Bryant, Moulton 2004 and Bryant, Moulton, Spillner 2007, here; Mitchell et al. 2019, Rhodes 2020 and
-    Huber et al. 2025 in lean4-phylo-network; Allman et al. 2023 and TINNiK in their repositories. The citations that
-    only give context are not formalized, nor the empirical parts: the Monte Carlo estimate and the data analyses. The
-    Challenge states Theorem 36 down to the distance of Step 3, corrected and for generic parameters; Theorem 36 in full
-    is Nanuq.theorem36_full, in the library. See docs/Nanuq/REPORT.md.
+    Conditional only in the running time: Nanuq.nanuqOperations_le takes as hypotheses the running times that the paper
+    cites for Steps 4 and 5, O(n^3) for Neighbor-Net (Bryant, Moulton 2004) and O(n^4) for the Circular Network
+    Algorithm (Dress, Huson 2004), since the library defines both algorithms with no model of cost; no other theorem
+    uses them. Proved: every result of the paper, Propositions 9, 10 and 30, Theorems 15, 17, 23, 34 and 36, Corollaries
+    16, 24, 31 and 35, Lemmas 19, 21, 25-28, 32 and 33, the claims of the running text, the network of Figure 6, the
+    steps of the algorithm and its running time (as a count of operations, from the assumed bounds), and the remark on
+    consistency without incomplete lineage sorting. Statements false as printed are proved in corrected form: Definition
+    11 (p <= q), Theorem 15 (two taxa), Theorem 17 (x != y), Corollary 24 (not two taxa), Lemma 27 (k < l), Lemma 28 and
+    Proposition 30 (the trivial splits in the system, three taxa), Lemma 32 (the weights and the compatibility), Theorem
+    34 (the suppression of vertices of degree two), Theorem 36 (no centroid concordance factor, or generic parameters;
+    three taxa for Step 5). The results the proofs cite are proved, except the running times above: Gambette et al.
+    2012, Huson, Rupp, Scornavacca 2010, Dress, Huson 2004, Bandelt, Dress 1992 on circular collections, Bryant, Moulton
+    2004 and Bryant, Moulton, Spillner 2007, here; Mitchell et al. 2019, Rhodes 2020 and Huber et al. 2025 in
+    lean4-phylo-network; Allman et al. 2023 and TINNiK in their repositories. The facts that the paper takes from
+    Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9 (the dependence of the concordance factor of four taxa on
+    their quartet network only, and the formula of Figure 5) are not proved in general, and no proof uses them. The
+    citations that only give context are not formalized, nor the empirical parts: the Monte Carlo estimate and the data
+    analyses. The Challenge states Theorem 36 down to the distance of Step 3, corrected and for generic parameters;
+    Theorem 36 in full is Nanuq.theorem36_full, in the library. See docs/Nanuq/REPORT.md.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -277,23 +294,30 @@ automation:
 
 fidelity:
   divergences: >-
-    Statements corrected (Sections 3 and 4 of docs/Nanuq/REPORT.md): Theorem 36 needs that no set of four taxa has
-    the centroid concordance factor (E18), and the Challenge states it with this hypothesis, and for generic parameters
-    with the printed one; Definition 11 (E2), Theorem 15 (E5), Theorem 17 (E7), Corollary 24 (E8), Lemma 27 (E9),
-    Lemma 28 and Proposition 30 (E10), Lemma 32 (E12) and Theorem 34 (E15) are proved in corrected form. Readings
-    (Section 6): Theorem 36 in the Challenge concludes at the distance of Step 3, which is what its proof shows, and in
-    full in the library; Proposition 9 is stated on a set of four taxa of a whole network, with the paper's form proved
-    equivalent; splits graphs are the split networks of Huson, Rupp, Scornavacca, drawn as polygonal plane graphs;
-    Corollary 35 is generic identifiability in its symmetric form.
+    Assumed (Section 2 of docs/Nanuq/REPORT.md): the running times of Neighbor-Net, O(n^3) (Bryant, Moulton 2004), and
+    of the Circular Network Algorithm, O(n^4) (Dress, Huson 2004), which the paper cites, are hypotheses of the running
+    time, Nanuq.nanuqOperations_le, a count of operations; the library defines both algorithms with no model of cost.
+
+
+    Statements corrected (Sections 3 and 4 of docs/Nanuq/REPORT.md): Theorem 36 needs that no set of four taxa has the
+    centroid concordance factor (E18), and the Challenge states it with this hypothesis, and for generic parameters with
+    the printed one; Definition 11 (E2), Theorem 15 (E5), Theorem 17 (E7), Corollary 24 (E8), Lemma 27 (E9), Lemma 28
+    and Proposition 30 (E10), Lemma 32 (E12) and Theorem 34 (E15) are proved in corrected form. Readings (Section 6):
+    Theorem 36 in the Challenge concludes at the distance of Step 3, which is what its proof shows, and in full in the
+    library; Proposition 9 is stated on a set of four taxa of a whole network, with the paper's form proved equivalent;
+    splits graphs are the split networks of Huson, Rupp, Scornavacca, drawn as polygonal plane graphs; Corollary 35 is
+    generic identifiability in its symmetric form.
 
 
     Departures from the paper's proofs (Section 7), each forced by an error or gap: Proposition 10 on the network
-    itself (E1); Corollary 16 through the network with its 2- and 3-cycles contracted (E6); the frontier count of
-    Proposition 30 through a contraction (E11); Lemma 33's single blob and order of the blocks (E13, E14); Theorem 34
-    without the reductions to Lemma 25 and Corollary 31, which have no meaning on the rooted networks the statements
-    use; Corollary 35 by the generic rule of Baños 2019 (E17); the levels of Theorem 36 (E21, E22). Proposition 9 has
-    no printed proof and is proved by an argument of the formalization. Departures from the sources' proofs are listed
-    there too; the route check records every difference with its reason.
+    itself, from the definition of the concordance factor, without the cited dependence of the concordance factor on the
+    quartet network and the formula of Figure 5, which are not proved in general (E1); Corollary 16 through the network
+    with its 2- and 3-cycles contracted (E6); the frontier count of Proposition 30 through a contraction (E11); Lemma
+    33's single blob and order of the blocks (E13, E14); Theorem 34 without the reductions to Lemma 25 and Corollary 31,
+    which have no meaning on the rooted networks the statements use; Corollary 35 by the generic rule of Baños 2019
+    (E17); the levels of Theorem 36 (E21, E22). Proposition 9 has no printed proof and is proved by an argument of the
+    formalization. Departures from the sources' proofs are listed there too; the route check records every difference
+    with its reason.
 
 review:
   status: "agent-reviewed"
