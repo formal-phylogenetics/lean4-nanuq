@@ -53,7 +53,7 @@ theorem corollary24 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLe
       false_or]
   refine ⟨fun s => 1 / 2 ^ k * omegaMinus N s, ⟨fun s => ?_, ?_⟩, ?_, ?_⟩
   · exact mul_nonneg (by positivity) ((isMinusWeighting_omegaMinus hN hBin hLevel hX).1 s)
-  · rw [hsupp, splitSupport_omegaMinus hN hBin hLevel hX]
+  · rw [hsupp, splitSupport_omegaMinus hN hBin hX]
   · unfold IsCircularWeighted
     rw [hsupp]
     exact isCircularWeighted_omegaMinus hN hBin hLevel

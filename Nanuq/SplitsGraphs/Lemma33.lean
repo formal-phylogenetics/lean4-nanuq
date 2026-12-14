@@ -994,6 +994,7 @@ theorem isCircular_setOf_isCycleSplitAt : IsCircular {s | IsCycleSplitAt N h s} 
     · rintro ⟨l, hpl, hlq, rfl⟩
       exact ⟨(hmemP x).2 hpl, by have := (hmemQ x).2 hlq; omega⟩
 
+omit hm h4 in
 /-- A taxon of `X_i` is in `X_0 ∪ ⋯ ∪ X_k` exactly when `i ≤ k`. -/
 private theorem L33.mem_lowerUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N h (b i)) (k : ℕ) :
     x ∈ lowerUnion (fun l => cycleBlock N h (b l)) k ↔ i.val ≤ k := by
@@ -1005,6 +1006,7 @@ private theorem L33.mem_lowerUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N 
     exact this ▸ hl
   · exact fun hi => ⟨i, hi, hx⟩
 
+omit hm h4 in
 /-- A taxon of `X_i` is in `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{k+1}` exactly when `i = 0` or `k < i`. -/
 private theorem L33.mem_upperUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N h (b i)) (k : ℕ) :
     x ∈ upperUnion (fun l => cycleBlock N h (b l)) k ↔ i.val = 0 ∨ k < i.val := by
@@ -1020,15 +1022,15 @@ private theorem L33.mem_upperUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N 
 private theorem L33.mem_iff_of_mem_block {l : Fin m} {x y : X} (hx : x ∈ cycleBlock N h (b l))
     (hy : y ∈ cycleBlock N h (b l)) {s : Split X} (hs : IsCycleSplitAt N h s) {A : Finset X} (hA : A ∈ s.val) :
     x ∈ A ↔ y ∈ A := by
-  rcases (lemma32_splits hN hBin hLevel hC hm h4 hO s).1 hs with ⟨k, -, -, hk⟩ | ⟨k, -, -, hk⟩
+  rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hs with ⟨k, -, -, hk⟩ | ⟨k, -, -, hk⟩
   · rcases (L33.mem_iff hk).1 hA with rfl | rfl
-    · rw [L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx, L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hy]
-    · rw [mem_compl, mem_compl, L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx,
-        L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hy]
+    · rw [L33.mem_lowerUnion hN hBin hLevel hC hO hx, L33.mem_lowerUnion hN hBin hLevel hC hO hy]
+    · rw [mem_compl, mem_compl, L33.mem_lowerUnion hN hBin hLevel hC hO hx,
+        L33.mem_lowerUnion hN hBin hLevel hC hO hy]
   · rcases (L33.mem_iff hk).1 hA with rfl | rfl
-    · rw [L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx, L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hy]
-    · rw [mem_compl, mem_compl, L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx,
-        L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hy]
+    · rw [L33.mem_upperUnion hN hBin hLevel hC hO hx, L33.mem_upperUnion hN hBin hLevel hC hO hy]
+    · rw [mem_compl, mem_compl, L33.mem_upperUnion hN hBin hLevel hC hO hx,
+        L33.mem_upperUnion hN hBin hLevel hC hO hy]
 
 /-- **The incompatibility graph on the cycle splits is connected**: every split (eq:s1) is incompatible with the split
 `X_0 ∪ X_{m-1} | X_{m-2} ∪ ⋯ ∪ X_1` (eq:s2), every split (eq:s2) with the split `X_0 ∪ X_1 | X_2 ∪ ⋯ ∪ X_{m-1}`
@@ -1036,15 +1038,15 @@ private theorem L33.mem_iff_of_mem_block {l : Fin m} {x y : X} (hx : x ∈ cycle
 private theorem L33.hubs : ∃ s₁ s₂ : Split X, IsCycleSplitAt N h s₁ ∧ IsCycleSplitAt N h s₂ ∧
     ¬ s₁.Compatible s₂ ∧ ∀ s, IsCycleSplitAt N h s → ¬ s.Compatible s₂ ∨ ¬ s.Compatible s₁ := by
   obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
-  have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
+  have hspl := lemma32_splits hN hBin hLevel hC h4 hO
   have hcomp := (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.1
   obtain ⟨x₀, hx₀⟩ := hne 0
   obtain ⟨x₁, hx₁⟩ := hne ⟨1, by omega⟩
   obtain ⟨xl, hxl⟩ := hne ⟨m - 1, by omega⟩
-  have hl₁ := L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx₀ 1
-  have hl₂ := L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hxl 1
-  have hu₁ := L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx₀ (m - 2)
-  have hu₂ := L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx₁ (m - 2)
+  have hl₁ := L33.mem_lowerUnion hN hBin hLevel hC hO hx₀ 1
+  have hl₂ := L33.mem_lowerUnion hN hBin hLevel hC hO hxl 1
+  have hu₁ := L33.mem_upperUnion hN hBin hLevel hC hO hx₀ (m - 2)
+  have hu₂ := L33.mem_upperUnion hN hBin hLevel hC hO hx₁ (m - 2)
   have h₁ : (lowerUnion (fun l => cycleBlock N h (b l)) 1).Nonempty := ⟨x₀, hl₁.2 (by simp)⟩
   have h₂ : (lowerUnion (fun l => cycleBlock N h (b l)) 1)ᶜ.Nonempty := ⟨xl, mem_compl.2 fun hx => by
     have := hl₂.1 hx; simp at this; omega⟩
@@ -1090,9 +1092,9 @@ the cycle" (lines 1531-1532). The splits of the cycle are the splits (eq:s1), `1
 `2 ≤ j ≤ m - 2` (`lemma32_splits`), which are pairwise distinct. -/
 theorem ncard_setOf_isCycleSplitAt : {s | IsCycleSplitAt N h s}.ncard = 2 * (m - 3) := by
   obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
-  have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
-  have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx
-  have hup := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx
+  have hspl := lemma32_splits hN hBin hLevel hC h4 hO
+  have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hO hx
+  have hup := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_upperUnion hN hBin hLevel hC hO hx
   set Lo := lowerUnion (fun l => cycleBlock N h (b l))
   set Up := upperUnion (fun l => cycleBlock N h (b l))
   obtain ⟨x₀, hx₀⟩ := hne 0
@@ -1179,9 +1181,9 @@ X_{m-1}` a split (eq:s2). -/
 private theorem L33.separated {i j : Fin m} (hij : i ≠ j) : ∃ s, IsCycleSplitAt N h s ∧ ∃ A ∈ s.val,
     (∀ x ∈ cycleBlock N h (b i), x ∈ A) ∧ ∀ y ∈ cycleBlock N h (b j), y ∉ A := by
   obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
-  have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
-  have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx
-  have hup := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx
+  have hspl := lemma32_splits hN hBin hLevel hC h4 hO
+  have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hO hx
+  have hup := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_upperUnion hN hBin hLevel hC hO hx
   obtain ⟨x₀, hx₀⟩ := hne 0
   obtain ⟨x₁, hx₁⟩ := hne ⟨1, by omega⟩
   obtain ⟨xl, hxl⟩ := hne ⟨m - 1, by omega⟩
@@ -1250,6 +1252,7 @@ private theorem L33.inSameBlob {W : Type*} [Finite W] {G : SimpleGraph W} {σ : 
     · exact (Relation.TransGen.single (L33.onCommonCycle hO' he hf.1 hσf.symm hef)).trans (hfr f hf)
   exact fun e he f hf => (hall e he).trans (L33.inSameBlob_symm (hall f hf))
 
+omit hm h4 in
 /-- **A split separating `X_i` from `X_{i+1}` colours an edge of the frontier path between them**: "any split
 separating `X_i` and `X_{i+1}` labels at least one edge in any frontier path between them" (lines 1537-1539), and the
 splits are different colours, so the number of edges from the vertex `q i` of `X_i` to the vertex of `X_{i+1}` (at
@@ -1451,7 +1454,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
   have hv' : ∀ l, ∀ x ∈ cycleBlock N h (b l), c₂.getVert (q' l) = lab x := fun l x hx => by
     rw [hq'v, hsame l x hx]
   rw [← L33.eq_sum_of_le _ q' hsum hq' hq'0 hq'L
-    (L33.cycleSepCount_le hN hBin hLevel hC hm h4 hO hO' c₂ q' hq' hq'0 hq'L hv') i, hv' i x hx]
+    (L33.cycleSepCount_le hN hBin hLevel hC hO hO' c₂ q' hq' hq'0 hq'L hv') i, hv' i x hx]
 
 /-- **Lemma 33 as an `m`-dart** (`lem:4cyclemdart`): the frontier of a frontier-minimal splits graph for `𝒮(C)` is the
 frontier of an `m`-dart whose corners are labelled by `X_0, …, X_{m-1}`, the point by the taxa below the hybrid node.

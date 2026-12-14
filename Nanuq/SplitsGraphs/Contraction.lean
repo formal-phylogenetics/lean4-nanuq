@@ -63,7 +63,7 @@ theorem exists_contract_refines (h : IsOuterLabelledPlanarSplitsGraph S G σ lab
     | @insert r U hrU ih =>
       obtain ⟨n, G₁, σ₁, lab₁, D₁, π₁, ι₁, hout₁, href₁⟩ := ih
       by_cases hr : r ∈ S \ ↑U
-      · obtain ⟨m, G₂, σ₂, lab₂, D₂, π₂, ι₂, hout₂, href₂⟩ := exists_contract_one hout₁ hr
+      · obtain ⟨m, G₂, σ₂, lab₂, D₂, π₂, ι₂, hout₂, href₂⟩ := exists_contract_one hout₁ (s := r)
         refine ⟨m, G₂, σ₂, lab₂, D₂, π₂ ∘ π₁, ι₁ ∘ ι₂, ?_, href₁.trans href₂ fun e _ => ?_⟩
         · have : S \ ((insert r U : Finset (Split X)) : Set (Split X)) = (S \ (U : Set (Split X))) \ {r} := by
             ext t

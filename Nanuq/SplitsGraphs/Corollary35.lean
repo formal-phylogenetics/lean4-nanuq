@@ -190,6 +190,7 @@ theorem C35.split_eq_of_card_eq_two (hX : Fintype.card X = 2) (s t : Split X) : 
 
 variable {V E : Type*} [Fintype V] [Fintype E]
 
+omit [Fintype V] [Fintype E] in
 /-- At `CF`-detectable concordance factors satisfying Proposition 9, the rule gives the network's class of every set of
 four taxa: a cut-edge split `s` gives strictly `s`-cut factors, and a 4-cycle distinct factors with the smallest at the
 quartet tree it does not display (`Proposition9.cycle_min`). -/
@@ -219,8 +220,8 @@ theorem genericClass_eq_networkClass {N : RootedNetwork V E X}     {p : QuartetT
 /-- **On two taxa `𝒮(N⁻)` holds the single split**: it is not empty, as otherwise the weighting `0`, with support
 `𝒮(N⁻)` and the distance `0` that `d_{Q,N⁻}` is on two taxa, would satisfy Corollary 24, which fails there
 (`not_corollary24_of_card_eq_two`). -/
-theorem C35.minusSplits_eq_univ {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Fintype.card X = 2) : minusSplits N = univ := by
+theorem C35.minusSplits_eq_univ {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hX : Fintype.card X = 2) :
+    minusSplits N = univ := by
   rcases (minusSplits N).eq_empty_or_nonempty with he | ⟨s, hs⟩
   · refine absurd ⟨0, ⟨fun _ => le_rfl, ?_⟩, ?_⟩ (not_corollary24_of_card_eq_two hN hX)
     · rw [he]
@@ -247,7 +248,7 @@ theorem minusSplits_eq_of_networkClass_eq {N : RootedNetwork V E X} (hN : N.IsPh
     (hN' : N'.IsPhylogenetic) (hBin' : N'.IsBinary) (hLevel' : N'.IsLevelOne)
     (h : ∀ q : Finset X, q.card = 4 → networkClass N q = networkClass N' q) : minusSplits N = minusSplits N' := by
   by_cases hX : Fintype.card X = 2
-  · rw [C35.minusSplits_eq_univ hN hBin hLevel hX, C35.minusSplits_eq_univ hN' hBin' hLevel' hX]
+  · rw [C35.minusSplits_eq_univ hN hX, C35.minusSplits_eq_univ hN' hX]
   -- the classes give `d_{Q,N⁻}`, the distance of a circular weighting with support `𝒮(N⁻)`
   have hd : networkDistance N = networkDistance N' := nanuqDistance_congr h
   obtain ⟨ω, hωm, hωc, hωd⟩ := corollary24 hN hBin hLevel hX

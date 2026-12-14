@@ -209,7 +209,7 @@ theorem hybridCF_eq (N : RootedNetwork V E X) (θ : MetricData E) (s : QuartetTr
 
 /-- The pure hybridization model on a binary level-1 network gives binary gene trees: the trees of the grove are binary
 (`isBinaryTree_of_mem_grove`). So each displays one quartet tree on each set of four taxa. -/
-theorem displaysOne_hybridDist [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) :
+theorem displaysOne_hybridDist [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary) :
     QuartetTests.DisplaysOne (hybridDist N θ) (unroot (L := X)) := by
   intro G hG q hq
   obtain ⟨c, hc⟩ : ∃ c : N.ParentChoice, N.displayedClusters c = G := by
@@ -375,7 +375,7 @@ theorem NoILS.tendsto_classify_eq_networkClass [Nonempty X] (hN : N.IsPhylogenet
     Tendsto (fun n => iidProb (hybridDist N θ) n fun ω =>
       classify mlT mlC (α n) β (quartetCount unroot ω) q = networkClass N q) atTop (𝓝 1) := by
   have hd := isDist_hybridDist hN hθ
-  have hs := displaysOne_hybridDist (θ := θ) hN hBin hLevel
+  have hs := displaysOne_hybridDist (θ := θ) hN hBin
   have hcf : ∀ r, displayCF (hybridDist N θ) unroot r = hybridCF N θ r := fun _ => rfl
   have hclass := networkClass_isClassOn N q
   have hstar := fun (hoff : ¬ ∀ r ∈ treesOn q, displayCF (hybridDist N θ) unroot r = 1 / 3) =>
@@ -443,7 +443,7 @@ theorem theorem36_noILS [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
             nanuqDistance (classify mlT mlC (α m) β (quartetCount unroot ω)) = networkDistance N)
           atTop (𝓝 1) := by
   have hd := isDist_hybridDist hN hθ
-  obtain ⟨α, hα₀, hαpos, hαlt, hrej⟩ := exists_levels hd (displaysOne_hybridDist (θ := θ) hN hBin hLevel)
+  obtain ⟨α, hα₀, hαpos, hαlt, hrej⟩ := exists_levels hd (displaysOne_hybridDist (θ := θ) hN hBin)
   refine ⟨α, hαpos, hαlt, hα₀, fun β hβ _ mlT mlC hmlT hmlC => ?_⟩
   refine tendsto_iidProb_of_imp hd (Eventually.of_forall fun m ω hω => ?_)
     (tendsto_iidProb_forall hd (ι := {q : Finset X // q.card = 4})

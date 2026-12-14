@@ -103,6 +103,7 @@ theorem mem_darts_faceWalk_iff {d x : G.Dart} : x ∈ (R.faceWalk d).darts ↔ R
       List.mem_range.2 (Nat.mod_lt _ (R.minimalPeriod_face_pos d)), ?_⟩
     rw [Function.iterate_mod_minimalPeriod_eq, Equiv.Perm.coe_pow]
 
+omit [Finite V] in
 /-- A facial walk passes through each dart of its face once. -/
 private theorem nodup_darts_faceWalk (d : G.Dart) : (R.faceWalk d).darts.Nodup := by
   rw [darts_faceWalk]

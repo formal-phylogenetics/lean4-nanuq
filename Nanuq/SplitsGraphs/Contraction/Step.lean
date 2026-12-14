@@ -110,8 +110,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {W : Type*} [Finite W] {S : Set
 
 /-- **Contracting one split** `s` of an outer-labelled planar splits graph on `S` gives an outer-labelled planar splits
 graph on `S ∖ {s}`, with the properties of `Nanuq.SGC.Refines`: the argument of the module docstring. -/
-theorem exists_contract_one (h : Nanuq.IsOuterLabelledPlanarSplitsGraph S G σ lab D) {s : Nanuq.Split X}
-    (hs : s ∈ S) :
+theorem exists_contract_one (h : Nanuq.IsOuterLabelledPlanarSplitsGraph S G σ lab D) {s : Nanuq.Split X} :
     ∃ (n : ℕ) (G' : SimpleGraph (Fin n)) (σ' : Sym2 (Fin n) → Nanuq.Split X) (lab' : X → Fin n)
       (D' : G'.PlaneDrawing) (π : W → Fin n) (ι : Sym2 (Fin n) → Sym2 W),
       Nanuq.IsOuterLabelledPlanarSplitsGraph (S \ {s}) G' σ' lab' D' ∧ Refines {s} G σ lab D G' σ' lab' D' π ι := by

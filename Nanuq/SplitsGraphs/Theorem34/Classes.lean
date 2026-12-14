@@ -193,7 +193,7 @@ theorem exists_subset_block {s' : Split X} (hcomp : ∀ s, IsCycleSplitAt N h s 
     ∃ k, ∃ D ∈ s'.val, D ⊆ cycleBlock N h (b k) := by
   obtain ⟨hne, hdisj, hcov⟩ := (lemma32_blocks hN hBin hLevel hC hO).imp_right fun h => h.imp_right And.left
   set B := fun l => cycleBlock N h (b l)
-  have hsplits := lemma32_splits hN hBin hLevel hC hm h4 hO
+  have hsplits := lemma32_splits hN hBin hLevel hC h4 hO
   obtain ⟨C, hCne, hCcne, hC'⟩ := s'.2
   have hCm : C ∈ s'.val := by rw [hC']; exact mem_insert_self _ _
   have hCcm : Cᶜ ∈ s'.val := compl_mem_val hCm
@@ -303,7 +303,7 @@ theorem exists_isCutSplit_block (k : Fin m) :
     refine hO'.mem_splitsOf_treeOfBlobs_of_side hN hBin hLevel hC.1 (fun l => l = k) (A := B k) (fun x => ?_)
       (mem_mkSplit _ _) (Or.inl fun l l' hl hl' => hl.trans hl'.symm)
     simp [B, cycleBlock]
-  · rcases (lemma32_splits hN hBin hLevel hC hm h4 hO s).1 hs with ⟨i, -, -, hsi⟩ | ⟨j, -, -, hsj⟩
+  · rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hs with ⟨i, -, -, hsi⟩ | ⟨j, -, -, hsj⟩
     · have hd := disjoint_block hdisj (fun l => l.val ≤ i) (Y := lowerUnion B i) (fun x => by simp [lowerUnion, B])
         (D := lowerUnion B i)
       by_cases hk : k.val ≤ i

@@ -930,8 +930,7 @@ theorem mem_minusSplits_of_isCycleSplit_or_isCutSplit {s : Split X} (hs : IsCycl
 with every `s' ∈ 𝒮(N⁻)`" (lines 1254-1261). In (2) every tree is taken with every parent choice that gives it. The
 statement holds for every split `s`: the paper's proof that (3) implies (1), by the maximality of the binary trees of
 the grove, does not use `s ∈ 𝒮(N⁻)`, and (1) implies it. -/
-theorem lemma26 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) {s : Split X}
-    :
+theorem lemma26 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) {s : Split X} :
     [∀ T ∈ grove N, s ∈ splitsOf T, ∀ c : N.ParentChoice, IsCutEdgeOf N c s,
       ∀ s' ∈ minusSplits N, s.Compatible s'].TFAE := by
   tfae_have 2 → 1 := by

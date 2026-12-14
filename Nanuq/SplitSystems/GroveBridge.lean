@@ -1044,7 +1044,7 @@ theorem isDisplayedTree_semidirected_iff {N : RootedNetwork V E X} (hN : N.IsPhy
 
 /-- The grove of `N⁻` as printed is the grove read on `N⁺` (`isDisplayedTree_semidirected_iff`). -/
 theorem groveOf_semidirected {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Nontrivial X) : groveOf (N.semidirected hN hBin hX) = grove N := by
+    (hX : Nontrivial X) : groveOf (N.semidirected hN hBin hX) = grove N := by
   ext T
   simp only [groveOf, mem_filter, mem_univ, true_and]
   exact isDisplayedTree_semidirected_iff hN hBin hX T

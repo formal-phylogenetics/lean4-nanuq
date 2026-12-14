@@ -60,7 +60,7 @@ def contractedMinus (hN : N.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) :
 theorem omegaOf_semidirected (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
     (hX : Nontrivial X) : omegaOf (N.semidirected hN hBin hX) = omegaMinus N := by
   unfold omegaOf omegaMinus
-  rw [groveOf_semidirected hN hBin hLevel hX]
+  rw [groveOf_semidirected hN hBin hX]
 
 namespace L25
 

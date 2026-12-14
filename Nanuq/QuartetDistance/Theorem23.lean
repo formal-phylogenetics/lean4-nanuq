@@ -110,7 +110,7 @@ theorem T23.treeQuartetWeight_nonneg [Fintype X] [DecidableEq X] (T : Finset (Fi
 nonnegative, so their sum over the grove is nonzero exactly where one of them is. On fewer than two taxa there is no
 split. -/
 theorem splitSupport_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Fintype.card X ≠ 2) :
+    (hX : Fintype.card X ≠ 2) :
     splitSupport (omegaMinus N) = minusSplits N := by
   rcases lt_or_gt_of_ne hX with h2 | h3
   · -- no split
@@ -141,7 +141,7 @@ theorem splitSupport_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic
 /-- `ω_{N⁻}` is a weighted split system for `N⁻` (Definition 14), except on two taxa. -/
 theorem isMinusWeighting_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) (hX : Fintype.card X ≠ 2) : IsMinusWeighting N (omegaMinus N) :=
-  ⟨fun s => sum_nonneg fun T _ => T23.treeQuartetWeight_nonneg T s, splitSupport_omegaMinus hN hBin hLevel hX⟩
+  ⟨fun s => sum_nonneg fun T _ => T23.treeQuartetWeight_nonneg T s, splitSupport_omegaMinus hN hBin hX⟩
 
 /-! ### Lemma 21 -/
 

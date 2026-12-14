@@ -595,6 +595,7 @@ private theorem CS.exists_other : ∃ k, k ≠ t (-1) ∧ N.graph.target k = h �
     rw [hy]
     exact ((hmem f).1 hf).symm
 
+omit hm in
 /-- **Lemma 32** (`lem:cyclesplits`), the cycle splits: "the cycle splits in `𝒮(N⁻)` arising from edges in `C` are
 `X_0 ∪ X_1 ∪ ⋯ ∪ X_i | X_{i+1} ∪ ⋯ ∪ X_{m-1}`, `1 ≤ i ≤ m - 3`, and `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{j+1} | X_j ∪ ⋯ ∪ X_1`,
 `2 ≤ j ≤ m - 2`" (lines 1480-1493). Also the `X_i` partition `X`, and `X_0` holds the taxa below the hybrid node.
@@ -650,11 +651,13 @@ theorem lemma32_blocks :
     by_contra hr
     exact Quartet.IsAttachment.ne_of_not_below hN hBin hLevel hh₂ hatt hr rfl
 
+omit [DecidableEq X] hm h4 in
 /-- The blocks `X_i` partition the taxa. -/
 private theorem CS.part : CS.IsPartition fun l => cycleBlock N h (b l) :=
   have hB := lemma32_blocks hN hBin hLevel hC hO
   ⟨hB.1, hB.2.1, hB.2.2.1⟩
 
+omit hm in
 /-- The cycle edges that a parent choice induces on the cycle depend only on the arc it keeps at the hybrid node. -/
 private theorem CS.induces_congr {c c' : N.ParentChoice} (hcc : t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c')
     {s : Split X} (hs : ∃ e ∈ N.graph.blobArcs h, InducesCycleEdge N c e s) :
@@ -686,7 +689,7 @@ the split (eq:s2) with `j = m - 2`, which is incompatible with it, while the spl
 a split (eq:s2) is on the trees of the parent choices keeping `t (m - 1)`. `card_grove_keep` counts these trees. -/
 theorem lemma32_card {s : Split X} (hs : IsCycleSplitAt N h s) :
     ((grove N).filter fun T => s ∈ splitsOf T).card = 2 ^ ((bigCycles N).card - 1) := by
-  have hP := CS.part hN hBin hLevel hC hm h4 hO
+  have hP := CS.part hN hBin hLevel hC hO
   have hbig : h ∈ bigCycles N := mem_filter.2 ⟨mem_univ _, hC, hm ▸ h4⟩
   obtain ⟨k, hk, hkt, hkall⟩ := CS.exists_other hN hBin hLevel hC hO
   have htl := CS.target_last hN hBin hLevel hC hO
@@ -702,7 +705,7 @@ theorem lemma32_card {s : Split X} (hs : IsCycleSplitAt N h s) :
         exact hch hkd
     · by_contra hd
       exact hk (eq_of_notMem_deletedArcs hN hkk hd (hkt.trans htl.symm))
-  rcases (lemma32_splits hN hBin hLevel hC hm h4 hO s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
+  rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
   · -- the trees with `s` are those of the parent choices keeping `k`
     rw [← card_grove_keep hN hBin hLevel hbig hkt]
     congr 1
@@ -743,10 +746,10 @@ each side of `s` has at least two taxa, so it has at least two child sides (`Nan
 least `1`. -/
 theorem lemma32_weight_gt {s : Split X} (hs : IsCycleSplitAt N h s) :
     (2 : ℝ) ^ ((bigCycles N).card - 1) < omegaMinus N s := by
-  have hP := CS.part hN hBin hLevel hC hm h4 hO
+  have hP := CS.part hN hBin hLevel hC hO
   have hcard := lemma32_card hN hBin hLevel hC hm h4 hO hs
   have hsides : ∀ A ∈ s.val, 2 ≤ A.card := by
-    rcases (lemma32_splits hN hBin hLevel hC hm h4 hO s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
+    rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
     · exact hP.two_le_card_lower hi (by omega) hsi
     · exact hP.two_le_card_upper hj (by omega) hsj
   have h2 : ∀ T ∈ (grove N).filter fun T => s ∈ splitsOf T, (2 : ℝ) ≤ treeQuartetWeight T s := by
@@ -793,7 +796,7 @@ theorem lemma32_compatible :
       lowerUnion (fun l => cycleBlock N h (b l)) i ∈ s.val →
         upperUnion (fun l => cycleBlock N h (b l)) j ∈ s'.val → (¬ s.Compatible s' ↔ i < j)) ∧
     ∀ s s' : Split X, IsCycleSplitAt N h s → s' ∈ minusSplits N → ¬ IsCycleSplitAt N h s' → s.Compatible s' := by
-  have hP := CS.part hN hBin hLevel hC hm h4 hO
+  have hP := CS.part hN hBin hLevel hC hO
   refine ⟨fun i i' _ _ _ _ s s' hs hs' => ?_, fun j j' _ _ _ _ s s' hs hs' => ?_,
     fun i j hi _ hj hj' s s' hs hs' => hP.not_compatible_iff h4 hi hj hj' hs hs', fun s s' hs hs' hns' => ?_⟩
   · rcases le_total i i' with hii | hii
@@ -818,14 +821,14 @@ theorem lemma32_compatible :
       let c'' : N.ParentChoice := fun w => if w.val = h then c w else c' w
       have hsT'' : s ∈ splitsOf (N.displayedSides c'') :=
         (mem_splitsOf_displayedSides_iff hN hBin hLevel c'' s).2 (Or.inr ⟨h, hbig,
-          CS.induces_congr hN hBin hLevel hC hm h4 hO (CS.mem_deletedArcs_congr fun w hw => by
+          CS.induces_congr hN hBin hLevel hC h4 hO (CS.mem_deletedArcs_congr fun w hw => by
             rw [CS.target_last hN hBin hLevel hC hO] at hw
             simp [c'', hw]) hsc⟩)
       obtain ⟨-, hC', h4'⟩ := mem_filter.1 hh'
       obtain ⟨m', hm'0, b', P', t', hm', hO'⟩ := exists_cycleOrder hN hBin hLevel hC'
       have hs'T'' : s' ∈ splitsOf (N.displayedSides c'') :=
         (mem_splitsOf_displayedSides_iff hN hBin hLevel c'' s').2 (Or.inr ⟨h', hh',
-          CS.induces_congr hN hBin hLevel hC' hm' (hm' ▸ h4') hO' (CS.mem_deletedArcs_congr fun w hw => by
+          CS.induces_congr hN hBin hLevel hC' (hm' ▸ h4') hO' (CS.mem_deletedArcs_congr fun w hw => by
             rw [CS.target_last hN hBin hLevel hC' hO'] at hw
             simp [c'', hw, hh'h]) hs'c'⟩)
       exact CS.compatible_of_mem_splitsOf hN hsT'' hs'T''
@@ -836,11 +839,11 @@ theorem lemma32_printed_false (h5 : 5 ≤ m) :
     ∃ s s' : Split X, lowerUnion (fun l => cycleBlock N h (b l)) 2 ∈ s.val ∧
       upperUnion (fun l => cycleBlock N h (b l)) 2 ∈ s'.val ∧ IsCycleSplitAt N h s ∧ IsCycleSplitAt N h s' ∧
       s.Compatible s' := by
-  have hP := CS.part hN hBin hLevel hC hm h4 hO
+  have hP := CS.part hN hBin hLevel hC hO
   have hs := CS.mem_mk (hP.lower_nonempty 2) (hP.lower_compl_nonempty (by omega))
   have hs' := CS.mem_mk (hP.upper_nonempty 2) (hP.upper_compl_nonempty (by omega) (by omega))
-  refine ⟨_, _, hs, hs', (lemma32_splits hN hBin hLevel hC hm h4 hO _).2 (Or.inl ⟨2, by omega, by omega, hs⟩),
-    (lemma32_splits hN hBin hLevel hC hm h4 hO _).2 (Or.inr ⟨2, le_rfl, by omega, hs'⟩), ?_⟩
+  refine ⟨_, _, hs, hs', (lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inl ⟨2, by omega, by omega, hs⟩),
+    (lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inr ⟨2, le_rfl, by omega, hs'⟩), ?_⟩
   by_contra hnc
   exact lt_irrefl 2 ((hP.not_compatible_iff h4 (by omega) le_rfl (by omega) hs hs').1 hnc)
 
@@ -926,13 +929,13 @@ circle that keeps neighbours together is a rotation or a reflection. -/
 theorem lemma32_order :
     IsBlockCircularOrder (fun l => cycleBlock N h (b l)) {s | IsCycleSplitAt N h s} (Equiv.refl _) ∧
       ∀ τ, IsBlockCircularOrder (fun l => cycleBlock N h (b l)) {s | IsCycleSplitAt N h s} τ → IsDihedral τ := by
-  have hP := CS.part hN hBin hLevel hC hm h4 hO
+  have hP := CS.part hN hBin hLevel hC hO
   have hm2 : 2 ≤ m := by omega
   refine ⟨fun s hs => ?_, fun τ hτ => ?_⟩
   · -- each side `X_0 ∪ ⋯ ∪ X_i` is at the positions `0, …, i`; each side `X_1 ∪ ⋯ ∪ X_j` at the positions `1, …, j`
     beta_reduce
     simp only [hP.interval_eq]
-    rcases (lemma32_splits hN hBin hLevel hC hm h4 hO s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
+    rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hs with ⟨i, hi, hi', hsi⟩ | ⟨j, hj, hj', hsj⟩
     · refine ⟨0, i, Nat.zero_le _, by omega, ?_⟩
       rw [CS.lowerUnion_eq] at hsi
       convert hsi using 1
@@ -947,7 +950,7 @@ theorem lemma32_order :
         CS.bd (CS.posSet τ fun l => ¬ l.val ≤ k) ≤ 2 := fun k hk hk' => by
       obtain ⟨s, hs⟩ : ∃ s : Split X, lowerUnion (fun l => cycleBlock N h (b l)) k ∈ s.val :=
         ⟨_, CS.mem_mk (hP.lower_nonempty k) (hP.lower_compl_nonempty (by omega))⟩
-      have hcs := (lemma32_splits hN hBin hLevel hC hm h4 hO _).2 (Or.inl ⟨k, hk, hk', hs⟩)
+      have hcs := (lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inl ⟨k, hk, hk', hs⟩)
       have hs' := CS.compl_mem hs
       rw [CS.lowerUnion_eq] at hs hs'
       rw [hP.compl_unionOf] at hs'
@@ -956,7 +959,7 @@ theorem lemma32_order :
         CS.bd (CS.posSet τ fun l => ¬ (l.val = 0 ∨ k < l.val)) ≤ 2 := fun k hk hk' => by
       obtain ⟨s, hs⟩ : ∃ s : Split X, upperUnion (fun l => cycleBlock N h (b l)) k ∈ s.val :=
         ⟨_, CS.mem_mk (hP.upper_nonempty k) (hP.upper_compl_nonempty (by omega) hm2)⟩
-      have hcs := (lemma32_splits hN hBin hLevel hC hm h4 hO _).2 (Or.inr ⟨k, hk, hk', hs⟩)
+      have hcs := (lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inr ⟨k, hk, hk', hs⟩)
       have hs' := CS.compl_mem hs
       rw [CS.upperUnion_eq] at hs hs'
       rw [hP.compl_unionOf] at hs'
@@ -1027,7 +1030,7 @@ theorem lemma32_count (i : Fin m) :
     (univ.filter fun s : Split X => IsCycleSplitAt N h s ∧
       ∃ A ∈ s.val, cycleBlock N h (b i) ⊆ A ∧ Disjoint (cycleBlock N h (b (i + 1))) A).card =
       if i.val = 0 ∨ i.val = m - 1 then m - 3 else if i.val = 1 ∨ i.val = m - 2 then 1 else 2 := by
-  have hP := CS.part hN hBin hLevel hC hm h4 hO
+  have hP := CS.part hN hBin hLevel hC hO
   have hm2 : 2 ≤ m := by omega
   -- the splits (eq:s1) and (eq:s2) separating `X_i` from `X_{i+1}`, by their indices
   set J₁ := (Icc 1 (m - 3)).filter fun k =>
@@ -1045,7 +1048,7 @@ theorem lemma32_count (i : Fin m) :
     simp only [mem_image, mem_union, mem_filter, mem_univ, true_and, mem_Icc, hJ₁, hJ₂]
     constructor
     · rintro ⟨s, ⟨hcs, hsep⟩, rfl⟩
-      rcases (lemma32_splits hN hBin hLevel hC hm h4 hO s).1 hcs with ⟨k, hk, hk', hsk⟩ | ⟨k, hk, hk', hsk⟩
+      rcases (lemma32_splits hN hBin hLevel hC h4 hO s).1 hcs with ⟨k, hk, hk', hsk⟩ | ⟨k, hk, hk', hsk⟩
       · rw [CS.lowerUnion_eq] at hsk
         refine Or.inl ⟨k, ⟨⟨hk, hk'⟩, (hP.sep_iff hsk i (i + 1)).1 hsep⟩, ?_⟩
         rw [CS.lowerUnion_eq, CS.val_eq hsk]
@@ -1055,13 +1058,13 @@ theorem lemma32_count (i : Fin m) :
     · rintro (⟨k, ⟨⟨hk, hk'⟩, hsep⟩, rfl⟩ | ⟨k, ⟨⟨hk, hk'⟩, hsep⟩, rfl⟩)
       · obtain ⟨s, hs⟩ : ∃ s : Split X, lowerUnion (fun l => cycleBlock N h (b l)) k ∈ s.val :=
           ⟨_, CS.mem_mk (hP.lower_nonempty k) (hP.lower_compl_nonempty (by omega))⟩
-        refine ⟨s, ⟨(lemma32_splits hN hBin hLevel hC hm h4 hO _).2 (Or.inl ⟨k, hk, hk', hs⟩), ?_⟩,
+        refine ⟨s, ⟨(lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inl ⟨k, hk, hk', hs⟩), ?_⟩,
           CS.val_eq hs⟩
         rw [CS.lowerUnion_eq] at hs
         exact (hP.sep_iff hs i (i + 1)).2 hsep
       · obtain ⟨s, hs⟩ : ∃ s : Split X, upperUnion (fun l => cycleBlock N h (b l)) k ∈ s.val :=
           ⟨_, CS.mem_mk (hP.upper_nonempty k) (hP.upper_compl_nonempty (by omega) hm2)⟩
-        refine ⟨s, ⟨(lemma32_splits hN hBin hLevel hC hm h4 hO _).2 (Or.inr ⟨k, hk, hk', hs⟩), ?_⟩,
+        refine ⟨s, ⟨(lemma32_splits hN hBin hLevel hC h4 hO _).2 (Or.inr ⟨k, hk, hk', hs⟩), ?_⟩,
           CS.val_eq hs⟩
         rw [CS.upperUnion_eq] at hs
         exact (hP.sep_iff hs i (i + 1)).2 hsep

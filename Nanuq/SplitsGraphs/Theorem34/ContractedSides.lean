@@ -581,6 +581,7 @@ theorem subset_farSide (hX : 2 ≤ Fintype.card X) (i : Fin m) {u v : DG.CV N} (
   · exact cont (kt, false) rfl (hub (isKept_target hkt) h₁) ((toV_mem_tildeSide hTc (isKept_source hkt)).2 h₂)
 
 include hN hBin hLevel hC hm h4 hO in
+omit [DecidableEq X] in
 /-- **The far side of the edge leaving the cycle at `b i` is the block `X_i`**: it holds `X_i` (`subset_farSide`), and
 the far sides of the edges leaving the cycle at distinct attachments are disjoint (`eq_of_reachable_far`), while the
 blocks cover the taxa (Lemma 32). -/

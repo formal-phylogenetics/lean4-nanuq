@@ -254,7 +254,7 @@ contracted, and the other vertices go to the fiber of a neighbour. `N⁻` has no
 (`CC.nodeDegree_semidirected_cases`), so suppressing them changes nothing. `𝒮(N^u)` is a set of splits of Gambette et
 al., and the splits of `𝒮(N⁻)` are read as theirs through `splitToGambette`. -/
 theorem minusSplits_subset_minusUnderlying {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Nontrivial X) :
+    (hX : Nontrivial X) :
     splitToGambette '' (minusSplits N : Set (Split X)) ⊆ (minusUnderlying hN hBin hX).networkSplits := by
   have hNB : Allman2023.IsBinaryNetwork N := Allman2023.isBinaryNetwork_iff.2 ⟨hN, hBin⟩
   set S := N.semidirected hN hBin hX

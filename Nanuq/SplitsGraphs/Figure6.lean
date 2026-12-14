@@ -127,7 +127,7 @@ private theorem exists_frontier_of_mem_bigCycles {V E X : Type*} [Fintype V] [Fi
     exact disjoint_left.1 (hdisj _ _ hne') hx hxl
   let s : Split X := ⟨{A, Aᶜ}, A, hA, hAc, rfl⟩
   have hs : IsCycleSplitAt N h s :=
-    (lemma32_splits hN hBin hLevel hC hm h4' hO s).2 (Or.inl ⟨1, le_rfl, by omega, mem_insert_self _ _⟩)
+    (lemma32_splits hN hBin hLevel hC h4' hO s).2 (Or.inl ⟨1, le_rfl, by omega, mem_insert_self _ _⟩)
   have hcyc : IsCycleSplit N s := by
     obtain ⟨c, e, -, hI⟩ := hs
     exact ⟨c, e, hI⟩
@@ -150,7 +150,7 @@ private theorem mem_side_iff_of_isCycleSplitAt {V E X : Type*} [Fintype V] [Fint
   obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have hL : ∃ L ∈ s.val, (x ∈ L ↔ y ∈ L) := by
-    rcases (lemma32_splits hN hBin hLevel hC hm (hm ▸ h4) hO s).1 hs with ⟨i, -, -, hi⟩ | ⟨j, -, -, hj⟩
+    rcases (lemma32_splits hN hBin hLevel hC (hm ▸ h4) hO s).1 hs with ⟨i, -, -, hi⟩ | ⟨j, -, -, hj⟩
     · refine ⟨_, hi, ?_⟩
       simp only [lowerUnion, mem_filter, mem_univ, true_and, hxy]
     · refine ⟨_, hj, ?_⟩

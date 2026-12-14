@@ -267,7 +267,7 @@ theorem minusTreeSides_mem_containedTrees {N : RootedNetwork V E X} (hN : N.IsPh
 deleting edges whose kept edges join the taxa, each the only connection between its ends
 (`isDisplayedTree_semidirected_iff`), and such a tree is contained in `N^u` (`minusTreeSides_mem_containedTrees`). -/
 theorem grove_subset_containedTrees {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Nontrivial X) :
+    (hX : Nontrivial X) :
     (grove N : Set (Finset (Finset X))) ⊆ containedTrees (minusUnderlying hN hBin hX) := by
   intro T hT
   obtain ⟨D, -, hconn, hbr, rfl⟩ := (isDisplayedTree_semidirected_iff hN hBin hX T).2 hT

@@ -60,7 +60,7 @@ contained in `N^u` (`GT.minusTreeSides_mem_containedTrees`) and has the splits `
 theorem grove_ssubset_containedTrees {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) (hX : Nontrivial X) {h : V} (hC : IsMinusCycle N h) (h5 : 5 ≤ minusCycleSize N h) :
     (grove N : Set (Finset (Finset X))) ⊂ containedTrees (minusUnderlying hN hBin hX) := by
-  refine Set.ssubset_iff_subset_ne.2 ⟨GT.grove_subset_containedTrees hN hBin hLevel hX, fun heq => ?_⟩
+  refine Set.ssubset_iff_subset_ne.2 ⟨GT.grove_subset_containedTrees hN hBin hX, fun heq => ?_⟩
   obtain ⟨m, _, b, P, t, hsize, hO⟩ := GS.exists_cycleOrder hN hBin hLevel hC
   have hm : minusCycleSize N h = m := hsize
   -- the tree that keeps both hybrid edges into `h` and deletes the edge of the cycle between `b 2` and `b 3`
@@ -81,6 +81,6 @@ splits and one split of each 4-cycle, and it is the tree of the parent choice ke
 theorem grove_eq_containedTrees {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) (hX : Nontrivial X) (h4 : ∀ h, IsMinusCycle N h → minusCycleSize N h ≤ 4) :
     (grove N : Set (Finset (Finset X))) = containedTrees (minusUnderlying hN hBin hX) :=
-  (GT.grove_subset_containedTrees hN hBin hLevel hX).antisymm (GT.containedTrees_subset_grove hN hBin hLevel hX h4)
+  (GT.grove_subset_containedTrees hN hBin hX).antisymm (GT.containedTrees_subset_grove hN hBin hLevel hX h4)
 
 end Nanuq

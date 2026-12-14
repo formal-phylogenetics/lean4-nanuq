@@ -392,7 +392,7 @@ theorem exists_bridge_ends (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k
         fun y hy' => hy.symm.trans (hY y hy')⟩
     · exact absurd (hx.trans hy.symm) hxy
 
-omit [Finite W] hmin in
+omit [Finite W] hmin hm in
 /-- The complement of a block of a cycle of size at least `4` is no block: it holds the other blocks. -/
 private theorem ne_compl_block {k k' : Fin m} :
     cycleBlock N h (b k') ≠ (cycleBlock N h (b k))ᶜ := by
@@ -449,7 +449,7 @@ theorem bridge_end_sides (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) 
         rcases (mem_val_iff hkc).1 hkc' with heq | heq
         · obtain ⟨z, hz⟩ := hne k
           exact disjoint_left.1 (hdisj _ _ hkk) (heq ▸ hz) hz
-        · exact ne_compl_block hN hBin hLevel hC hm h4 hO heq
+        · exact ne_compl_block hN hBin hLevel hC h4 hO heq
       have hBk : cycleBlock N h (b k') ⊆ (cycleBlock N h (b k))ᶜ := fun z hz =>
         mem_compl.2 fun hz' => disjoint_left.1 (hdisj _ _ hkk) hz hz'
       refine ⟨x₀, fun hx₀' => disjoint_left.1 (hdisj _ _ hkk) hx₀' hx₀, (hcross sc' hne').trans ?_⟩
