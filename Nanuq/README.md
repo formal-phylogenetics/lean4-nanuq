@@ -163,7 +163,7 @@ Each module's docstring lists its other declarations.
 | Step 4 | [`Nanuq.step4`](Algorithm/Step4.lean#L158) | [`Step4`](Algorithm/Step4.lean) |
 | Step 5 | [`Nanuq.IsStep5Output`](Algorithm/Theorem36Full.lean#L46) | [`Theorem36Full`](Algorithm/Theorem36Full.lean) |
 | All O(n²) splits consistent with some circular ordering of the taxa | [`Nanuq.card_circularSplits_le`](Algorithm/Counts.lean#L30) | [`Counts`](Algorithm/Counts.lean) |
-| Thus the total time for NANUQ is O(n⁴ m) | [`Nanuq.nanuqOperations_le`](Algorithm/Counts.lean#L38) | [`Counts`](Algorithm/Counts.lean) |
+| Thus the total time for NANUQ is O(n⁴ m), given the cited running times of Steps 4 and 5 | [`Nanuq.nanuqOperations_le`](Algorithm/Counts.lean#L38) | [`Counts`](Algorithm/Counts.lean) |
 | Theorem 36, corrected | [`Nanuq.theorem36`](Algorithm/Theorem36.lean#L55) | [`Theorem36`](Algorithm/Theorem36.lean) |
 | Theorem 36, the steps after the distance | [`Nanuq.theorem36_output`](Algorithm/Theorem36.lean#L73) | [`Theorem36`](Algorithm/Theorem36.lean) |
 | Theorem 36 for generic parameters | [`Nanuq.theorem36_generic`](Algorithm/Theorem36.lean#L85) | [`Theorem36`](Algorithm/Theorem36.lean) |

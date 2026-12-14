@@ -17,8 +17,8 @@ the Circular Network Algorithm that the paper cites ([below](#what-is-assumed)).
 proofs use are proved; the facts that the paper takes from Solís-Lemus, Ané 2016 and Baños 2019 besides Proposition 9
 (that `CF_abcd` depends only on the quartet network `Q_abcd`, and the formula of Figure 5) are not proved in general,
 and no proof uses them. Several printed statements are false and are proved in corrected form, Theorem 36 among them:
-as printed it allows the centroid concordance factor, at which it fails. Only the data analyses are not formalized. No
-person has reviewed the proofs.
+as printed it allows the centroid concordance factor, at which it fails. The empirical parts (a Monte Carlo estimate, the data analyses, the measured running times) are
+not formalized. No person has reviewed the proofs.
 
 This paper belongs to the hub [lean4-phylo-network](https://github.com/formal-phylogenetics/lean4-phylo-network), on
 phylogenetic network estimation, in the collection rooted at [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
