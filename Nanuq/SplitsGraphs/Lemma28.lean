@@ -38,7 +38,43 @@ theorem isCircularFor_iff {σ : Fin (Fintype.card X) ≃ X} {S : Set (Split X)} 
     IsCircularFor σ (splitToHRS '' S) ↔ IsCircularOrdering σ S := by
   -- a split `{A, Aᶜ}` holds an interval `[p, q]` with `1 ≤ p ≤ q < n` iff it holds one with `q + 1 < n`: the
   -- complement of `[p, n - 1]` is `[0, p - 1]`, that of `[0, q]` is `[q + 1, n - 1]`, the other intervals serve both
-  sorry
+  have hcompl : ∀ (s : Split X) (A : Finset X), A ∈ s.val → Aᶜ ∈ s.val := by
+    intro s A hA
+    obtain ⟨B, -, -, hs⟩ := s.property
+    rw [hs] at hA ⊢
+    rcases Finset.mem_insert.1 hA with rfl | h
+    · simp
+    · rw [Finset.mem_singleton.1 h, compl_compl]
+      simp
+  have hint : ∀ p q : ℕ, (univ.filter fun x => p ≤ External.DressHuson2004.pos σ x ∧
+      External.DressHuson2004.pos σ x ≤ q) = orderInterval σ p q := fun _ _ => rfl
+  have hc : ∀ p q r : ℕ, q + 1 = Fintype.card X → r + 1 = p →
+      (orderInterval σ p q)ᶜ = orderInterval σ 0 r := by
+    intro p q r hq hr
+    ext x
+    have := (σ.symm x).isLt
+    simp only [orderInterval, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and]
+    omega
+  constructor
+  · intro h s hs
+    obtain ⟨p, q, hp, hpq, hq, hmem⟩ := h _ ⟨s, hs, rfl⟩
+    rw [hint, splitToHRS_val] at hmem
+    by_cases hq' : q + 1 < Fintype.card X
+    · exact ⟨p, q, hpq, hq', hmem⟩
+    · refine ⟨0, p - 1, Nat.zero_le _, by omega, ?_⟩
+      rw [← hc p q (p - 1) (by omega) (by omega)]
+      exact hcompl s _ hmem
+  · rintro h _ ⟨s, hs, rfl⟩
+    obtain ⟨p, q, hpq, hq, hmem⟩ := h s hs
+    rw [External.DressHuson2004.IsIntervalRealizable, splitToHRS_val]
+    simp only [hint]
+    by_cases hp : 1 ≤ p
+    · exact ⟨p, q, hp, hpq, by omega, hmem⟩
+    · refine ⟨q + 1, Fintype.card X - 1, by omega, by omega, by omega, ?_⟩
+      have := hc (q + 1) (Fintype.card X - 1) q (by omega) rfl
+      obtain rfl : p = 0 := by omega
+      rw [← compl_compl (orderInterval σ (q + 1) _), this]
+      exact hcompl s _ hmem
 
 /-- An outer-labeled plane splits graph in the sense of Dress and Huson ("all labeled vertices of `G` are of degree one
 and contained in the frontier of `G`") is outer-labelled in the paper's sense ("the labelled vertices are in the

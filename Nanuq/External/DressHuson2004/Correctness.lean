@@ -284,19 +284,132 @@ theorem ncard_frontierEdges_of_isDrawing {n : ℕ} {G : SimpleGraph (Fin n)} {co
     D.frontierEdges.ncard =
       {s | s ∈ outputSplits S ∧ ∀ t ∈ outputSplits S, s.Compatible t}.ncard +
         2 * {s | s ∈ outputSplits S ∧ ∃ t ∈ outputSplits S, ¬ s.Compatible t}.ncard := by
-  -- `CNA.MapReading.frontierEdges_eq` at the dart `leaf x₁`, and `CNA.Inv.ncard_outerEdges` through the bijection
-  -- `d.edge ↦ {f d, rev (f d)}` of the edges with the pairs of darts.
-  sorry
+  obtain ⟨f, hR, hout⟩ := hD
+  have hI := CNA.inv_run h3 hσ hL
+  have hM := hR.toMapReading
+  set M := (run σ L).map
+  -- the frontier edges are those with a dart on the face of the map of `leaf x₁`
+  obtain ⟨d₀, hd₀, hd₀out⟩ := hout (σ ⟨0, by omega⟩)
+  have h0 : leafAt σ (run σ L) 0 = f d₀ := by rw [leafAt, dite_eq_left (by omega : 0 < Fintype.card X), hd₀]
+  rw [hM.frontierEdges_eq (theorem3 h3 hσ hL hR).connected hd₀out, outputSplits_eq_withTrivial hL,
+    ← hI.ncard_outerEdges, h0]
+  -- an edge `d.edge` goes to the pair `{f d, rev (f d)}` of its darts in the map
+  let φ : Sym2 (Fin n) → Set ℕ := fun e => {k | ∃ d : G.Dart, d.edge = e ∧ f d = k}
+  have hφ : ∀ d : G.Dart, φ d.edge = {f d, M.rev (f d)} := by
+    intro d
+    ext k
+    simp only [φ, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨d', hd', rfl⟩
+      rcases (SimpleGraph.dart_edge_eq_iff _ _).1 hd' with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr (hM.rev _)
+    · rintro (rfl | rfl)
+      · exact ⟨d, rfl, rfl⟩
+      · exact ⟨d.symm, d.edge_symm, hM.rev d⟩
+  have hinj : Set.InjOn φ {e | ∃ d : G.Dart, d.edge = e ∧ M.SameFace (f d₀) (f d)} := by
+    rintro _ ⟨d, rfl, -⟩ _ ⟨d', rfl, -⟩ h
+    rw [hφ, hφ] at h
+    have hd : f d ∈ ({f d', M.rev (f d')} : Set ℕ) := h ▸ Set.mem_insert _ _
+    rcases hd with hd | hd
+    · rw [hR.injective hd]
+    · rw [← hM.rev] at hd
+      rw [hR.injective hd, SimpleGraph.Dart.edge_symm]
+  rw [← hinj.ncard_image]
+  congr 1
+  ext E
+  constructor
+  · rintro ⟨_, ⟨d, rfl, hd⟩, rfl⟩
+    exact ⟨f d, hM.mem_darts d, hd, hφ d⟩
+  · rintro ⟨k, hk, hsf, rfl⟩
+    obtain ⟨d, rfl⟩ := hM.exists_eq hk
+    exact ⟨d.edge, ⟨d, rfl, hsf⟩, hφ d⟩
 
 /-- "By construction, all bounded faces of the plane graph computed by Algorithm 4 are parallelograms." The source gives
 no further argument: each bounded face is a face `u_i, u_{i+1}, u'_{i+1}, u'_i` of a ladder, with the rungs `f_i`,
 `f_{i+1}` of the same colour and `e'_i` of the colour of `e_i`, and later steps split it into faces of the same kind. -/
 theorem hasParallelogramFaces_of_isDrawing {n : ℕ} {G : SimpleGraph (Fin n)} {col : Sym2 (Fin n) → Split X}
     {lab : X → Fin n} {D : G.PlaneDrawing} (hD : IsDrawing (run σ L) G col lab D) : HasParallelogramFaces G col D := by
-  -- a bounded face is on the right of a dart `d` (`SimpleGraph.PlaneDrawing.exists_dartFace_eq`) off the outer face of
-  -- the map, so `CNA.Inv.bounded` gives the parallelogram of `d` and its successors on the face
-  -- (`CNA.MapReading.boundary_adj_iff`, `CNA.MapReading.sameVertex_iff`).
-  sorry
+  obtain ⟨f, hR, hout⟩ := hD
+  have hI := CNA.inv_run h3 hσ hL
+  have hM := hR.toMapReading
+  have hG := (theorem3 h3 hσ hL hR).connected
+  obtain ⟨d₀, hd₀, hd₀out⟩ := hout (σ ⟨0, by omega⟩)
+  have h0 : leafAt σ (run σ L) 0 = f d₀ := by rw [leafAt, dite_eq_left (by omega : 0 < Fintype.card X), hd₀]
+  have : Nontrivial (Fin n) := ⟨⟨d₀.fst, d₀.snd, d₀.adj.ne⟩⟩
+  intro F hF hFo
+  -- a bounded face is on the right of a dart `d`, off the outer face of the map
+  obtain ⟨d, rfl⟩ := D.exists_dartFace_eq hG hF
+  set τ := D.rotationSystem.toMap.face
+  have hτ : ∀ i : ℕ, f ((τ ^ i) d) = ((run σ L).map.face ^ i) (f d) := by
+    intro i
+    induction i with
+    | zero => rfl
+    | succ i ih => rw [pow_succ', Equiv.Perm.mul_apply, hM.face_apply, ih, pow_succ', Equiv.Perm.mul_apply]
+  have hq : CNA.IsQuad (run σ L) (f d) := by
+    refine hI.bounded _ (hM.mem_darts d) fun h => hFo ?_
+    rw [h0, hM.sameFace_iff, ← D.dartFace_eq_dartFace_iff hG] at h
+    rw [← h, hd₀out]
+  -- `CNA.Inv.bounded`: the parallelogram of `d` and its successors on the face
+  obtain ⟨h4, hc2, hc3, -, hv2, hv3⟩ := hq
+  rw [← hτ 4] at h4
+  rw [← hτ 2] at hc2 hv2
+  have hτ1 : f (τ d) = (run σ L).map.face (f d) := by simpa using hτ 1
+  rw [← hτ 3, ← hτ1] at hc3 hv3
+  have e2 : (τ ^ 2) d = τ (τ d) := by rw [pow_two, Equiv.Perm.mul_apply]
+  have e3 : (τ ^ 3) d = τ (τ (τ d)) := by rw [pow_succ', Equiv.Perm.mul_apply, e2]
+  have h4' : τ (τ (τ (τ d))) = d := by
+    rw [← e3, ← Equiv.Perm.mul_apply, ← pow_succ']
+    exact hR.injective h4
+  rw [e2] at hc2 hv2
+  rw [e3] at hc3 hv3
+  -- the darts of the face are `d, τ d, τ² d, τ³ d`, each leaving the head of the previous one
+  have hedge : ∀ x : G.Dart, x.edge = s(x.fst, (τ x).fst) := fun x => by
+    rw [SimpleGraph.RotationSystem.fst_face_toMap]
+    rfl
+  have hadj : ∀ x : G.Dart, G.Adj x.fst (τ x).fst := fun x => by
+    rw [SimpleGraph.RotationSystem.fst_face_toMap]
+    exact x.adj
+  have hface : ∀ d' : G.Dart, D.rotationSystem.toMap.SameFace d d' ↔ ∃ i < 4, (τ ^ i) d = d' := by
+    intro d'
+    constructor
+    · rintro ⟨k, rfl⟩
+      have hk : k = k % 4 + 4 * (k / 4) := by omega
+      have hm : (τ ^ (4 * (k / 4))) d = d := by
+        rw [zpow_mul]
+        exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self (by exact_mod_cast hR.injective h4) _
+      refine ⟨(k % 4).toNat, by omega, ?_⟩
+      rw [hk, zpow_add, Equiv.Perm.mul_apply, hm, ← zpow_natCast, Int.toNat_of_nonneg (by omega)]
+      congr 2
+      omega
+    · rintro ⟨i, -, rfl⟩
+      exact ⟨i, by rw [zpow_natCast]⟩
+  have hlast : s((τ (τ (τ d))).fst, d.fst) = (τ (τ (τ d))).edge := by rw [hedge, h4']
+  refine ⟨d.fst, (τ d).fst, (τ (τ d)).fst, (τ (τ (τ d))).fst, hadj _, hadj _, hadj _,
+    by simpa only [h4'] using hadj (τ (τ (τ d))),
+    fun h => hv2 ((hM.sameVertex_iff _ _).2 h), fun h => hv3 ((hM.sameVertex_iff _ _).2 h), fun u v => ?_, ?_, ?_⟩
+  · rw [hM.boundary_adj_iff hG]
+    simp only [hM.sameFace_iff, hface]
+    constructor
+    · rintro ⟨_, he, i, hi, rfl⟩
+      rw [← he, hlast, ← hedge, ← hedge, ← hedge]
+      interval_cases i
+      · exact Or.inl (by rw [pow_zero, Equiv.Perm.one_apply])
+      · exact Or.inr (Or.inl (by rw [pow_one]))
+      · exact Or.inr (Or.inr (Or.inl (by rw [e2])))
+      · exact Or.inr (Or.inr (Or.inr (by rw [e3])))
+    · rw [hlast, ← hedge, ← hedge, ← hedge]
+      rintro (h | h | h | h)
+      · exact ⟨d, h.symm, 0, by norm_num, by rw [pow_zero, Equiv.Perm.one_apply]⟩
+      · exact ⟨τ d, h.symm, 1, by norm_num, by rw [pow_one]⟩
+      · exact ⟨τ (τ d), h.symm, 2, by norm_num, e2⟩
+      · exact ⟨τ (τ (τ d)), h.symm, 3, by norm_num, e3⟩
+  · rw [hR.color, hR.color] at hc2
+    rw [← hedge, ← hedge]
+    exact (Option.some_injective _ hc2).symm
+  · rw [hR.color, hR.color] at hc3
+    rw [hlast, ← hedge]
+    exact (Option.some_injective _ hc3).symm
 
 /-- **Lemma 3**: "Any splits graph produced by Algorithm 4 has the minimum number of edges among all splits graphs whose
 bounded faces are parallelograms", among the plane splits graphs representing the same splits. The source's proof
