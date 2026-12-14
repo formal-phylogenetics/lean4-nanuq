@@ -601,7 +601,6 @@ private lemma contract_isometric (hconn : G.Connected) (hbip : G.IsBipartite) (h
 
 end Contraction
 
-set_option linter.unusedVariables false in
 /-- **The contraction of a split in a split network** (`ext:hrs_contraction`, Section 5.10): "It follows from the
 definition of a split network that `N'` is a split network representing `𝒮 - {S}`". NANUQ cites it as Lemma 5.10.1 of
 the book (line 1397); the book states it in the text before that lemma.
@@ -614,9 +613,10 @@ exactly when it separates their classes in the contraction, so the labels are se
 shortest walk gives a walk whose colours are its colours other than `s`, each separating its ends: the distance
 between two classes is the number of colours that separate them, and the colouring is isometric. A 2-colouring of
 `G`, switched on one of the two components left by deleting `s` (Theorem 5.5.2), is a 2-colouring of the contraction.
-The hypothesis `s ∈ S` is not needed: without an edge of colour `s` the contraction changes nothing. -/
+The statement holds for every split `s`, in `S` or not: without an edge of colour `s` the contraction changes
+nothing. -/
 theorem isSplitNetwork_contractSplit [Fintype W] {G : SimpleGraph W} {σ : Sym2 W → Split X} {lab : X → W}
-    {S : Set (Split X)} (hN : IsSplitNetwork G σ lab S) {s : Split X} (hs : s ∈ S) :
+    {S : Set (Split X)} (hN : IsSplitNetwork G σ lab S) {s : Split X} :
     IsSplitNetwork (contractSplit G σ lab s).1 (contractSplit G σ lab s).2.1 (contractSplit G σ lab s).2.2
       (S \ {s}) := by
   refine ⟨contract_connected hN.connected hN.bipartite hN.isometric,

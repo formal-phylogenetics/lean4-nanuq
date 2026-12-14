@@ -198,11 +198,11 @@ theorem treeOfBlobs_eq_compatibleSplits {V E : Type*} [Fintype V] [Fintype E] {N
       obtain ⟨c, -, rfl⟩ := mem_image.1 hT
       have : Nonempty X := ⟨h₁.choose⟩
       exact mem_filter.2 ⟨mem_univ _, A, hAs, RootedNetwork.treeOfBlobs_subset_displayedSides hN c hA⟩
-    exact ⟨s, ⟨hsN, ((lemma26 hN hBin hLevel hsN).out 1 3).1 hall⟩, hAs⟩
+    exact ⟨s, ⟨hsN, ((lemma26 hN hBin hLevel).out 1 3).1 hall⟩, hAs⟩
   · rintro ⟨s, ⟨hsN, hcomp⟩, hAs⟩
     -- a split compatible with all others is the split of a cut edge (Lemma 26)
     obtain ⟨c⟩ := nonempty_parentChoice hN
-    have h2 : ∀ c : N.ParentChoice, IsCutEdgeOf N c s := ((lemma26 hN hBin hLevel hsN).out 3 2).1 hcomp
+    have h2 : ∀ c : N.ParentChoice, IsCutEdgeOf N c s := ((lemma26 hN hBin hLevel).out 3 2).1 hcomp
     have hcut : IsCutSplit N s := ⟨c, h2 c⟩
     obtain ⟨B, hBs, hB⟩ := (mem_filter.1 ((isCutSplit_iff hN hBin hLevel s).1 hcut)).2
     rcases (C31.mem_iff hBs).1 hAs with rfl | rfl

@@ -919,7 +919,7 @@ theorem cycleSepCount_eq_dartGap (i : Fin m) : cycleSepCount N h b i = dartGap m
 /-- The cycle splits of one cycle form a circular split system: the taxa listed block by block, `X_0, X_1, …, X_{m-1}`,
 are a circular ordering for them (`lemma32_order`). -/
 theorem isCircular_setOf_isCycleSplitAt : IsCircular {s | IsCycleSplitAt N h s} := by
-  obtain ⟨hne, hdisj, hcov, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, hdisj, hcov, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   have hord := (lemma32_order hN hBin hLevel hC hm h4 hO).1
   -- the block of each taxon
   choose blk hblk using hcov
@@ -997,7 +997,7 @@ theorem isCircular_setOf_isCycleSplitAt : IsCircular {s | IsCycleSplitAt N h s} 
 /-- A taxon of `X_i` is in `X_0 ∪ ⋯ ∪ X_k` exactly when `i ≤ k`. -/
 private theorem L33.mem_lowerUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N h (b i)) (k : ℕ) :
     x ∈ lowerUnion (fun l => cycleBlock N h (b l)) k ↔ i.val ≤ k := by
-  obtain ⟨-, hdisj, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨-, hdisj, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   simp only [lowerUnion, mem_filter, mem_univ, true_and]
   constructor
   · rintro ⟨l, hl, hxl⟩
@@ -1008,7 +1008,7 @@ private theorem L33.mem_lowerUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N 
 /-- A taxon of `X_i` is in `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_{k+1}` exactly when `i = 0` or `k < i`. -/
 private theorem L33.mem_upperUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N h (b i)) (k : ℕ) :
     x ∈ upperUnion (fun l => cycleBlock N h (b l)) k ↔ i.val = 0 ∨ k < i.val := by
-  obtain ⟨-, hdisj, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨-, hdisj, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   simp only [upperUnion, mem_filter, mem_univ, true_and]
   constructor
   · rintro ⟨l, hl, hxl⟩
@@ -1035,7 +1035,7 @@ private theorem L33.mem_iff_of_mem_block {l : Fin m} {x y : X} (hx : x ∈ cycle
 (eq:s1), and these two with each other (`lemma32_compatible`). -/
 private theorem L33.hubs : ∃ s₁ s₂ : Split X, IsCycleSplitAt N h s₁ ∧ IsCycleSplitAt N h s₂ ∧
     ¬ s₁.Compatible s₂ ∧ ∀ s, IsCycleSplitAt N h s → ¬ s.Compatible s₂ ∨ ¬ s.Compatible s₁ := by
-  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
   have hcomp := (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.1
   obtain ⟨x₀, hx₀⟩ := hne 0
@@ -1089,7 +1089,7 @@ private theorem L33.mem_incompatibleSplits {s : Split X} (hs : IsCycleSplitAt N 
 the cycle" (lines 1531-1532). The splits of the cycle are the splits (eq:s1), `1 ≤ i ≤ m - 3`, and (eq:s2),
 `2 ≤ j ≤ m - 2` (`lemma32_splits`), which are pairwise distinct. -/
 theorem ncard_setOf_isCycleSplitAt : {s | IsCycleSplitAt N h s}.ncard = 2 * (m - 3) := by
-  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
   have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx
   have hup := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx
@@ -1178,7 +1178,7 @@ theorem ncard_setOf_isCycleSplitAt : {s | IsCycleSplitAt N h s}.ncard = 2 * (m -
 X_{m-1}` a split (eq:s2). -/
 private theorem L33.separated {i j : Fin m} (hij : i ≠ j) : ∃ s, IsCycleSplitAt N h s ∧ ∃ A ∈ s.val,
     (∀ x ∈ cycleBlock N h (b i), x ∈ A) ∧ ∀ y ∈ cycleBlock N h (b j), y ∉ A := by
-  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   have hspl := lemma32_splits hN hBin hLevel hC hm h4 hO
   have hlow := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_lowerUnion hN hBin hLevel hC hm h4 hO hx
   have hup := fun {i} {x} (hx : x ∈ cycleBlock N h (b i)) => L33.mem_upperUnion hN hBin hLevel hC hm h4 hO hx
@@ -1259,7 +1259,7 @@ private theorem L33.cycleSepCount_le {W : Type*} [Finite W] {G : SimpleGraph W} 
     {w : W} (c : G.Walk w w) (q : Fin m → ℕ) (hq : StrictMono q) (hq0 : q 0 = 0) (hqL : ∀ l, q l < c.length)
     (hv : ∀ l, ∀ x ∈ cycleBlock N h (b l), c.getVert (q l) = lab x) (i : Fin m) :
     cycleSepCount N h b i ≤ (if i.val + 1 < m then q (i + 1) else c.length) - q i := by
-  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, -, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   set nxt := if i.val + 1 < m then q (i + 1) else c.length with hnxt_def
   have hle : q i ≤ nxt := by
     rw [hnxt_def]
@@ -1330,7 +1330,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
   have hS : IsCircular S := isCircular_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO
   have hO' := hmin.1
   have hP := proposition30 hS hmin
-  obtain ⟨hne, hdisj, hcov, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, hdisj, hcov, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   have hblob := L33.inSameBlob hN hBin hLevel hC hm h4 hO hmin
   refine ⟨hblob, ?_⟩
   -- the blob is 2-connected, so its frontier is a cycle

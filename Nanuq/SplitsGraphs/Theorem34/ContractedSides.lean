@@ -588,7 +588,7 @@ theorem farSide_eq_cycleBlock (hX : 2 ≤ Fintype.card X) (i : Fin m) {u v : DG.
     (hu : u.1.1 = Quot.mk _ (b i)) (huv : (DG.CG N).Adj u v) (hnb : ¬ (DG.CB N).Adj u v) :
     farSide (DG.CG N) (contractedUnderlying hN hX).leaf u v = cycleBlock N h (b i) := by
   refine Finset.Subset.antisymm (fun x hx => ?_) (subset_farSide hN hBin hLevel hC hm h4 hO hX i hu huv hnb)
-  obtain ⟨j, hj⟩ := (lemma32_blocks hN hBin hLevel hC hm h4 hO).2.2.1 x
+  obtain ⟨j, hj⟩ := (lemma32_blocks hN hBin hLevel hC hO).2.2.1 x
   obtain ⟨uj, huj⟩ := DG.exists_vertex hN hBin hLevel hC hm h4 hO j
   obtain ⟨vj, hvj, hvj'⟩ := exists_pendant hN hBin hLevel hC hm h4 hO hX j huj
   have hxj := subset_farSide hN hBin hLevel hC hm h4 hO hX j huj hvj hvj' hj

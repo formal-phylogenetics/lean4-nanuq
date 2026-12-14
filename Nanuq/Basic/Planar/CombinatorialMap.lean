@@ -1912,10 +1912,8 @@ theorem sameFace_delete_iff {x : D} (hxf : ¬ M.SameFace x (M.rev x)) {y z : D}
   rw [sameFace_delete_singleton_iff hy hz]
   exact Equiv.Perm.sameCycle_mul_swap_iff_of_not_sameCycle hxf y z
 
-set_option linter.unusedVariables false in
-/-- Contracting an edge that is not a loop merges its two ends into one vertex and keeps the other vertices. The
-hypothesis `hx` follows from `hxv`: a point fixed by `rev` is on one vertex with its image. -/
-theorem sameVertex_contract_iff {x : D} (hx : x ∈ M.darts) (hxv : ¬ M.SameVertex x (M.rev x)) {y z : D}
+/-- Contracting an edge that is not a loop merges its two ends into one vertex and keeps the other vertices. -/
+theorem sameVertex_contract_iff {x : D} (hxv : ¬ M.SameVertex x (M.rev x)) {y z : D}
     (hy : y ∈ M.keep {x}) (hz : z ∈ M.keep {x}) :
     (M.contract {x}).SameVertex y z ↔ M.SameVertex y z ∨
       ((M.SameVertex y x ∨ M.SameVertex y (M.rev x)) ∧ (M.SameVertex z x ∨ M.SameVertex z (M.rev x))) := by

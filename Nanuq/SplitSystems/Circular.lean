@@ -277,7 +277,7 @@ theorem minusSplits_subset_minusUnderlying {N : RootedNetwork V E X} (hN : N.IsP
   obtain ⟨T, hT, hsT⟩ := hs
   simp only [splitsOf, mem_filter, mem_univ, true_and] at hsT
   obtain ⟨A, hA, hAT⟩ := hsT
-  have hD := (isDisplayedTree_semidirected_iff hN hBin hLevel hX T).2 hT
+  have hD := (isDisplayedTree_semidirected_iff hN hBin hX T).2 hT
   obtain ⟨n, T', hT', hc, hsplit⟩ := CC.exists_contained_of_isDisplayedTree S hinj hleaf hdeg hconn hD hAT
   exact ⟨A, hA, n, T', hT', isContained_map (suppressIso S.graph hne2) (fun _ => rfl) hc, hsplit⟩
 

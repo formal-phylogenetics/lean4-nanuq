@@ -111,7 +111,7 @@ private theorem exists_frontier_of_mem_bigCycles {V E X : Type*} [Fintype V] [Fi
   obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have h4' : 4 ≤ m := hm ▸ h4
-  obtain ⟨hne, hdisj, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4' hO
+  obtain ⟨hne, hdisj, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   set A := lowerUnion (fun l => cycleBlock N h (b l)) 1
   have hA : A.Nonempty := by
     obtain ⟨x, hx⟩ := hne ⟨0, by omega⟩

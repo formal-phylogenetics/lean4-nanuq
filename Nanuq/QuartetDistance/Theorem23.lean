@@ -35,7 +35,7 @@ least two taxa is the cluster of a lowest vertex `v` with that cluster, each tax
 whose cluster is a proper part of `A`, so `v` has two kept children, and no third arc since the network is binary; their
 clusters are disjoint, and their union is `A`. -/
 theorem isBinaryTree_of_mem_grove {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) {T : Finset (Finset X)} (hT : T ∈ grove N) : IsBinaryTree T := by
+    {T : Finset (Finset X)} (hT : T ∈ grove N) : IsBinaryTree T := by
   obtain ⟨c, -, rfl⟩ := mem_image.1 hT
   obtain ⟨x₀, -⟩ := exists_reaches_leaf hN N.root
   have : Nonempty X := ⟨x₀⟩
@@ -130,10 +130,10 @@ theorem splitSupport_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic
       have hs' : ∑ T ∈ grove N, treeQuartetWeight T s ≠ 0 := (mem_filter.1 hs).2
       obtain ⟨T, hT, hne⟩ := exists_ne_zero_of_sum_ne_zero hs'
       refine ⟨T, hT, ?_⟩
-      rw [← splitSupport_treeQuartetWeight (isBinaryTree_of_mem_grove hN hBin hLevel hT) h3]
+      rw [← splitSupport_treeQuartetWeight (isBinaryTree_of_mem_grove hN hBin hT) h3]
       exact mem_filter.2 ⟨mem_univ _, hne⟩
     · rintro ⟨T, hT, hsT⟩
-      rw [← splitSupport_treeQuartetWeight (isBinaryTree_of_mem_grove hN hBin hLevel hT) h3] at hsT
+      rw [← splitSupport_treeQuartetWeight (isBinaryTree_of_mem_grove hN hBin hT) h3] at hsT
       have hpos : 0 < treeQuartetWeight T s :=
         lt_of_le_of_ne (T23.treeQuartetWeight_nonneg T s) (Ne.symm (mem_filter.1 hsT).2)
       exact mem_filter.2 ⟨mem_univ _, (sum_pos' (fun T _ => T23.treeQuartetWeight_nonneg T s) ⟨T, hT, hpos⟩).ne'⟩
@@ -472,7 +472,7 @@ theorem theorem23 {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.Is
       = ∑ T ∈ grove N, splitDist (treeQuartetWeight T) x y := lemma19 N x y
     _ = ∑ T ∈ grove N, (2 * ∑ s ∈ univ.filter (fun s : QuartetTree X => Displays T s), quartetRho s x y +
           2 * n - 4) :=
-        sum_congr rfl fun T hT => theorem17 (isBinaryTree_of_mem_grove hN hBin hLevel hT) hxy
+        sum_congr rfl fun T hT => theorem17 (isBinaryTree_of_mem_grove hN hBin hT) hxy
     _ = 2 * ∑ T ∈ grove N, ∑ s ∈ univ.filter (fun s : QuartetTree X => Displays T s), quartetRho s x y +
           2 ^ k * (2 * n - 4) := by
         have hc : ((grove N).card : ℝ) = 2 ^ k := by
@@ -483,7 +483,7 @@ theorem theorem23 {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.Is
     _ = 2 * ∑ T ∈ grove N, ∑ q ∈ univ.filter (fun q : Finset X => q.card = 4 ∧ x ∈ q ∧ y ∈ q), treeRho T q x y +
           2 ^ k * (2 * n - 4) := by
         refine congrArg (fun t => 2 * t + 2 ^ k * (2 * n - 4)) (sum_congr rfl fun T hT => ?_)
-        obtain ⟨H, hH, hu, -⟩ := isBinaryTree_of_mem_grove hN hBin hLevel hT
+        obtain ⟨H, hH, hu, -⟩ := isBinaryTree_of_mem_grove hN hBin hT
         exact T23.sum_quartetRho_eq ⟨H, hH, hu⟩ x y
     _ = 2 * ∑ q ∈ univ.filter (fun q : Finset X => q.card = 4 ∧ x ∈ q ∧ y ∈ q), ∑ T ∈ grove N, treeRho T q x y +
           2 ^ k * (2 * n - 4) := by

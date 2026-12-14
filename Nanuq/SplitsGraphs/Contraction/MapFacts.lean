@@ -190,7 +190,7 @@ theorem sameVertex_contract_matching_iff (R : G.RotationSystem) (F : Finset (Sym
         rfl
     have hxF' : ∀ d : G.Dart, d.edge ∉ insert s(u, v) F → d.edge ∉ F := fun d hd h =>
       hd (Finset.mem_insert_of_mem h)
-    rw [CombinatorialMap.sameVertex_contract_iff hxd hxv (hk1 x hx) (hk1 y hy), hrev xe hxF,
+    rw [CombinatorialMap.sameVertex_contract_iff hxv (hk1 x hx) (hk1 y hy), hrev xe hxF,
       ih' (hxF' x hx) (hxF' y hy), ih' (hxF' x hx) hxF, ih' (hxF' x hx) (by rwa [Dart.edge_symm]),
       ih' (hxF' y hy) hxF, ih' (hxF' y hy) (by rwa [Dart.edge_symm])]
     -- a vertex of `e` meets no edge of `F`

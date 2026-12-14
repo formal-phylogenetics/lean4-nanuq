@@ -119,7 +119,7 @@ variable [Fintype V] [Fintype E]
 variable (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N) (hX : Nontrivial X)
 include hN hBin hX
 
-set_option linter.unusedSectionVars false in
+omit [Fintype V] [Fintype E] in
 /-- A kept vertex is below `LSA(X)`. -/
 theorem reaches_of_isKept {v : V} (hv : IsKept N univ v) : N.graph.Reaches (lsa hN Set.univ Set.univ_nonempty) v := by
   have hNB : Allman2023.IsBinaryNetwork N := Allman2023.isBinaryNetwork_iff.2 ⟨hN, hBin⟩

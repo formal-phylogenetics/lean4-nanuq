@@ -84,7 +84,7 @@ private theorem minimalPeriod_face_pos (d : G.Dart) : 0 < Function.minimalPeriod
   show (⇑R.toMap.face)^[orderOf R.toMap.face] d = d
   rw [← Equiv.Perm.coe_pow, pow_orderOf_eq_one, Equiv.Perm.one_apply]
 
-set_option linter.unusedSectionVars false in
+omit [Finite V] in
 /-- The darts of a facial walk are those of the face, in the order of the face permutation. -/
 theorem darts_faceWalk (d : G.Dart) :
     (R.faceWalk d).darts =

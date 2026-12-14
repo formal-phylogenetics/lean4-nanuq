@@ -270,7 +270,7 @@ theorem grove_subset_containedTrees {N : RootedNetwork V E X} (hN : N.IsPhylogen
     (hLevel : N.IsLevelOne) (hX : Nontrivial X) :
     (grove N : Set (Finset (Finset X))) ⊆ containedTrees (minusUnderlying hN hBin hX) := by
   intro T hT
-  obtain ⟨D, -, hconn, hbr, rfl⟩ := (isDisplayedTree_semidirected_iff hN hBin hLevel hX T).2 hT
+  obtain ⟨D, -, hconn, hbr, rfl⟩ := (isDisplayedTree_semidirected_iff hN hBin hX T).2 hT
   exact minusTreeSides_mem_containedTrees hN hBin hX ⟨hconn, hbr⟩
 
 end Nanuq.GT

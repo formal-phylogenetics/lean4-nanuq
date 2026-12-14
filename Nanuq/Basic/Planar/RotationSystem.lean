@@ -219,7 +219,7 @@ theorem vertices_ncard_toMap_eq : R.toMap.vertices.ncard = G.support.ncard := by
 theorem vertices_ncard_toMap (h : ∀ v, ∃ w, G.Adj v w) : R.toMap.vertices.ncard = Nat.card V := by
   rw [R.vertices_ncard_toMap_eq, Set.eq_univ_of_forall fun v => G.mem_support.2 (h v), Set.ncard_univ]
 
-set_option linter.unusedSectionVars false in
+omit [Finite V] in
 /-- The edges of the map are those of the graph. -/
 theorem edges_ncard_toMap : R.toMap.edges.ncard = G.edgeSet.ncard := by
   have hpair : ∀ x : G.Dart, ({x, R.toMap.rev x} : Set G.Dart) = {d | d.edge = x.edge} := by

@@ -370,7 +370,7 @@ theorem exists_bridge_ends (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k
       ∀ y ∉ cycleBlock N h (b k), (G.deleteEdges {e | σ e = sc}).Reachable q (lab y) := by
   have hnet := hmin.1.splitNetwork
   obtain ⟨hscS, -, -, eb, hebG, hebσ, -, -⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
-  obtain ⟨hne, -, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, -, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   obtain ⟨x₀, hx₀⟩ := hne k
   obtain ⟨y₀, hy₀⟩ := (nonempty_of_mem hkc).2
   have sep := reachable_iff hnet hscS hkc
@@ -396,7 +396,7 @@ omit [Finite W] hmin in
 /-- The complement of a block of a cycle of size at least `4` is no block: it holds the other blocks. -/
 private theorem ne_compl_block {k k' : Fin m} :
     cycleBlock N h (b k') ≠ (cycleBlock N h (b k))ᶜ := by
-  obtain ⟨hne, hdisj, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, hdisj, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   obtain ⟨k'', h₁, h₂⟩ : ∃ k'' : Fin m, k'' ≠ k ∧ k'' ≠ k' := by
     by_contra hall
     push Not at hall
@@ -430,7 +430,7 @@ theorem bridge_end_sides (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) 
       ∃ y ∉ cycleBlock N h (b k'), (G.deleteEdges {e | σ e = sc'}).Reachable q (lab y)) ∧
     ∀ s, IsCycleSplitAt N h s → ∀ x ∈ cycleBlock N h (b k), (G.deleteEdges {e | σ e = s}).Reachable q (lab x) := by
   obtain ⟨hscS, hsc, hside, -⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
-  obtain ⟨hne, hdisj, -⟩ := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  obtain ⟨hne, hdisj, -⟩ := lemma32_blocks hN hBin hLevel hC hO
   obtain ⟨x₀, hx₀⟩ := hne k
   -- across the bridge, without a colour other than the bridge's
   have hcross : ∀ r : Split X, r ≠ sc → (G.deleteEdges {e | σ e = r}).Reachable q p := fun r hr =>
@@ -656,7 +656,7 @@ theorem exists_isDartFrontier :
     intro i sc hic
     obtain ⟨p, q, hpq, hσ, hp, hq⟩ := exists_bridge_ends hN hBin hLevel hmin hC hm h4 hO i hic
     obtain ⟨hqaway, hqside⟩ := bridge_end_sides hN hBin hLevel hmin hC hm h4 hO i hic hpq hσ hp hq
-    obtain ⟨x₀, hx₀⟩ := (lemma32_blocks hN hBin hLevel hC hm h4 hO).1 i
+    obtain ⟨x₀, hx₀⟩ := (lemma32_blocks hN hBin hLevel hC hO).1 i
     have hqκ : q = c.getVert (dartPos m i) := eq_of_forall_reachable hN hBin hLevel hmin hC hm h4 hO hqaway
       (hZaway _ (hcZ _)) fun s hs => (hqside s hs x₀ hx₀).trans (hκside i x₀ hx₀ s hs).symm
     rw [← hqκ]
@@ -680,7 +680,7 @@ theorem exists_isDartFrontier :
       have h1 : s(z, v) = s(p, c.getVert (dartPos m k)) :=
         (hbS _ (G.mem_edgeSet.2 hadj) hrsc).trans (hbS _ (G.mem_edgeSet.2 hpκ) hσp).symm
       rcases Sym2.eq_iff.1 h1 with ⟨rfl, -⟩ | ⟨rfl, -⟩
-      · obtain ⟨x₀, hx₀⟩ := (lemma32_blocks hN hBin hLevel hC hm h4 hO).1 k
+      · obtain ⟨x₀, hx₀⟩ := (lemma32_blocks hN hBin hLevel hC hO).1 k
         exact absurd (((sep x₀ y₁).1 ((hp x₀ hx₀).symm.trans hr₁)).1 hx₀) hy₁
       · exact ⟨k, rfl, hrsc ▸ hkc⟩
     · obtain ⟨a, ha, hra⟩ := exists_reachable_of_subset hnet hebG hbS' hrS (hebσ ▸ hrsc)

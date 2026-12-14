@@ -60,12 +60,11 @@ theorem frontierEdges_block {B : G.Subgraph} (hB : B.IsMaximalTwoConnected) :
     push Not at h0
     exact h0
 
-set_option linter.unusedVariables false in
-/-- The frontier of a 2-connected block of a connected plane graph is empty or a cycle: either no edge of the block is
-a frontier edge of `G`, or its frontier edges are the edges of a cycle of the block. By `frontierEdges_block`, they
-are in the second case the edges on the frontier of the outer face of the drawing of the block, which is bounded by
-a cycle (Proposition 4.2.6 for the drawing of the block). The statement holds without the connectedness of `G`. -/
-theorem exists_isCycle_frontierEdges_block (hG : G.Connected) {B : G.Subgraph} (hB : B.IsMaximalTwoConnected) :
+/-- The frontier of a 2-connected block of a plane graph is empty or a cycle: either no edge of the block is a
+frontier edge of `G`, or its frontier edges are the edges of a cycle of the block. By `frontierEdges_block`, they are
+in the second case the edges on the frontier of the outer face of the drawing of the block, which is bounded by a cycle
+(Proposition 4.2.6 for the drawing of the block). -/
+theorem exists_isCycle_frontierEdges_block {B : G.Subgraph} (hB : B.IsMaximalTwoConnected) :
     (∀ e ∈ B.edgeSet, e ∉ D.frontierEdges) ∨
       ∃ u, ∃ c : G.Walk u u, c.IsCycle ∧ c.toSubgraph ≤ B ∧
         ∀ e, e ∈ c.edges ↔ e ∈ B.edgeSet ∧ e ∈ D.frontierEdges := by

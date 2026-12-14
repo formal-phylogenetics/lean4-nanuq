@@ -705,7 +705,7 @@ private theorem exists_inducesCycleEdge_congr (hN : N.IsPhylogenetic) (hBin : N.
   have htl := target_last hN hBin hLevel hC.1 hO
   have hst : t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c' :=
     mem_deletedArcs_congr hN fun v hv => hagree v (hv.trans htl)
-  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm (hm ▸ h4) hO
+  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC (hm ▸ h4) hO
   rw [hiff c s] at hs
   rw [hiff c' s, ← hst]
   exact hs
@@ -754,7 +754,7 @@ theorem exists_not_mem_of_isCycleSplit (hN : N.IsPhylogenetic) (hBin : N.IsBinar
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have hm4 : 4 ≤ m := hm ▸ h4
   have htl := target_last hN hBin hLevel hC.1 hO
-  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm hm4 hO
+  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm4 hO
   obtain ⟨blk, hblk, hsurj⟩ := exists_blockIndex hN hC.1 hO
   -- the tree deleting the other hybrid edge of the cycle
   obtain ⟨c', hagree, hflip⟩ : ∃ c' : N.ParentChoice, (∀ v : {v : V // v ≠ N.root}, v.val ≠ h → c v = c' v) ∧
@@ -821,7 +821,7 @@ theorem card_inducesCycleEdge (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLeve
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have hm4 : 4 ≤ m := hm ▸ h4
   rw [hm]
-  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm hm4 hO c
+  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm4 hO c
   obtain ⟨blk, hblk, hsurj⟩ := exists_blockIndex hN hC.1 hO
   have hL := mem_lowerUnion_iff hblk
   have hU := mem_upperUnion_iff hblk
@@ -927,9 +927,11 @@ theorem mem_minusSplits_of_isCycleSplit_or_isCutSplit {s : Split X} (hs : IsCycl
 
 /-- **Lemma 26** (`lem:treesplit`): "Let `s ∈ 𝒮(N⁻)` for a level-1 binary network `N⁻`. Then the following are equivalent:
 (1) `s ∈ 𝒮(T)` for all `T ∈ 𝒢`, (2) On every `T ∈ 𝒢` there is a cut edge `ē` such that `s = s_ē`, (3) `s` is compatible
-with every `s' ∈ 𝒮(N⁻)`" (lines 1254-1261). In (2) every tree is taken with every parent choice that gives it. -/
+with every `s' ∈ 𝒮(N⁻)`" (lines 1254-1261). In (2) every tree is taken with every parent choice that gives it. The
+statement holds for every split `s`: the paper's proof that (3) implies (1), by the maximality of the binary trees of
+the grove, does not use `s ∈ 𝒮(N⁻)`, and (1) implies it. -/
 theorem lemma26 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) {s : Split X}
-    (hs : s ∈ minusSplits N) :
+    :
     [∀ T ∈ grove N, s ∈ splitsOf T, ∀ c : N.ParentChoice, IsCutEdgeOf N c s,
       ∀ s' ∈ minusSplits N, s.Compatible s'].TFAE := by
   tfae_have 2 → 1 := by
@@ -952,7 +954,7 @@ theorem lemma26 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelO
     have : Nonempty X := ⟨x⟩
     exact compatible_of_isUnrootedTree (isUnrootedTree_displayedSides hN c) (h1 _ hT) hs'T
   tfae_have 3 → 1 := fun h3 T hT => mem_splitsOf_of_forall_compatible
-    (isBinaryTree_of_mem_grove hN hBin hLevel hT) fun t ht => h3 t (mem_biUnion.2 ⟨T, hT, ht⟩)
+    (isBinaryTree_of_mem_grove hN hBin hT) fun t ht => h3 t (mem_biUnion.2 ⟨T, hT, ht⟩)
   tfae_finish
 
 /-- **Lemma 27** (`lem:cyclesplit`), the direction "only if": "Let `s, s' ∈ 𝒮(N⁻)` for a level-1 binary network `N⁻`.
@@ -971,7 +973,7 @@ theorem lemma27_imp (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLe
     obtain ⟨T, hT, hsT⟩ := mem_biUnion.1 hs
     obtain ⟨c, -, rfl⟩ := mem_image.1 hT
     rcases (mem_splitsOf_displayedSides_iff hN hBin hLevel c s).1 hsT with htob | ⟨h, hh, e, he, hI⟩
-    · have h23 := (lemma26 hN hBin hLevel hs).out 2 3
+    · have h23 := (lemma26 hN hBin hLevel (s := s)).out 2 3
       exact absurd (h23.1 (fun c' => isCutEdgeOf_of_mem_treeOfBlobs hN c' htob) s' hs') hinc
     · exact ⟨c, h, hh, e, he, hI⟩
   obtain ⟨c, h, hh, e, he, hI⟩ := key hs hs' hinc
@@ -997,7 +999,7 @@ theorem lemma27_imp (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLe
   -- the deleted hybrid edges are different: otherwise `T` displays both
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have htl := target_last hN hBin hLevel hC.1 hO
-  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm (hm ▸ h4) hO
+  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC (hm ▸ h4) hO
   have hdiff : ¬ (t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c') := by
     intro hst
     refine hcommon c ⟨e, he, hI⟩ ?_
@@ -1032,7 +1034,7 @@ theorem not_lemma27_converse (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
   have hh₂ := hC.1
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have hm5 : 5 ≤ m := hm ▸ h5
-  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm (by omega) hO
+  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC (by omega) hO
   have htl := target_last hN hBin hLevel hh₂ hO
   obtain ⟨blk, hblk, hsurj⟩ := exists_blockIndex hN hh₂ hO
   have hL := mem_lowerUnion_iff hblk
@@ -1184,7 +1186,7 @@ theorem lemma27 (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelO
     obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
     refine ⟨h, mem_filter.2 ⟨mem_univ _, hC, h4⟩, m, inferInstance, b, P, t, hm, hO, ?_⟩
     obtain ⟨blk, hblk, -⟩ := exists_blockIndex hN hC.1 hO
-    have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm (hm ▸ h4) hO
+    have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC (hm ▸ h4) hO
     rcases (hiff c s).1 ⟨e, he, hI⟩ with ⟨-, i, hi1, -, hL⟩ | ⟨-, j, -, hj2, hU⟩ <;>
       rcases (hiff c' s').1 ⟨e', he', hI'⟩ with ⟨-, i', hi1', -, hL'⟩ | ⟨-, j', -, hj2', hU'⟩
     · exact absurd (compatible_lower_lower hL hL') hinc
@@ -1216,13 +1218,13 @@ theorem exists_incompatible_of_isCycleSplit (hN : N.IsPhylogenetic) (hBin : N.Is
     by_contra h3
     push Not at h3
     obtain ⟨c⟩ := nonempty_parentChoice hN
-    have h32 := (lemma26 hN hBin hLevel hsm).out 3 2
+    have h32 := (lemma26 hN hBin hLevel (s := s)).out 3 2
     exact hnc ⟨c, h32.1 h3 c⟩
   -- (3) of Lemma 26 fails for `s'`, so (2) does, and `s'` is no cut split
   refine ⟨s', (isCycleSplit_iff_not_isCutSplit hN hBin hLevel hs').2 fun ⟨c, hc⟩ => hinc ?_, hinc⟩
   have h2 : ∀ c' : N.ParentChoice, IsCutEdgeOf N c' s' := fun c' =>
     isCutEdgeOf_of_mem_treeOfBlobs hN c' (mem_treeOfBlobs_of_isCutEdgeOf hN hBin hLevel hc)
-  have h23 := (lemma26 hN hBin hLevel hs').out 2 3
+  have h23 := (lemma26 hN hBin hLevel (s := s')).out 2 3
   exact compatible_symm (h23.1 h2 s hsm)
 
 end Nanuq

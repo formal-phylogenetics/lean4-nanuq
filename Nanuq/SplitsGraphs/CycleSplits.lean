@@ -606,7 +606,7 @@ theorem lemma32_splits (s : Split X) :
     IsCycleSplitAt N h s ↔
       (∃ i, 1 ≤ i ∧ i ≤ m - 3 ∧ lowerUnion (fun l => cycleBlock N h (b l)) i ∈ s.val) ∨
         ∃ j, 2 ≤ j ∧ j ≤ m - 2 ∧ upperUnion (fun l => cycleBlock N h (b l)) j ∈ s.val := by
-  have key := fun c => exists_inducesCycleEdge_iff hN hBin hLevel hC hm h4 hO c s
+  have key := fun c => exists_inducesCycleEdge_iff hN hBin hLevel hC h4 hO c s
   constructor
   · rintro ⟨c, e, he, hind⟩
     rcases (key c).1 ⟨e, he, hind⟩ with ⟨-, h1⟩ | ⟨-, h2⟩
@@ -623,13 +623,14 @@ theorem lemma32_splits (s : Split X) :
     · obtain ⟨c, hc⟩ := CS.exists_choice_keeping hN (t (-1))
       exact ⟨c, (key c).2 (Or.inr ⟨hc, h2⟩)⟩
 
-set_option linter.unusedSectionVars false in
+omit [DecidableEq X] hm h4 in
 /-- **Lemma 32** (`lem:cyclesplits`), the blocks: the `X_i` are nonempty, pairwise disjoint, cover `X`, and `X_0` is the
 set of taxa below the hybrid node.
 
 The paper gives no proof. `X_i` holds the taxa attached to the cycle at `b i`: every taxon has one attachment
 (`exists_isAttachment`, `Quartet.IsAttachment.eq_of_isAttachment`), which is one of the `b i`, and the taxa attached at
-the hybrid node are those below it, the node attaching them through its out-arc. -/
+the hybrid node are those below it, the node attaching them through its out-arc. The statement holds for a cycle of
+any size, with any order `b` of its attachments: it does not need the size `m ≥ 4` of the lemma. -/
 theorem lemma32_blocks :
     (∀ i, (cycleBlock N h (b i)).Nonempty) ∧ (∀ i j, i ≠ j → Disjoint (cycleBlock N h (b i)) (cycleBlock N h (b j))) ∧
       (∀ x, ∃ i, x ∈ cycleBlock N h (b i)) ∧
@@ -651,14 +652,14 @@ theorem lemma32_blocks :
 
 /-- The blocks `X_i` partition the taxa. -/
 private theorem CS.part : CS.IsPartition fun l => cycleBlock N h (b l) :=
-  have hB := lemma32_blocks hN hBin hLevel hC hm h4 hO
+  have hB := lemma32_blocks hN hBin hLevel hC hO
   ⟨hB.1, hB.2.1, hB.2.2.1⟩
 
 /-- The cycle edges that a parent choice induces on the cycle depend only on the arc it keeps at the hybrid node. -/
 private theorem CS.induces_congr {c c' : N.ParentChoice} (hcc : t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c')
     {s : Split X} (hs : ∃ e ∈ N.graph.blobArcs h, InducesCycleEdge N c e s) :
     ∃ e ∈ N.graph.blobArcs h, InducesCycleEdge N c' e s := by
-  rw [exists_inducesCycleEdge_iff hN hBin hLevel hC hm h4 hO] at hs ⊢
+  rw [exists_inducesCycleEdge_iff hN hBin hLevel hC h4 hO] at hs ⊢
   rwa [← hcc]
 
 /-- The splits (eq:s1) are on the trees of the parent choices that delete `t (m - 1)`. -/
@@ -666,14 +667,14 @@ private theorem CS.lower_mem_splitsOf {c : N.ParentChoice} (hc : t (-1) ∈ N.de
     (hi' : i ≤ m - 3) {s : Split X} (hs : lowerUnion (fun l => cycleBlock N h (b l)) i ∈ s.val) :
     s ∈ splitsOf (N.displayedSides c) :=
   (mem_splitsOf_displayedSides_iff hN hBin hLevel c s).2 (Or.inr ⟨h, mem_filter.2 ⟨mem_univ _, hC, hm ▸ h4⟩,
-    (exists_inducesCycleEdge_iff hN hBin hLevel hC hm h4 hO c s).2 (Or.inl ⟨hc, i, hi, hi', hs⟩)⟩)
+    (exists_inducesCycleEdge_iff hN hBin hLevel hC h4 hO c s).2 (Or.inl ⟨hc, i, hi, hi', hs⟩)⟩)
 
 /-- The splits (eq:s2) are on the trees of the parent choices that keep `t (m - 1)`. -/
 private theorem CS.upper_mem_splitsOf {c : N.ParentChoice} (hc : t (-1) ∉ N.deletedArcs c) {j : ℕ} (hj : 2 ≤ j)
     (hj' : j ≤ m - 2) {s : Split X} (hs : upperUnion (fun l => cycleBlock N h (b l)) j ∈ s.val) :
     s ∈ splitsOf (N.displayedSides c) :=
   (mem_splitsOf_displayedSides_iff hN hBin hLevel c s).2 (Or.inr ⟨h, mem_filter.2 ⟨mem_univ _, hC, hm ▸ h4⟩,
-    (exists_inducesCycleEdge_iff hN hBin hLevel hC hm h4 hO c s).2 (Or.inr ⟨hc, j, hj, hj', hs⟩)⟩)
+    (exists_inducesCycleEdge_iff hN hBin hLevel hC h4 hO c s).2 (Or.inr ⟨hc, j, hj, hj', hs⟩)⟩)
 
 /-- **Lemma 32** (`lem:cyclesplits`), the weights, corrected: each cycle split of `C` is a split of exactly `2^{k-1}`
 trees of the grove. The paper says "all with `ω_{N⁻}(s) = 2^{k-1}`" (line 1494); that is the number of trees of the

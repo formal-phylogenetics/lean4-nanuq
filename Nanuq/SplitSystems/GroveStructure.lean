@@ -171,7 +171,7 @@ end Bridge
 variable {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
 include hN hBin hLevel
 
-set_option linter.unusedSectionVars false in
+omit [DecidableEq X] in
 /-- **Every cycle of `N⁻` has its attachments in a cyclic order**, as many as its size. The cycle is walked from `h`
 against one arc into it, up one side to the top, down the other side, and back to `h` along the other arc; the walk is
 cut at the vertices where taxa attach (`Nanuq.GS.exists_cycleOrder`). -/
@@ -233,7 +233,6 @@ theorem mem_splitsOf_displayedSides_iff (c : N.ParentChoice) (s : Split X) :
   · rintro ⟨h, hh, e, he, hce⟩
     exact ⟨h, mem_bigCycles_iff.1 hh, e, he, (inducesCycleEdge_iff hN c e s).1 hce⟩
 
-set_option linter.unusedVariables false in
 /-- **The cycle edges induced on a cycle of size `m ≥ 4`**: the splits (eq:s1), `1 ≤ i ≤ m - 3`, when `c` deletes the arc
 `t (m - 1)` into the hybrid node from the side of `b (m - 1)`, and the splits (eq:s2), `2 ≤ j ≤ m - 2`, when it deletes
 the other. With one arc into `h` deleted the cycle is a path, and the arc between `b i` and `b (i + 1)` cuts it in
@@ -241,7 +240,7 @@ two: every other arc crossing the cut is deleted, so its cluster is the set of t
 blocks around the cycle. At the ends of the range a side is a single block, a cut split, or there is no split; inside
 it each side has two blocks, which no cut edge separates (`Nanuq.GS.exists_cycleEdge_iff`). -/
 theorem exists_inducesCycleEdge_iff {h : V} (hC : IsMinusCycle N h) {m : ℕ} [NeZero m]
-    (hm : minusCycleSize N h = m) (h4 : 4 ≤ m) {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E}
+    (h4 : 4 ≤ m) {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E}
     (hO : CycleOrder N h m b P t) (c : N.ParentChoice) (s : Split X) :
     (∃ e ∈ N.graph.blobArcs h, InducesCycleEdge N c e s) ↔
       (t (-1) ∈ N.deletedArcs c ∧

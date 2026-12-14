@@ -240,7 +240,7 @@ theorem findOrdering_lcompat (c : ReductionCoeffs) {𝒞 : Finset (List X)} (h�
   | @selection 𝒞 d Θ C₁ C₂ C' x₁ x₂ hcard h2 h₁ h₂ hne hmin hx₁ hx₂ hmin' hC' hrec ih =>
     obtain ⟨Θ₀, h₀, h₀c, hd⟩ := h₀
     obtain ⟨Θ₁, h₁o, h₁c, h₁d, hadj⟩ := exists_adjacent_clusters h𝒞 h2 h₀ h₀c hd h₁ h₂ hne hmin
-    obtain ⟨Θ₂, h₂o, h₂c, h₂d⟩ := prop4_10 h𝒞 h2 hcard h₁o h₁c h₁d h₁ h₂ hne hadj hx₁ hx₂ hmin' hC'
+    obtain ⟨Θ₂, h₂o, h₂c, h₂d⟩ := prop4_10 h𝒞 h2 h₁o h₁c h₁d h₁ h₂ hne hadj hx₁ hx₂ hmin' hC'
     obtain ⟨h𝒞', hY⟩ := isClusterSet_select h𝒞 h₁ h₂ hC'
     exact ih h𝒞' ⟨Θ₂, hY ▸ h₂o, h₂c, h₂d⟩
 

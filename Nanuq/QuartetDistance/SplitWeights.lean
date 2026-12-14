@@ -350,6 +350,7 @@ private theorem ite_fourCycle_of_not_adjTaxa {W Y : Type*} {T : Allman2023.Label
     (if ∃ z w, Quartet.HasFourCycleTopology T x y z w then (1 / 2 : ℝ) else 1) = 1 :=
   ite_eq_right fun ⟨_, _, hf⟩ => h hf.adjTaxa
 
+omit [Fintype X] in
 /-- **`ρ_xy` on a tree** (`cl:rho-tree`): "In the case `Q_xyzw` is a tree, this definition agrees with that in Theorem 17"
 (lines 1110-1111): when `Q̃` has the form of the quartet tree `s`, `ρ_xy(Q̃) = ρ_xy(s)`. A graph with a quartet topology
 has no 4-cycle topology, and its quartet topologies `xy|zw` are those with `x, y` a cherry of `s`. -/
@@ -391,6 +392,7 @@ theorem rhoTilde_of_hasQuartetTopology {W : Type*} {T : Allman2023.LabelledGraph
   · rw [ite_eq_left (hQ.2 hc), ite_eq_right fun h' => hsep.1 h' hc]
   · rw [ite_eq_right fun h' => hc (hQ.1 h'), ite_eq_left (hsep.2 hc)]
 
+omit [Fintype X] in
 /-- **`ρ_xy` on a 4-cycle is the average over `ab|cd` and `ad|bc`** (`cl:rho-average`): "when `Q̃_xyzw` is a 4-cycle,
 `ρ_xy(Q_xyzw)` is the average of the values of `ρ_xy(T)` for `T ∈ 𝒢(Q̃_xyzw)`" (lines 1111-1114). The graph `Q̃` of the
 statement is an undirected labelled graph, a 4-cycle with the taxa in circular order `a, b, c, d`; it carries no hybrid

@@ -72,7 +72,7 @@ theorem mem_compatibleSplits_iff (s : Split X) :
   constructor
   · rintro ⟨hs, hall⟩
     obtain ⟨c⟩ := nonempty_parentChoice hN
-    have h32 := (lemma26 hN hBin hLevel hs).out 3 2
+    have h32 := (lemma26 hN hBin hLevel (s := s)).out 3 2
     exact ⟨c, h32.1 hall c⟩
   · intro hcut
     have hs := mem_minusSplits_of_isCycleSplit_or_isCutSplit (N := N) (Or.inr hcut)
@@ -191,7 +191,7 @@ include hN hBin hLevel hC hm h4 hO
 `Cᶜ`, read against the splits (eq:s1) and (eq:s2), cannot both be two or more (`comb`). -/
 theorem exists_subset_block {s' : Split X} (hcomp : ∀ s, IsCycleSplitAt N h s → s.Compatible s') :
     ∃ k, ∃ D ∈ s'.val, D ⊆ cycleBlock N h (b k) := by
-  obtain ⟨hne, hdisj, hcov⟩ := (lemma32_blocks hN hBin hLevel hC hm h4 hO).imp_right fun h => h.imp_right And.left
+  obtain ⟨hne, hdisj, hcov⟩ := (lemma32_blocks hN hBin hLevel hC hO).imp_right fun h => h.imp_right And.left
   set B := fun l => cycleBlock N h (b l)
   have hsplits := lemma32_splits hN hBin hLevel hC hm h4 hO
   obtain ⟨C, hCne, hCcne, hC'⟩ := s'.2
@@ -286,7 +286,7 @@ misses the block. -/
 theorem exists_isCutSplit_block (k : Fin m) :
     ∃ sc : Split X, cycleBlock N h (b k) ∈ sc.val ∧ IsCutSplit N sc ∧
       ∀ s, IsCycleSplitAt N h s → ∃ D ∈ s.val, D ⊆ (cycleBlock N h (b k))ᶜ := by
-  obtain ⟨hne, hdisj, hcov⟩ := (lemma32_blocks hN hBin hLevel hC hm h4 hO).imp_right fun h => h.imp_right And.left
+  obtain ⟨hne, hdisj, hcov⟩ := (lemma32_blocks hN hBin hLevel hC hO).imp_right fun h => h.imp_right And.left
   set B := fun l => cycleBlock N h (b l)
   have h₁ : (B k).Nonempty := hne k
   have h₂ : (B k)ᶜ.Nonempty := by

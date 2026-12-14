@@ -108,7 +108,7 @@ nonempty run of consecutive nodes of `Θ` (Section 2, for the set `Y`). -/
 def IsCompatibleSplitOn {Y : Finset X} (Θ : List X) (S : Split ↥Y) : Prop :=
   ∃ l : List X, l <:+: Θ ∧ l ≠ [] ∧ ∃ A ∈ S.val, l.toFinset = A.map (Function.Embedding.subtype (· ∈ Y))
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Theorem 4.2**: "Let `d: Y × Y → ℝ≥0` be a distance function that is induced by a circular split weight function
 `ω: 𝒮(Y) → ℝ≥0`. In addition, let `𝒞` be a collection of mutually disjoint clusters with the property that
 `Y = ⋃_{C ∈ 𝒞} C`, and assume there exists an ordering of `Y` that is compatible with `ω` and with `𝒞`. Then

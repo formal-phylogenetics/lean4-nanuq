@@ -309,7 +309,7 @@ theorem exists_inducesCycleEdge_congr {h : V} (hh : h ∈ bigCycles N) {c c' : N
   have hne : h ≠ N.root := htl ▸ target_ne_root hN (t (-1))
   have hdel : t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c' :=
     GS.mem_deletedArcs_congr (v := ⟨h, hne⟩) (hcc _ rfl) htl
-  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC hm (hm ▸ h4) hO
+  have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC (hm ▸ h4) hO
   rcases (hiff c s).1 hs with ⟨hd, hL⟩ | ⟨hd, hU⟩
   · exact (hiff c' s).2 (Or.inl ⟨hdel.1 hd, hL⟩)
   · exact (hiff c' s).2 (Or.inr ⟨fun hd' => hd (hdel.2 hd'), hU⟩)
@@ -518,7 +518,7 @@ theorem exists_isCycle_frontier (hmin : IsFrontierMinimal (minusSplits N : Set (
     · rintro ⟨hf, hsf⟩
       exact ⟨mem_edgeSet_of_inSameBlob hB he₀B
         (inSameBlob_of_isCycleSplitAt hN hBin hLevel hmin hh he₀ hf hse₀ hsf), hf⟩
-  rcases D.exists_isCycle_frontierEdges_block hconn hB with h0 | ⟨u, c, hc, -, hce⟩
+  rcases D.exists_isCycle_frontierEdges_block hB with h0 | ⟨u, c, hc, -, hce⟩
   · exact absurd he₀ (h0 e₀ he₀B)
   refine ⟨u, c, hc, fun e => (hce e).trans (hB_iff e), ?_⟩
   have hset : {e | e ∈ D.frontierEdges ∧ IsCycleSplitAt N h (σ e)} = ↑c.edges.toFinset := by

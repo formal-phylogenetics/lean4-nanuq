@@ -137,7 +137,7 @@ private theorem foldr_symmDiff_aux (l : List (Option α)) (hl : ∀ o ∈ l, o.i
       refine ⟨List.nodup_cons.2 ⟨fun h' => hc ((hmem c).1 h'), hnd⟩, fun c' => ?_⟩
       rw [List.mem_cons, Finset.mem_insert, hmem c', Option.some_inj]
 
-set_option linter.unusedSectionVars false in
+omit [DecidableEq α] in
 /-- A labelling constant along the rotation at darts is constant on vertices. -/
 theorem phi_eq_of_sameVertex (hrot : ∀ k ∈ M.darts, Φ (M.rot k) = Φ k) {a b : ℕ} (ha : a ∈ M.darts)
     (hab : M.SameVertex a b) : Φ b = Φ a := by

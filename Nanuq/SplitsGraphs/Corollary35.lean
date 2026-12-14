@@ -190,12 +190,10 @@ theorem C35.split_eq_of_card_eq_two (hX : Fintype.card X = 2) (s t : Split X) : 
 
 variable {V E : Type*} [Fintype V] [Fintype E]
 
-set_option linter.unusedVariables false in
 /-- At `CF`-detectable concordance factors satisfying Proposition 9, the rule gives the network's class of every set of
 four taxa: a cut-edge split `s` gives strictly `s`-cut factors, and a 4-cycle distinct factors with the smallest at the
 quartet tree it does not display (`Proposition9.cycle_min`). -/
-theorem genericClass_eq_networkClass {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) {p : QuartetTree X → ℝ} (hd : Allman2023.CFDetectable N p) (h9 : Proposition9 N p)
+theorem genericClass_eq_networkClass {N : RootedNetwork V E X}     {p : QuartetTree X → ℝ} (hd : Allman2023.CFDetectable N p) (h9 : Proposition9 N p)
     {q : Finset X} (hq : q.card = 4) : genericClass p q = networkClass N q := by
   unfold genericClass networkClass
   by_cases ht : ∃ s ∈ treesOn q, InducedCutSplit N s
@@ -224,7 +222,7 @@ theorem genericClass_eq_networkClass {N : RootedNetwork V E X} (hN : N.IsPhyloge
 theorem C35.minusSplits_eq_univ {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hLevel : N.IsLevelOne) (hX : Fintype.card X = 2) : minusSplits N = univ := by
   rcases (minusSplits N).eq_empty_or_nonempty with he | ⟨s, hs⟩
-  · refine absurd ⟨0, ⟨fun _ => le_rfl, ?_⟩, ?_⟩ (not_corollary24_of_card_eq_two hN hBin hLevel hX)
+  · refine absurd ⟨0, ⟨fun _ => le_rfl, ?_⟩, ?_⟩ (not_corollary24_of_card_eq_two hN hX)
     · rw [he]
       exact filter_false_of_mem fun _ _ => not_not.2 rfl
     · funext x y
@@ -293,8 +291,8 @@ theorem corollary35 {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.
   intro V' E' _ _ N' hN' hBin' hLevel' θ θ' hθ hθ' hd hd' hp
   -- the concordance factors give the classes of the sets of four taxa, the same for both networks
   have hcl : ∀ q : Finset X, q.card = 4 → networkClass N q = networkClass N' q := fun q hq => by
-    rw [← genericClass_eq_networkClass hN hBin hLevel hd (proposition9 hN hBin hLevel hθ ⟨le_rfl, zero_le_one⟩) hq,
-      ← genericClass_eq_networkClass hN' hBin' hLevel' hd' (proposition9 hN' hBin' hLevel' hθ' ⟨le_rfl, zero_le_one⟩)
+    rw [← genericClass_eq_networkClass hd (proposition9 hN hBin hLevel hθ ⟨le_rfl, zero_le_one⟩) hq,
+      ← genericClass_eq_networkClass hd' (proposition9 hN' hBin' hLevel' hθ' ⟨le_rfl, zero_le_one⟩)
         hq, hp]
   -- hence the same `𝒮(N⁻)`, and a frontier-minimal splits graph for it
   have hS := minusSplits_eq_of_networkClass_eq hN hBin hLevel hN' hBin' hLevel' hcl

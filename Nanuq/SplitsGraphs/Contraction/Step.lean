@@ -147,7 +147,7 @@ theorem exists_contract_one (h : Nanuq.IsOuterLabelledPlanarSplitsGraph S G σ l
     have h2 : Nanuq.splitToHRS '' (S \ {s}) = Nanuq.splitToHRS '' S \ {sH} := by
       rw [Set.image_sdiff Nanuq.splitToHRS.injective, Set.image_singleton]
     rw [h1, h2]
-    exact isSplitNetwork_contractSplit hN (Set.mem_image_of_mem _ hs)
+    exact isSplitNetwork_contractSplit hN
   have hGQ : ∀ A B, GQ.Adj A B ↔ A ≠ B ∧ ∃ u v, G.Adj u v ∧ σ s(u, v) ≠ s ∧ cls u = A ∧ cls v = B := by
     intro A B
     show (SimpleGraph.fromRel _).Adj A B ↔ _

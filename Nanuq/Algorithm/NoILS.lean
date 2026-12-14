@@ -218,7 +218,7 @@ theorem displaysOne_hybridDist [Nonempty X] (hN : N.IsPhylogenetic) (hBin : N.Is
     exact hG (Finset.sum_eq_zero fun c _ => ite_eq_right (hne c))
   have hsides : unroot G = N.displayedSides c := by rw [← hc]; rfl
   rw [hsides]
-  have hbin := isBinaryTree_of_mem_grove hN hBin hLevel (mem_image_of_mem N.displayedSides (mem_univ c))
+  have hbin := isBinaryTree_of_mem_grove hN hBin (mem_image_of_mem N.displayedSides (mem_univ c))
   obtain ⟨s, hs, hd⟩ := hbin.exists_displays hq
   refine ⟨s, ⟨hs, hd⟩, fun s' h' => ?_⟩
   exact (isUnrootedTree_displayedSides hN c).displays_unique h'.2 hd

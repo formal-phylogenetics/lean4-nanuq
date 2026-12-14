@@ -1026,9 +1026,10 @@ The paper prints no proof. A parent choice `c` deletes a hybrid edge into each h
 tree on the vertices of `N⁻`, in which the side of an edge is the cluster of its target under `c` or its complement,
 so the tree read is that of `c`. Conversely, for deletions `D` as in Definition 13, a parent choice keeping at each
 hybrid node a parent whose other hybrid edge is in `D` deletes only edges of `D`; the edges that `D` keeps join the
-taxa inside the tree of `c`, so their splits are its splits. The level-1 hypothesis is not used. -/
+taxa inside the tree of `c`, so their splits are its splits. The statement holds for every binary network, of level
+1 or not. -/
 theorem isDisplayedTree_semidirected_iff {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Nontrivial X) (T : Finset (Finset X)) :
+    (hX : Nontrivial X) (T : Finset (Finset X)) :
     IsDisplayedTree (N.semidirected hN hBin hX) T ↔ T ∈ grove N := by
   constructor
   · rintro ⟨D, hD, hconn, -, rfl⟩
@@ -1046,10 +1047,11 @@ theorem groveOf_semidirected {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (
     (hLevel : N.IsLevelOne) (hX : Nontrivial X) : groveOf (N.semidirected hN hBin hX) = grove N := by
   ext T
   simp only [groveOf, mem_filter, mem_univ, true_and]
-  exact isDisplayedTree_semidirected_iff hN hBin hLevel hX T
+  exact isDisplayedTree_semidirected_iff hN hBin hX T
 
 variable {N : RootedNetwork V E X}
 
+omit [DecidableEq X] in
 /-- **The undirected edges of a cycle** (`cl:cycle-edges`): "Any `k`-cycle in `N⁻` is then composed of `k - 2` cycle
 edges and 2 hybrid edges" (line 1209): the undirected edges of `N⁻` on the cycle.
 
@@ -1071,6 +1073,7 @@ theorem card_cycle_undirected (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLeve
     (Set.toFinite _), hdir, Set.ncard_pair hne] at hcard
   omega
 
+omit [DecidableEq X] in
 /-- **The hybrid edges of a cycle** (`cl:cycle-edges`, line 1209): the two arcs into `h`, the only hybrid node of its
 cycle (`PhyloNetwork.Level1.reticulation_unique`). -/
 theorem card_cycle_directed (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) (hX : Nontrivial X)

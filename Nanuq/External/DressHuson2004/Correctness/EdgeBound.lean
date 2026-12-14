@@ -567,12 +567,11 @@ private theorem eb_exists_sides (hS : IsSplitNetwork G col lab K) {c' : Split X}
 
 end Helpers
 
-set_option linter.unusedVariables false in
 /-- **The ends on one side of a colour class are connected through such ends**, in a plane split network whose bounded
 faces are parallelograms. The argument is ours (module docstring): a parity count over the faces inside a cycle
 through two edges of colour `c`. -/
 theorem reachable_colorEnds (hS : IsSplitNetwork G col lab K) (hP : ParallelogramFaces G col D) {c : Split X}
-    (hc : c ∈ K) {u v : W} (hu : u ∈ colorEnds G col c) (hv : v ∈ colorEnds G col c)
+    {u v : W} (hu : u ∈ colorEnds G col c) (hv : v ∈ colorEnds G col c)
     (huv : (G.deleteEdges {e | col e = c}).Reachable u v) :
     ((G.deleteEdges {e | col e = c}).induce (colorEnds G col c)).Reachable ⟨u, hu⟩ ⟨v, hv⟩ := by
   by_contra hnr
@@ -616,7 +615,7 @@ theorem card_colorClass_ge (hS : IsSplitNetwork G col lab K) (hP : Parallelogram
     have : Nonempty T := hTne.to_subtype
     refine SimpleGraph.Connected.mk ?_
     rintro ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩
-    have hr := reachable_colorEnds hS hP hc ht₁.1 ht₂.1 (ht₁.2.symm.trans ht₂.2)
+    have hr := reachable_colorEnds hS hP ht₁.1 ht₂.1 (ht₁.2.symm.trans ht₂.2)
     obtain ⟨_, hr'⟩ := eb_reachable_induce (t := T)
       (fun w z hw hz hadj => ⟨hz, hw.2.trans hadj.reachable⟩) hr ht₁
     exact hr'

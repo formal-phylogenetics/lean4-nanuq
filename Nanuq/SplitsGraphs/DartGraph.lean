@@ -154,8 +154,8 @@ theorem DG.one_le_dartGap {m : ℕ} (h4 : 4 ≤ m) (i : ℕ) : 1 ≤ dartGap m i
   unfold dartGap
   split_ifs <;> omega
 
-set_option linter.unusedSectionVars false in
 include hN hBin hLevel in
+omit [DecidableEq X] in
 /-- The edge of `N_c^u` between the attachments `b i` and `b (i + 1)` of a cycle of size `m ≥ 4` is replaced by
 `dartGap m i` edges, whatever the order chosen around the cycle: the edge lies on this cycle only, the two orders from
 the hybrid node are equal or reverse to each other (`DG.cycleOrder_unique`), and the gaps are symmetric
@@ -461,8 +461,8 @@ theorem DG.ncard_reachable_iso (hX : 2 ≤ Fintype.card X)
 
 end Two
 
-set_option linter.unusedSectionVars false in
 include hBin hLevel in
+omit [DecidableEq X] in
 /-- **Theorem 34 "in reverse"** (`cl:reverse-interp`): "although the correspondence between level-1 networks `N⁻` and
 frontier-minimal splits graphs as described in Theorem 34 is not one-to-one, the only information lost from `N⁻` is that
 of the existence of 2- and 3-cycles and the determination of the hybrid node in a 4-cycle. The specific geometry of the

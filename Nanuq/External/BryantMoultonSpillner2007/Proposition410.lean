@@ -932,7 +932,6 @@ private theorem core {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) (h2 : 
     · simp at hl₂; omega
   · simp at hl₁; omega
 
-set_option linter.unusedVariables false in
 /-- **Proposition 4.10**: "There exists an ordering of `Y` that is compatible with collection `𝒞'` and split weight
 function `ω`", for clusters of at most two nodes, an ordering `Θ` of `Y` compatible with the clusters and with `d` in
 which `C₁` (in one of its orientations) is followed by `C₂` (in one of its orientations), and nodes `x₁ ∈ C₁`,
@@ -942,9 +941,10 @@ The source's proof, on an ordering `Θ = y₁, …, yₙ` in which `C₁` is fol
 one of the source's shapes). If `x₁` and `x₂` are neighbours in `Θ`, `C'` is the run of `C₁` and `C₂` in `Θ` or
 its reversal. Otherwise, "up to symmetric situations with roles of `C₁` and `C₂` swapped" (on the reversal of `Θ`, `Q̂`
 being symmetric in `(C₁, x₁)` and `(C₂, x₂)`, `qHat_swap`), there are the source's Case 1 and Case 2 (`core`). The
-bound `3 < |Y|` is not used: for `n = 4` in Case 2 the new ordering is the reversal of a rotation of `Θ`. -/
+statement drops the source's bound `3 < |Y|`, which the proof does not need: for `n = 4` in Case 2 the new ordering is
+the reversal of a rotation of `Θ`. -/
 theorem prop4_10 {𝒞 : Finset (List X)} (h𝒞 : IsClusterSet 𝒞) (h2 : ∀ C ∈ 𝒞, C.length ≤ 2)
-    (hcard : 3 < (clusterSet 𝒞).card) {d : X → X → ℝ} {Θ : List X} (hΘ : IsOrdering (clusterSet 𝒞) Θ)
+    {d : X → X → ℝ} {Θ : List X} (hΘ : IsOrdering (clusterSet 𝒞) Θ)
     (hΘc : IsCompatibleWithClusters 𝒞 Θ) (hd : LCompat Θ d) {C₁ C₂ : List X} (h₁ : C₁ ∈ 𝒞) (h₂ : C₂ ∈ 𝒞)
     (hne : C₁ ≠ C₂)
     (hadj : ∃ σ₁ σ₂ : List X, (σ₁ = C₁ ∨ σ₁ = C₁.reverse) ∧ (σ₂ = C₂ ∨ σ₂ = C₂.reverse) ∧ σ₁ ++ σ₂ <:+: Θ)
