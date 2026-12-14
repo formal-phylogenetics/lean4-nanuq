@@ -140,7 +140,7 @@ theorem splitSupport_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic
 
 /-- `ω_{N⁻}` is a weighted split system for `N⁻` (Definition 14), except on two taxa. -/
 theorem isMinusWeighting_omegaMinus {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
-    (hLevel : N.IsLevelOne) (hX : Fintype.card X ≠ 2) : IsMinusWeighting N (omegaMinus N) :=
+    (hX : Fintype.card X ≠ 2) : IsMinusWeighting N (omegaMinus N) :=
   ⟨fun s => sum_nonneg fun T _ => T23.treeQuartetWeight_nonneg T s, splitSupport_omegaMinus hN hBin hX⟩
 
 /-! ### Lemma 21 -/

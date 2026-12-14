@@ -412,10 +412,10 @@ theorem exists_isBridge_sep (hmin : IsFrontierMinimal (minusSplits N : Set (Spli
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have h4' : 4 ≤ m := hm ▸ h4
   -- the colour of `f` has a side inside a block `X_k` of the cycle
-  obtain ⟨k, D₁, hD₁, hD₁k⟩ := exists_subset_block hN hBin hLevel hC hm h4' hO (s' := σ f)
+  obtain ⟨k, D₁, hD₁, hD₁k⟩ := exists_subset_block hN hBin hLevel hC h4' hO (s' := σ f)
     fun s hs => (lemma32_compatible hN hBin hLevel hC hm h4' hO).2.2.2 s (σ f) hs (color_mem hnet hf) hnf
   -- `X_k | X ∖ X_k` is a cut split, the colour of a bridge
-  obtain ⟨sc, hkc, hsc, hside⟩ := exists_isCutSplit_block hN hBin hLevel hC hm h4' hO k
+  obtain ⟨sc, hkc, hsc, hside⟩ := exists_isCutSplit_block hN hBin hLevel hC h4' hO k
   obtain ⟨D₂, hD₂, hD₂k⟩ := hside _ hse
   have hscc := (mem_compatibleSplits_iff hN hBin hLevel sc).2 hsc
   obtain ⟨eb, heb₀, -⟩ := hP.compatible _ hscc
@@ -487,7 +487,7 @@ theorem exists_isCycle_frontier (hmin : IsFrontierMinimal (minusSplits N : Set (
     ext e
     simp only [mem_filter, Set.mem_toFinset, Set.mem_ofPred_eq]
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2 ▸ hs'⟩, h.2⟩⟩
-  have hcard := ncard_setOf_isCycleSplitAt hN hBin hLevel hC hm (hm ▸ h4) hO
+  have hcard := ncard_setOf_isCycleSplitAt hN hBin hLevel hC (hm ▸ h4) hO
   -- a frontier edge `e₀` coloured by a split of `C`
   obtain ⟨e₀, he₀, hse₀⟩ : ∃ e₀ ∈ D.frontierEdges, IsCycleSplitAt N h (σ e₀) := by
     obtain ⟨e₀, he₀⟩ := Set.nonempty_of_ncard_ne_zero

@@ -833,6 +833,7 @@ theorem lemma32_compatible :
             simp [c'', hw, hh'h]) hs'c'⟩)
       exact CS.compatible_of_mem_splitsOf hN hsT'' hs'T''
 
+omit hm in
 /-- **Lemma 32, "Splits of the form (eq:s1) are incompatible with those of the form (eq:s2)", is false for `m ≥ 5`**:
 `X_0 ∪ X_1 ∪ X_2 | X_3 ∪ ⋯ ∪ X_{m-1}` and `X_0 ∪ X_{m-1} ∪ ⋯ ∪ X_3 | X_2 ∪ X_1` are compatible. -/
 theorem lemma32_printed_false (h5 : 5 ≤ m) :
@@ -915,6 +916,7 @@ private theorem CS.pair_eq_posSet {m : ℕ} [NeZero m] (τ : Fin m ≃ Fin m) (i
   simp only [CS.posSet, mem_insert, mem_singleton, mem_filter, mem_univ, true_and, Equiv.eq_symm_apply]
   exact hK (τ l)
 
+omit hm in
 /-- **Lemma 32** (`lem:cyclesplits`), the circular ordering: "`(X_0, X_1, X_2, …, X_{m-1})` is the only circular
 ordering of the `X_i` consistent with these splits" (lines 1501-1502), the variants by cyclic permutation and inversion
 being treated as the same (lines 913-916).
@@ -1020,6 +1022,7 @@ theorem lemma32_order :
       calc τ l + l = τ l + (τ.symm 0 - τ l) := by rw [← this]
         _ = τ.symm 0 := by abel
 
+omit hm in
 /-- **Lemma 32** (`lem:cyclesplits`), the counts: "with `X_m = X_0` the number of cycle splits arising from `C` that
 separate `X_i` from `X_{i+1}` is `m - 3` if `i = 0, m - 1`, `1` if `i = 1, m - 2`, `2` otherwise" (lines 1502-1509).
 

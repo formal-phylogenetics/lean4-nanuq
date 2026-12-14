@@ -187,6 +187,7 @@ variable (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne) (hC
   (hm : minusCycleSize N h = m) (h4 : 4 ≤ m) (hO : CycleOrder N h m b P t)
 include hN hBin hLevel hC hm h4 hO
 
+omit hm in
 /-- **A split compatible with the splits of a cycle has a side inside a block**: the blocks met by a side `C` and by
 `Cᶜ`, read against the splits (eq:s1) and (eq:s2), cannot both be two or more (`comb`). -/
 theorem exists_subset_block {s' : Split X} (hcomp : ∀ s, IsCycleSplitAt N h s → s.Compatible s') :
@@ -279,6 +280,7 @@ theorem exists_subset_block {s' : Split X} (hcomp : ∀ s, IsCycleSplitAt N h s 
       · exact Or.inl k
       · exact Or.inr (Or.inl k)
 
+omit hm in
 /-- **A block of a cycle is a side of a cut split**, and every split of the cycle has a side outside it: the taxa
 attached at one vertex of the cycle are the side of the cut edge leaving the cycle there
 (`Nanuq.GS.mem_splitsOf_treeOfBlobs_of_side`, `isCutSplit_iff`); a split of the cycle has the side of its blocks that

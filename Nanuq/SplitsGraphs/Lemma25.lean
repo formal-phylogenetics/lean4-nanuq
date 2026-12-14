@@ -57,7 +57,7 @@ def contractedMinus (hN : N.IsPhylogenetic) (hX : 2 ≤ Fintype.card X) :
   leaf x := Quartet.toV (Quartet.isKept_leaf' hN (by rwa [card_univ]) (mem_univ x))
 
 /-- `ω_{N⁻}` of Definition 18 is `ω` of the grove of `N⁻` as printed. -/
-theorem omegaOf_semidirected (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLevelOne)
+theorem omegaOf_semidirected (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     (hX : Nontrivial X) : omegaOf (N.semidirected hN hBin hX) = omegaMinus N := by
   unfold omegaOf omegaMinus
   rw [groveOf_semidirected hN hBin hX]

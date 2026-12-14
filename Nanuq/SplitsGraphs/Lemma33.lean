@@ -914,13 +914,13 @@ include hN hBin hLevel hC hm h4 hO
 
 /-- The separation counts of Lemma 32 are the gaps of an `m`-dart. -/
 theorem cycleSepCount_eq_dartGap (i : Fin m) : cycleSepCount N h b i = dartGap m i :=
-  lemma32_count hN hBin hLevel hC hm h4 hO i
+  lemma32_count hN hBin hLevel hC h4 hO i
 
 /-- The cycle splits of one cycle form a circular split system: the taxa listed block by block, `X_0, X_1, …, X_{m-1}`,
 are a circular ordering for them (`lemma32_order`). -/
 theorem isCircular_setOf_isCycleSplitAt : IsCircular {s | IsCycleSplitAt N h s} := by
   obtain ⟨hne, hdisj, hcov, -⟩ := lemma32_blocks hN hBin hLevel hC hO
-  have hord := (lemma32_order hN hBin hLevel hC hm h4 hO).1
+  have hord := (lemma32_order hN hBin hLevel hC h4 hO).1
   -- the block of each taxon
   choose blk hblk using hcov
   have hblk_iff : ∀ x l, x ∈ cycleBlock N h (b l) ↔ blk x = l := fun x l =>
@@ -1018,6 +1018,7 @@ private theorem L33.mem_upperUnion {i : Fin m} {x : X} (hx : x ∈ cycleBlock N 
     exact this ▸ hl
   · exact fun hi => ⟨i, hi, hx⟩
 
+omit hm in
 /-- Taxa of one block `X_l` are on the same side of every cycle split of the cycle. -/
 private theorem L33.mem_iff_of_mem_block {l : Fin m} {x y : X} (hx : x ∈ cycleBlock N h (b l))
     (hy : y ∈ cycleBlock N h (b l)) {s : Split X} (hs : IsCycleSplitAt N h s) {A : Finset X} (hA : A ∈ s.val) :
@@ -1087,6 +1088,7 @@ private theorem L33.mem_incompatibleSplits {s : Split X} (hs : IsCycleSplitAt N 
   · exact ⟨hs, s₂, hs₂, hc⟩
   · exact ⟨hs, s₁, hs₁, hc⟩
 
+omit hm in
 /-- **There are `2(m - 3)` splits associated to the cycle**: "by Lemma 32 there are `2(m - 3)` splits associated to
 the cycle" (lines 1531-1532). The splits of the cycle are the splits (eq:s1), `1 ≤ i ≤ m - 3`, and (eq:s2),
 `2 ≤ j ≤ m - 2` (`lemma32_splits`), which are pairwise distinct. -/
@@ -1175,6 +1177,7 @@ theorem ncard_setOf_isCycleSplitAt : {s | IsCycleSplitAt N h s}.ncard = 2 * (m -
     card_image_of_injOn hinj, card_disjSum, Nat.card_Icc, Nat.card_Icc]
   omega
 
+omit hm in
 /-- **Different blocks are separated by a cycle split**: "by Lemma 32 there exist splits separating any `X_i, X_j`,
 `i ≠ j`" (lines 1536-1537): a split (eq:s1) with index between them, or for the pairs `X_0, X_1` and `X_{m-2},
 X_{m-1}` a split (eq:s2). -/
@@ -1359,7 +1362,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
     have hfr : D.frontierEdges = ↑c.edges.toFinset := by
       ext e
       rw [mem_coe, List.mem_toFinset, hedges]
-    rw [hc_empty, hi_eq, Set.ncard_empty, zero_add, ncard_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO, hfr,
+    rw [hc_empty, hi_eq, Set.ncard_empty, zero_add, ncard_setOf_isCycleSplitAt hN hBin hLevel hC h4 hO, hfr,
       Set.ncard_coe_finset, List.toFinset_card_of_nodup hc.isTrail.edges_nodup,
       SimpleGraph.Walk.length_edges] at hcount
     rw [hcount]
@@ -1367,7 +1370,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
   -- the vertices of the blocks
   choose x₀ hx₀ using hne
   have hsame : ∀ l, ∀ x ∈ cycleBlock N h (b l), lab x = lab (x₀ l) := fun l x hx =>
-    L33.lab_eq hO' fun s hs A hA => L33.mem_iff_of_mem_block hN hBin hLevel hC hm h4 hO hx (hx₀ l) hs hA
+    L33.lab_eq hO' fun s hs A hA => L33.mem_iff_of_mem_block hN hBin hLevel hC h4 hO hx (hx₀ l) hs hA
   have hv0 : lab (x₀ 0) ∈ c.support := (hverts _).2 (hO'.outerLabelled _)
   -- the frontier cycle from the vertex of `X_0`
   set c₁ := c.rotate _ hv0
@@ -1388,7 +1391,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
   have hq0 : q 0 = 0 := hc₁.getVert_injOn' (hqL 0) hL (by rw [hqv, SimpleGraph.Walk.getVert_zero])
   have hqinj : Function.Injective q := fun l l' hll' => by
     by_contra hne'
-    obtain ⟨s, hs, A, hA, hl, hl'⟩ := L33.separated hN hBin hLevel hC hm h4 hO hne'
+    obtain ⟨s, hs, A, hA, hl, hl'⟩ := L33.separated hN hBin hLevel hC h4 hO hne'
     obtain ⟨A', hA', hsep⟩ := L33.separates hO' (s := s) hs
     have heq : lab (x₀ l) = lab (x₀ l') := (hqv l).symm.trans ((congrArg c₁.getVert hll').trans (hqv l'))
     have hxy := (hsep (x₀ l) (x₀ l')).1 (by rw [heq])
@@ -1409,7 +1412,7 @@ theorem lemma33 {W : Type*} [Finite W] {G : SimpleGraph W} {σ : Sym2 W → Spli
       (fun l x hx => by rw [hqv, hsame l x hx]) hs haa' ha'L hk⟩
   -- the blocks are in a circular order along it, the order `X_0, …, X_{m-1}` up to reflection (Lemma 32)
   obtain ⟨τ, hτ, hτord⟩ := L33.exists_isBlockCircularOrder hcov hdisj q hqinj hq0 harc
-  have hdih := (lemma32_order hN hBin hLevel hC hm h4 hO).2 τ hτord
+  have hdih := (lemma32_order hN hBin hLevel hC h4 hO).2 τ hτord
   obtain ⟨c₂, hc₂, hedges₂, hlen₂, q', hq', hq'0, hq'L, hq'v⟩ : ∃ c₂ : G.Walk (lab (x₀ 0)) (lab (x₀ 0)),
       c₂.IsCycle ∧ (∀ e, e ∈ c₂.edges ↔ e ∈ D.frontierEdges) ∧ c₂.length = 4 * (m - 3) ∧
       ∃ q' : Fin m → ℕ, StrictMono q' ∧ q' 0 = 0 ∧ (∀ l, q' l < c₂.length) ∧

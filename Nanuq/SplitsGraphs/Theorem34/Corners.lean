@@ -294,7 +294,7 @@ theorem block_bridge (k : Fin m) {sc : Split X} (hkc : cycleBlock N h (b k) ∈ 
     sc ∈ (minusSplits N : Set (Split X)) ∧ IsCutSplit N sc ∧
       (∀ s, IsCycleSplitAt N h s → ∃ A ∈ s.val, A ⊆ (cycleBlock N h (b k))ᶜ) ∧
       ∃ eb, eb ∈ G.edgeSet ∧ σ eb = sc ∧ G.IsBridge eb ∧ ∀ e ∈ G.edgeSet, σ e = sc → e = eb := by
-  obtain ⟨sc', hkc', hsc', hside⟩ := exists_isCutSplit_block hN hBin hLevel hC hm h4 hO k
+  obtain ⟨sc', hkc', hsc', hside⟩ := exists_isCutSplit_block hN hBin hLevel hC h4 hO k
   obtain rfl : sc' = sc := eq_of_mem_of_mem hkc' hkc
   obtain ⟨eb, -, hbr, hcls⟩ := exists_frontier_of_isCutSplit hN hBin hLevel hmin hsc'
   have hebm : eb ∈ G.edgeSet ∧ σ eb = sc' := by
@@ -478,9 +478,9 @@ theorem eq_of_forall_reachable {z₁ z₂ : W}
   obtain ⟨v, hadj, hnr⟩ := exists_adj_not_reachable hnet hne
   have hrS := color_mem hnet (G.mem_edgeSet.2 hadj)
   have hrC : ¬ IsCycleSplitAt N h (σ s(z₁, v)) := fun hr => hnr (hs _ hr)
-  obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC hm h4 hO (s' := σ s(z₁, v))
+  obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC h4 hO (s' := σ s(z₁, v))
     fun s hs' => (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.2 s _ hs' hrS hrC
-  obtain ⟨sc, hkc, -, -⟩ := exists_isCutSplit_block hN hBin hLevel hC hm h4 hO k
+  obtain ⟨sc, hkc, -, -⟩ := exists_isCutSplit_block hN hBin hLevel hC h4 hO k
   obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
   have hbS' : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => hbS e' he' (hσ.trans hebσ)
   have sep := reachable_iff hnet hscS hkc
@@ -619,7 +619,7 @@ theorem exists_isDartFrontier :
     have hlow := le_ncard_frontierEdges h''
     rw [compatibleSplits_setOf_isCycleSplitAt hN hBin hLevel hh,
       incompatibleSplits_setOf_isCycleSplitAt hN hBin hLevel hh, Set.ncard_empty, zero_add,
-      ncard_setOf_isCycleSplitAt hN hBin hLevel hC hm h4 hO] at hlow
+      ncard_setOf_isCycleSplitAt hN hBin hLevel hC h4 hO] at hlow
     have hsub : D'.frontierEdges ⊆ Sym2.map π '' {e | e ∈ Z.edges} := fun e' he' =>
       ⟨ι e', (hfr e' he').1, (hfr e' he').2⟩
     calc D'.frontierEdges.ncard ≤ (Sym2.map π '' {e | e ∈ Z.edges}).ncard :=
@@ -668,9 +668,9 @@ theorem exists_isDartFrontier :
     obtain ⟨e, he, hze⟩ := SimpleGraph.PlaneDrawing.Blocks.exists_mem_edges_of_mem_support c hc.not_nil hz
     have hzaway := hZaway z (mem_support_of_mem ((hcZe e).1 he) hze)
     have hrS := color_mem hnet (G.mem_edgeSet.2 hadj)
-    obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC hm h4 hO (s' := σ s(z, v))
+    obtain ⟨k, B, hB, hBk⟩ := exists_subset_block hN hBin hLevel hC h4 hO (s' := σ s(z, v))
       fun s hs' => (lemma32_compatible hN hBin hLevel hC hm h4 hO).2.2.2 s _ hs' hrS hr
-    obtain ⟨sc, hkc, -, -⟩ := exists_isCutSplit_block hN hBin hLevel hC hm h4 hO k
+    obtain ⟨sc, hkc, -, -⟩ := exists_isCutSplit_block hN hBin hLevel hC h4 hO k
     obtain ⟨hscS, -, -, eb, hebG, hebσ, -, hbS⟩ := block_bridge hN hBin hLevel hmin hC hm h4 hO k hkc
     have hbS' : ∀ e' ∈ G.edgeSet, σ e' = σ eb → e' = eb := fun e' he' hσ => hbS e' he' (hσ.trans hebσ)
     have sep := reachable_iff hnet hscS hkc
