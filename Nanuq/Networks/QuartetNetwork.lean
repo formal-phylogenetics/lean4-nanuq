@@ -333,7 +333,7 @@ theorem keptDegree_lsa_le [Finite E] {l : V} (hN : N.IsPhylogenetic) (hl : N.IsL
       rcases hep with hep | hep
       · exact hstep ht.left.walk hep
       · exact hstep ht.right.walk hep
-    exact not_reaches_source hN e (hel ▸ hmin l hl)
+    exact hN.not_reaches_target_source e (hel ▸ hmin l hl)
   have hsub : {e | e ∈ trekArcs N q ∧ N.graph.source e = l} ⊆ {e | N.graph.source e = l} := fun e he => he.2
   rw [keptDegree, hin, Set.ncard_empty, zero_add]
   exact Set.ncard_le_ncard hsub (Set.toFinite _)
@@ -441,7 +441,7 @@ theorem exists_below_of_mem_wedgeArcs (hN : N.IsPhylogenetic) (hBin : N.IsBinary
       have h₁ : N.graph.Reaches t h := by
         rw [← hk]
         exact hp₁.reaches.tail ⟨k, rfl, rfl⟩
-      exact not_reaches_source hN eh (hehs ▸ hc.trans h₁)
+      exact hN.not_reaches_target_source eh (hehs ▸ hc.trans h₁)
     have hcr : ∃ f ∈ r, N.graph.Crosses f {w | N.graph.Reaches (N.graph.target eh) w} := by
       by_contra hno
       push Not at hno
@@ -618,7 +618,7 @@ theorem exists_isAttachment_of_kept (hN : N.IsPhylogenetic)
       have hnz : ∀ w, N.graph.Reaches w (N.leaf z) → ¬ N.graph.blobSetoid h w := fun w hwz hbw =>
         hz ((reaches_of_sameBlob hN hb (sameBlob_trans (sameBlob_symm hub) hbw)).trans hwz)
       have hns : ∀ w, N.graph.Reaches w (N.graph.source e) → ¬ N.graph.blobSetoid h w := fun w hws hbw =>
-        not_reaches_source hN e ((reaches_of_sameBlob hN hb (sameBlob_trans (sameBlob_symm hub) hbw)).trans hws)
+        hN.not_reaches_target_source e ((reaches_of_sameBlob hN hb (sameBlob_trans (sameBlob_symm hub) hbw)).trans hws)
       exact blockWalk_trans
         (blockWalk_symm (blockWalk_of_reaches (hN.root_reaches _) fun w _ hwz => hnz w hwz))
         (blockWalk_of_reaches (hN.root_reaches _) fun w _ hws => hns w hws)
@@ -626,7 +626,7 @@ theorem exists_isAttachment_of_kept (hN : N.IsPhylogenetic)
         ¬ N.graph.Reaches (N.graph.target e) (N.leaf y) := by
       intro t p r x y hw hep hy
       have htn : ¬ N.graph.Reaches (N.graph.target e) t := fun hc =>
-        not_reaches_source hN e (hc.trans (hw.left.reaches_of_mem hep).1)
+        hN.not_reaches_target_source e (hc.trans (hw.left.reaches_of_mem hep).1)
       have hcr : ∃ f ∈ r, N.graph.Crosses f {w | N.graph.Reaches (N.graph.target e) w} := by
         by_contra hno
         push Not at hno
@@ -663,7 +663,7 @@ theorem exists_two_blobArcs (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel 
       have hfm : f ∈ N.graph.blobArcs h := mem_blobArcs_iff.2 ⟨hfs ▸ hcb, hft ▸ hu⟩
       refine ⟨f, g, ?_, hfm, hmem hgb (hgs ▸ hu), Or.inr hft, Or.inl hgs⟩
       rintro rfl
-      exact target_ne_source hN f (hft.trans hgs.symm)
+      exact (hN.source_ne_target f).symm (hft.trans hgs.symm)
 
 omit [Fintype V] [Fintype X] [DecidableEq X] in
 /-- The kept degree is the number of kept arcs at the vertex. -/
@@ -677,7 +677,7 @@ theorem keptDegree_eq_ncard (hN : N.IsPhylogenetic) (q : Finset X) (u : V) :
   rw [hun, Set.ncard_union_eq _ (Set.toFinite _) (Set.toFinite _)]
   · rfl
   · refine Set.disjoint_left.2 fun e he he' => ?_
-    exact target_ne_source hN e (he.2.trans he'.2.symm)
+    exact (hN.source_ne_target e).symm (he.2.trans he'.2.symm)
 
 omit [Fintype X] [DecidableEq X] in
 /-- **A vertex of a kept cycle has degree other than two exactly when a taxon of `q` attaches there.** -/

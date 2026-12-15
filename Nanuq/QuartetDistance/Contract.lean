@@ -458,7 +458,7 @@ theorem exists_not_below_of_mem_blobArcs (hN : N.IsPhylogenetic) (hBin : N.IsBin
     · exact (hw.left.reaches_of_mem hk).1
     · exact (hw.right.reaches_of_mem hk).1
   have htn : t ∉ {w | N.graph.Reaches (N.graph.target eh) w} := fun hc =>
-    not_reaches_source hN eh (hehs ▸ (Relation.ReflTransGen.trans hc ht).trans hsr)
+    hN.not_reaches_target_source eh (hehs ▸ (Relation.ReflTransGen.trans hc ht).trans hsr)
   obtain ⟨f, hf, hfc⟩ := IsDirPath.exists_crosses hw.left (S := {w | N.graph.Reaches (N.graph.target eh) w})
     (fun hi => htn (hi.2 (hbelow x hx)))
   obtain ⟨g, hg, hgc⟩ := IsDirPath.exists_crosses hw.right (S := {w | N.graph.Reaches (N.graph.target eh) w})
@@ -490,7 +490,7 @@ theorem exists_cut_of_not_isQuartetCycle (hN : N.IsPhylogenetic) (hBin : N.IsBin
   have hnoh : ∀ f ∈ N.wedgeArcs (q : Set X), N.graph.target f ≠ h := fun f hf =>
     target_ne_of_mem_wedgeArcs hf hnone
   have htb : N.graph.blobSetoid h (N.graph.target e) := (mem_blobArcs_iff.1 heb).2
-  refine ⟨{u | N.graph.Reaches (N.graph.target e) u}, Or.inr ⟨.refl, not_reaches_source hN e⟩, fun f hf hne hc => ?_⟩
+  refine ⟨{u | N.graph.Reaches (N.graph.target e) u}, Or.inr ⟨.refl, hN.not_reaches_target_source e⟩, fun f hf hne hc => ?_⟩
   have hclosed : ¬ (N.graph.Reaches (N.graph.target e) (N.graph.source f) ∧
       ¬ N.graph.Reaches (N.graph.target e) (N.graph.target f)) := fun hc' =>
     hc'.2 (hc'.1.tail ⟨f, rfl, rfl⟩)
@@ -691,7 +691,7 @@ omit [Fintype V] [Fintype E] [Fintype X] in
 theorem inducedCutSplit_of_hasWedgeCutSplit (hN : N.IsPhylogenetic) {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4)
     (hqe : q = {a, b, c, d}) (hw : N.HasWedgeCutSplit (q : Set X) (({a, b} : Finset X) : Set X)) :
     InducedCutSplit N (quartetTree a b c d h) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   refine ⟨{a, b}, by simp, ?_⟩
   rw [quartetTree_taxa, ← hqe]
   refine (hasWedgeCutSplit_iff_hasCutSplitOn hN ?_ ?_).1 hw
@@ -723,7 +723,7 @@ theorem false_of_star_of_cut (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
     (hst : (qTilde hN (by omega : 2 ≤ #q)).HasStarTopology a b c d) {u v w z : {x // x ∈ q}}
     (hc : ({u.1, v.1, w.1, z.1} : Finset X).card = 4)
     (hcut : N.HasCutSplitOn (q : Set X) (({u.1, v.1} : Finset X) : Set X)) : False := by
-  obtain ⟨huv, huw, huz, hvw, hvz, hwz⟩ := ne_of_card_four hc
+  obtain ⟨huv, huw, huz, hvw, hvz, hwz⟩ := Finset.ne_of_card_four hc
   have hw' := (hasWedgeCutSplit_iff_hasCutSplitOn hN (Y := (q : Set X)) (A := (({u.1, v.1} : Finset X) : Set X))
     ⟨u.1, mem_coe.2 u.2, by simp⟩ ⟨w.1, mem_coe.2 w.2, by simp [huw.symm, hvw.symm]⟩).2 hcut
   have hs' : (qTilde hN (by omega : 2 ≤ #q)).HasSide (({u, v} : Finset {x // x ∈ q}) : Set {x // x ∈ q}) := by
@@ -755,7 +755,7 @@ theorem qTilde_hasQuartetTopology_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary
     (ht : IsTreelike N q) {a b c d : {x // x ∈ q}} (h : ({a.1, b.1, c.1, d.1} : Finset X).card = 4) :
     (qTilde hN (by omega : 2 ≤ #q)).HasQuartetTopology a b c d ↔ InducedCutSplit N (quartetTree a.1 b.1 c.1 d.1 h) := by
   have hne : Nonempty X := ⟨a.1⟩
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hqe : q = {a.1, b.1, c.1, d.1} := by
     refine (eq_of_subset_of_card_le (fun z hz => ?_) (by rw [h, hq])).symm
     simp only [mem_insert, mem_singleton] at hz

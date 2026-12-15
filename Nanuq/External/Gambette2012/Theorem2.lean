@@ -243,7 +243,7 @@ theorem exists_isConnSet_of_mem_networkSplits {W : Type*} {N : UnrootedNetwork W
     simp only [Set.mem_compl_iff, Set.mem_ofPred_eq]
     constructor
     · intro h
-      exact (Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or hT.tree.connected u v (φ w)).resolve_left h
+      exact (SimpleGraph.Connected.reachable_or_reachable_deleteEdges hT.tree.connected u v (φ w)).resolve_left h
     · intro h h'
       exact Phylogenetics.SplitsEquivalence.not_reachable_deleteEdges hT.tree.isAcyclic huv (h'.trans h.symm)
   refine ⟨A, hA, {w | H.Reachable u (φ w)}, isConnSet_preimage φ hfib hlift hHT u, ?_, fun x => ?_⟩

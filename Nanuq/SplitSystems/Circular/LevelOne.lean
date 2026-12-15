@@ -160,7 +160,7 @@ theorem not_isLevelOneNetwork_minusUnderlying {N : RootedNetwork V E X} (hN : N.
   have hk₁l := GB.reaches_source_of_mem_blobArcs hN hBin hX hh hk₁
   have hhl : N.graph.Reaches l h ∧ h ≠ l := by
     refine ⟨C.target₁ ▸ hk₁l.tail ⟨k₁, rfl, rfl⟩, fun he => ?_⟩
-    exact PhyloNetwork.Level1.not_reaches_source hN k₁ (C.target₁ ▸ he ▸ hk₁l)
+    exact hN.not_reaches_target_source k₁ (C.target₁ ▸ he ▸ hk₁l)
   set h' := GB.proj hN hBin hX h with hh'def
   have hh' : h'.1.1 = h := hproj hhl.1 hhl.2
   -- the root child is not `h`, which has two parents
@@ -202,12 +202,12 @@ theorem not_isLevelOneNetwork_minusUnderlying {N : RootedNetwork V E X} (hN : N.
   obtain ⟨o, hos, houniq, hob⟩ := exists_child_arc hN hBin hLevel (v := h) .refl hh.1
   have hot : ¬ N.graph.blobSetoid h (N.graph.target o) := by
     intro hb
-    obtain ⟨S, hS, hts, hss⟩ := PhyloNetwork.Level1.exists_oriented_cut hob
+    obtain ⟨S, hS, hts, hss⟩ := DirectedMultigraph.exists_oriented_cut hob
     rw [hos] at hss
     exact hss ((PhyloNetwork.Level1.mem_iff_of_sameBlob hS hb).2 hts)
   have hdeg3 : Allman2023.nodeDegree P.graph h' = 3 := by
     rw [CC.nodeDegree_semidirected hNB hX h', hh', Allman2023.nodeDegree]
-    exact hBin.2 h (PhyloNetwork.Level1.reticulation_ne_root hN hh.1)
+    exact hBin.2 h (RootedNetwork.ne_root_of_two_le_indegree hN hh.1)
       (by rw [PhyloNetwork.Level1.outdegree_eq_one_of_reticulation hN hBin hh.1]; omega)
   have hnotleaf : ∀ x, P.leaf x ≠ h' := by
     rcases CC.nodeDegree_semidirected_cases hNB hX h' with ⟨h1, -⟩ | ⟨-, h2⟩
@@ -231,7 +231,7 @@ theorem not_isLevelOneNetwork_minusUnderlying {N : RootedNetwork V E X} (hN : N.
       exact hrc (by rw [← GB.rootChild_val hN hBin hX, he, hh'])
     · have := congrArg (fun w => w.1.1) he
       simp only [hs₁def, hproj hk₁l hsl, hh'] at this
-      exact PhyloNetwork.Level1.target_ne_source hN k₁ (C.target₁.trans this.symm)
+      exact (hN.source_ne_target k₁).symm (C.target₁.trans this.symm)
   by_cases hs : s₁ = s₂
   · -- `h` has two neighbours in the simple graph
     have hsub : (minusUnderlying hN hBin hX).graph.neighborSet h' ⊆

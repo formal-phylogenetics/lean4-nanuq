@@ -853,7 +853,7 @@ omit [Fintype X] in
 private theorem sum_sum_ite_separated (s : QuartetTree X) (A B : ℝ) :
     ∑ x ∈ s.taxa, ∑ y ∈ s.taxa.erase x, (if Separated s x y then A else B) = 8 * A + 4 * B := by
   obtain ⟨a, b, c, d, h, rfl⟩ := TreeMetric.exists_eq_quartetTree s
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hsep : ∀ x y : X, Separated (quartetTree a b c d h) x y ↔
       (x = a ∨ x = b ∨ x = c ∨ x = d) ∧ (y = a ∨ y = b ∨ y = c ∨ y = d) ∧
         ¬ ((x = a ∨ x = b) ∧ (y = a ∨ y = b)) ∧ ¬ ((x = c ∨ x = d) ∧ (y = c ∨ y = d)) := by

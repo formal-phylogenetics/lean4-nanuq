@@ -402,7 +402,7 @@ theorem exists_history_pair (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ :
   refine ⟨bot, Function.update top e (insert Q (top e)), ?_, by simp⟩
   have hsrc : ∀ g, N.graph.source g = v → g ≠ e := by
     rintro g hgv rfl
-    exact source_ne_target hN g hgv
+    exact hN.source_ne_target g hgv
   have hu : ∀ u ∈ (belowSet N e).erase v,
       vertexWeight N θ ρ (placeInj q P) u bot (Function.update top e (insert Q (top e))) =
         vertexWeight N θ ρ (placeInj q P) u bot top := by
@@ -494,7 +494,7 @@ theorem isTL_two_reticulation (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ
   have hF := frontier_of_prod_ne_zero hN hv (downClosed_atOrBelow h) hz
   have hl := validInj_liftSet hv hF
   have hsrcn : ∀ {k : E}, N.graph.target k = h → N.graph.source k ∉ atOrBelow N h := fun hk' hm =>
-    PhyloNetwork.Level1.not_reaches_source hN _ (hk' ▸ mem_atOrBelow.1 hm)
+    hN.not_reaches_target_source _ (hk' ▸ mem_atOrBelow.1 hm)
   have hhD : h ∈ atOrBelow N h := mem_atOrBelow.2 .refl
   -- only the arcs into `h` carry lineages
   have hemp : ∀ f, N.graph.target f ∈ atOrBelow N h → N.graph.source f ∉ atOrBelow N h →
@@ -613,7 +613,7 @@ theorem cherryMass_one_reticulation (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ
     refine (hmemD₀ _).2 ⟨fun heq => ?_, hr.tail ⟨f, rfl, rfl⟩⟩
     exact hne' (eq_of_reaches_of_reaches hN.acyclic (heq ▸ PhyloNetwork.Level1.reaches_of_arc N f) hr)
   have hch : ∀ f, N.graph.source f = h → N.graph.target f ∈ D₀ := fun f hf => by
-    refine (hmemD₀ _).2 ⟨fun heq => source_ne_target hN f (hf.trans heq.symm), ?_⟩
+    refine (hmemD₀ _).2 ⟨fun heq => hN.source_ne_target f (hf.trans heq.symm), ?_⟩
     rw [← hf]
     exact PhyloNetwork.Level1.reaches_of_arc N f
   have hhD₀ : h ∉ D₀ := fun hm => ((hmemD₀ _).1 hm).1 rfl
@@ -657,7 +657,7 @@ theorem cherryMass_one_reticulation (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ
     intro k T hkt hTk hTo
     have hks : N.graph.source k ∉ insert h D₀ := by
       rw [← hDeq, mem_atOrBelow]
-      exact fun hc => PhyloNetwork.Level1.not_reaches_source hN k (hkt ▸ hc)
+      exact fun hc => hN.not_reaches_target_source k (hkt ▸ hc)
     funext w
     by_cases hw : w ∈ insert h D₀
     · have hrhs : placeInj q (Function.update P x (N.graph.source k)) w = ∅ := by

@@ -86,7 +86,7 @@ variable [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] {N : RootedNetwork 
 omit [Fintype X] in
 theorem card_labels {a b c d : {x // x ∈ q}} (h : ({a.1, b.1, c.1, d.1} : Finset X).card = 4) :
     ({a, b, c, d} : Finset {x // x ∈ q}).card = 4 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hne' : ∀ {u v : {x // x ∈ q}}, u.1 ≠ v.1 → u ≠ v := fun h' he => h' (congrArg Subtype.val he)
   rw [card_insert_of_notMem (by simp [hne' hab, hne' hac, hne' had]), card_insert_of_notMem (by simp [hne' hbc, hne' hbd]),
     card_pair (hne' hcd)]
@@ -250,7 +250,7 @@ theorem networkClass_eq_cycle_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
       obtain ⟨j, rfl⟩ := hsur b
       obtain ⟨k, rfl⟩ := hsur c
       obtain ⟨m, rfl⟩ := hsur d
-      obtain ⟨hne₁, hne₂, hne₃, hne₄, hne₅, hne₆⟩ := ne_of_card_four h
+      obtain ⟨hne₁, hne₂, hne₃, hne₄, hne₅, hne₆⟩ := Finset.ne_of_card_four h
       have hij : ∀ {i j : Fin 4}, y i ≠ y j → i ≠ j := fun h' he => h' (he ▸ rfl)
       have hm₁ : ({y i, y k} : Finset X) ∈ ({{y 0, y 2}, {y 1, y 3}} : Finset (Finset X)) := by
         rw [hv]
@@ -290,7 +290,7 @@ theorem networkClass_eq_cycle_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
       obtain ⟨k, hk⟩ := hsur c
       have hik : i ≠ k := by
         rintro rfl
-        obtain ⟨hne₁, -⟩ := ne_of_card_four h
+        obtain ⟨hne₁, -⟩ := Finset.ne_of_card_four h
         exact hne₁ (by rw [hi, hk])
       have hadj : ∀ i : Fin 4, AdjTaxa (qTilde hN hq2) (l i) (l (i + 1)) := by
         intro i
@@ -639,7 +639,7 @@ theorem proposition9_source (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel 
         intro he
         have hv : ({{a.1, d.1}, {b.1, c.1}} : Finset (Finset X)) = {{a.1, c.1}, {b.1, d.1}} := congrArg Subtype.val he
         have hm : ({a.1, d.1} : Finset X) ∈ ({{a.1, c.1}, {b.1, d.1}} : Finset (Finset X)) := hv ▸ by simp
-        obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+        obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
         simp only [mem_insert, mem_singleton] at hm
         rcases hm with hm | hm
         · have : d.1 ∈ ({a.1, c.1} : Finset X) := hm ▸ by simp

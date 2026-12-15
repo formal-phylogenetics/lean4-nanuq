@@ -2,6 +2,7 @@ module
 
 public import Nanuq.SplitSystems.GroveStructure
 public import Nanuq.QuartetDistance.SplitWeights
+public import Phylogenetics.ForMathlib.Data.Fin.Basic
 
 /-!
 # The splits of a single cycle: Lemma 32
@@ -161,13 +162,6 @@ end Partition
 
 /-! ### Sets of positions around a circle -/
 
-/-- On a circle of at least two positions, a position is not its successor. -/
-private theorem CS.add_one_ne {m : ℕ} [NeZero m] (hm : 2 ≤ m) (l : Fin m) : l + 1 ≠ l := by
-  intro h
-  have := congrArg Fin.val h
-  rw [Fin.val_add_one_of_neZero'] at this
-  split_ifs at this <;> omega
-
 /-- The boundary of a set `S` of positions around the circle `Fin m`: the number of positions `l` with exactly one of
 `l`, `l + 1` in `S`. -/
 private def CS.bd {m : ℕ} [NeZero m] (S : Finset (Fin m)) : ℕ :=
@@ -214,13 +208,13 @@ private theorem CS.bd_interval {m : ℕ} [NeZero m] {p q : ℕ} (hpq : p ≤ q) 
 /-- A single position has a boundary of two positions, itself and its predecessor. -/
 private theorem CS.two_le_bd_singleton {m : ℕ} [NeZero m] (hm : 2 ≤ m) (z : Fin m) : 2 ≤ CS.bd {z} := by
   unfold CS.bd
-  have hne : z ≠ z - 1 := fun h => CS.add_one_ne hm (z - 1) (by rw [sub_add_cancel]; exact h)
+  have hne : z ≠ z - 1 := fun h => Fin.add_one_ne_self hm (z - 1) (by rw [sub_add_cancel]; exact h)
   rw [← card_pair hne]
   refine card_le_card fun l hl => ?_
   rw [mem_insert, mem_singleton] at hl
   simp only [mem_filter, mem_univ, true_and, mem_singleton]
   rcases hl with rfl | rfl
-  · exact fun h => CS.add_one_ne hm l (h.1 rfl)
+  · exact fun h => Fin.add_one_ne_self hm l (h.1 rfl)
   · rw [sub_add_cancel]
     exact fun h => hne (h.2 rfl).symm
 
@@ -236,22 +230,22 @@ private theorem CS.adj_of_bd_pair {m : ℕ} [NeZero m] (hm : 2 ≤ m) {a b : Fin
     simp only [mem_insert, mem_singleton] at hl
     simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton]
     rcases hl with rfl | rfl | rfl | rfl
-    · have := CS.add_one_ne hm l
+    · have := Fin.add_one_ne_self hm l
       tauto
-    · have := CS.add_one_ne hm l
+    · have := Fin.add_one_ne_self hm l
       tauto
     · rw [sub_add_cancel]
-      have h3 : a - 1 ≠ a := fun h => CS.add_one_ne hm (a - 1) (by rw [sub_add_cancel]; exact h.symm)
+      have h3 : a - 1 ≠ a := fun h => Fin.add_one_ne_self hm (a - 1) (by rw [sub_add_cancel]; exact h.symm)
       have h4 : a - 1 ≠ b := fun h => h₂ (by rw [← h, sub_add_cancel])
       tauto
     · rw [sub_add_cancel]
-      have h3 : b - 1 ≠ b := fun h => CS.add_one_ne hm (b - 1) (by rw [sub_add_cancel]; exact h.symm)
+      have h3 : b - 1 ≠ b := fun h => Fin.add_one_ne_self hm (b - 1) (by rw [sub_add_cancel]; exact h.symm)
       have h4 : b - 1 ≠ a := fun h => h₁ (by rw [← h, sub_add_cancel])
       tauto
   have hcard : ({a, b, a - 1, b - 1} : Finset (Fin m)).card = 4 := by
     have e1 : a - 1 ≠ b - 1 := fun h => hab (sub_left_injective h)
-    have e2 : a ≠ a - 1 := fun h => CS.add_one_ne hm (a - 1) (by rw [sub_add_cancel]; exact h)
-    have e3 : b ≠ b - 1 := fun h => CS.add_one_ne hm (b - 1) (by rw [sub_add_cancel]; exact h)
+    have e2 : a ≠ a - 1 := fun h => Fin.add_one_ne_self hm (a - 1) (by rw [sub_add_cancel]; exact h)
+    have e3 : b ≠ b - 1 := fun h => Fin.add_one_ne_self hm (b - 1) (by rw [sub_add_cancel]; exact h)
     have e4 : a ≠ b - 1 := fun h => h₁ (by rw [h, sub_add_cancel])
     have e5 : b ≠ a - 1 := fun h => h₂ (by rw [h, sub_add_cancel])
     rw [card_insert_of_notMem (by simp [hab, e2, e4]), card_insert_of_notMem (by simp [e5, e3]),
@@ -472,7 +466,7 @@ private theorem CS.exists_choice_keeping (hN : N.IsPhylogenetic) (k : E) :
     ∃ c : N.ParentChoice, k ∉ N.deletedArcs c := by
   obtain ⟨c₀⟩ := nonempty_parentChoice hN
   let c : N.ParentChoice := fun w => if hw : w.val = N.graph.target k then ⟨k, hw.symm⟩ else c₀ w
-  refine ⟨c, fun hk => hk (target_ne_root hN k) ?_⟩
+  refine ⟨c, fun hk => hk (hN.target_ne_root k) ?_⟩
   simp [c]
 
 /-! ### Quartet weights on a tree -/
@@ -675,7 +669,7 @@ theorem lemma32_card {s : Split X} (hs : IsCycleSplitAt N h s) :
   -- a parent choice keeps exactly one of `t (m - 1)` and `k`
   have hdel : ∀ c : N.ParentChoice, t (-1) ∈ N.deletedArcs c ↔ k ∉ N.deletedArcs c := fun c => by
     refine ⟨fun hd hkd => ?_, fun hkk => ?_⟩
-    · have hne : h ≠ N.root := htl ▸ target_ne_root hN (t (-1))
+    · have hne : h ≠ N.root := htl ▸ hN.target_ne_root (t (-1))
       have hch := notMem_deletedArcs_choice c ⟨h, hne⟩
       rcases hkall _ (c ⟨h, hne⟩).property with he | he
       · rw [he] at hch
@@ -987,7 +981,7 @@ theorem lemma32_order :
       omega
     -- so `τ⁻¹` is a rotation or a reflection, and so is `τ`
     have hne : ∀ i : Fin m, τ.symm i ≠ τ.symm (i + 1) := fun i he =>
-      CS.add_one_ne hm2 i (τ.symm.injective he).symm
+      Fin.add_one_ne_self hm2 i (τ.symm.injective he).symm
     rcases CS.dihedral_of_adj (by omega) τ.symm.injective
       (fun i => CS.adj_of_bd_pair hm2 (hne i) (hadj i)) with hr | hr
     · refine ⟨-τ.symm 0, Or.inl fun l => ?_⟩

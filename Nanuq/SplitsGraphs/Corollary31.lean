@@ -3,7 +3,7 @@ module
 public import Nanuq.SplitsGraphs.Proposition30
 public import Nanuq.SplitsGraphs.NetworkSplits
 public import Nanuq.SplitSystems.Circular
-public import Nanuq.Basic.Combinatorics.SimpleGraph.DeleteEdges
+public import Phylogenetics.ForMathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
 # The tree of blobs: Corollary 31

@@ -106,7 +106,7 @@ theorem tendsto_historyWeight (hN : N.IsPhylogenetic) {θ : MetricData E} (hℓ 
       rw [← historyWeight_eq_injWeight hN]
       exact Ne.symm hne
     have hF := frontier_of_prod_ne_zero hN (validInj_taxaInj univ) (downClosed_erase_root hN) hw
-    exact fun e => hF.good_bot e (mem_erase.2 ⟨target_ne_root hN e, mem_univ _⟩)
+    exact fun e => hF.good_bot e (mem_erase.2 ⟨hN.target_ne_root e, mem_univ _⟩)
 
 /-- The limit weights of the histories have total mass one, as the weights do for every `t`. -/
 theorem sum_limWeight (hN : N.IsPhylogenetic) {θ : MetricData E} (hθ : N.IsNormalized θ)
@@ -497,7 +497,7 @@ theorem eq_choiceTop_of_limWeight_ne_zero (hN : N.IsPhylogenetic) (hBin : N.IsBi
   -- the allocations put the forest arriving at a vertex on the parent that `c` keeps
   have hbot : ∀ e, bot e = if e ∈ N.deletedArcs c then ∅ else arrivingForest N top (N.graph.target e) := by
     intro e
-    have hv := target_ne_root hN e
+    have hv := hN.target_ne_root e
     have ha := prod_ne_zero_iff.1 halloc _ (mem_erase.2 ⟨hv, mem_univ _⟩)
     rw [allocationFactor_choiceMetric_of_ne_root hρ θ c hv] at ha
     have hcond := (ite_ne_right_iff.1 ha).1

@@ -63,34 +63,6 @@ namespace Nanuq
 variable {V E X : Type*} [Fintype V] [Fintype E] [Fintype X] [DecidableEq X]
 variable {N : RootedNetwork V E X} {θ : MetricData E} {ρ : ℝ}
 
-omit [Fintype V] [Fintype E] in
-/-- Four taxa with two on each side of a cut edge are treelike, as TOB-QMC's Lemma 2 says: from Theorem 5.1 of Huber
-et al. 2025 (`External.HuberEtAl2025.theorem5_1_forward`). -/
-private theorem isTreelike_of_hasCutSplit (hN : N.IsPhylogenetic) {A Y : Finset X}
-    (hA : N.HasCutSplit (A : Set X)) (hY : Y.card = 4) (hYA : (A ∩ Y).card = 2) : IsTreelike N Y := by
-  obtain ⟨a₁, a₂, hne, h12⟩ := card_eq_two.mp hYA
-  have hin : ∀ a ∈ ({a₁, a₂} : Finset X), a ∈ A ∧ a ∈ Y := by
-    intro a ha
-    rw [← h12] at ha
-    exact mem_inter.mp ha
-  have hPY : ({a₁, a₂} : Finset X) ⊆ Y := fun a ha => (hin a ha).2
-  have hQ : (Y \ {a₁, a₂}).card = 2 := by
-    rw [card_sdiff_of_subset hPY, hY, card_pair hne]
-  obtain ⟨b₁, b₂, -, hb⟩ := card_eq_two.mp hQ
-  have hout : ∀ b ∈ Y \ {a₁, a₂}, b ∉ A := by
-    intro b hb hbA
-    obtain ⟨hbY, hbP⟩ := mem_sdiff.mp hb
-    exact hbP (by rw [← h12]; exact mem_inter.mpr ⟨hbA, hbY⟩)
-  have hcut := External.HuberEtAl2025.theorem5_1_forward hN hA (hin a₁ (by simp)).1 (hin a₂ (by simp)).1
-    (hout b₁ (by rw [hb]; simp)) (hout b₂ (by rw [hb]; simp))
-  have hYeq : ({a₁, a₂, b₁, b₂} : Finset X) = Y := by
-    rw [← union_sdiff_of_subset hPY, hb]
-    ext z
-    simp only [mem_union, mem_insert, mem_singleton]
-    tauto
-  rw [hYeq] at hcut
-  exact isTreelike_of_hasCutSplitOn hY hPY (card_pair hne) hcut
-
 /-! ### Mixtures and pairs -/
 
 theorem IsTL.of_mix {inj inj₁ inj₂ : V → Finset (Finset X)} {s : QuartetTree X} {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -249,7 +221,7 @@ theorem not_avoidingReach_of_isBridge (hN : N.IsPhylogenetic) {g : E} (hg : N.gr
     (hz : N.graph.Reaches (N.graph.target g) z) : ¬ N.AvoidingReach g N.root z := by
   intro hav
   have hroot : ¬ N.graph.Reaches (N.graph.target g) N.root :=
-    fun hr => PhyloNetwork.Level1.target_ne_root hN g (eq_root_of_reaches_root hN hr)
+    fun hr => hN.target_ne_root g (eq_root_of_reaches_root hN hr)
   obtain ⟨f, hfg, hs, ht, -⟩ := exists_entering_arc hav hroot hz
   exact hs ((isBridge_iff_reaches hN g).1 hg f hfg ht)
 
@@ -260,7 +232,7 @@ theorem not_avoidingReach_of_blob (hN : N.IsPhylogenetic) (hLevel : IsLevelOne N
     (hz : N.graph.Reaches (N.graph.target k) z) (hzh : ¬ N.graph.Reaches h z) : ¬ N.AvoidingReach k N.root z := by
   intro hav
   have hroot : ¬ N.graph.Reaches (N.graph.target k) N.root :=
-    fun hr => PhyloNetwork.Level1.target_ne_root hN k (eq_root_of_reaches_root hN hr)
+    fun hr => hN.target_ne_root k (eq_root_of_reaches_root hN hr)
   obtain ⟨f, hfk, hs, ht, hfz⟩ := exists_entering_arc hav hroot hz
   have := target_eq_reticulation hN hLevel hh hh₂ hc hfk ht hs
   rw [this] at hfz
@@ -285,7 +257,7 @@ theorem exists_child_arc (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : I
     have hb := sameBlob_of_not_isBridge hnb
     rw [hes] at hb
     have hr := reaches_reticulation hN hLevel hh hh₂ (sameBlob_trans hh hb)
-    exact not_reaches_source hN e (hes ▸ hr)
+    exact hN.not_reaches_target_source e (hes ▸ hr)
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- What is below a vertex with one arc leaving it is below that arc. -/
@@ -362,7 +334,7 @@ theorem isTL_of_no_three_two (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
   obtain ⟨h, hh, hh₂, hhv, x₀, hx₀, hrx₀⟩ := hnone
   have hv₀h : N.graph.Reaches v₀ h := reaches_reticulation hN hLevel hh hh₂ .refl
   have hL2 : #(reach N q Pos h) ≤ 2 := hbelow h hhv hv₀h
-  have hhr : h ≠ N.root := reticulation_ne_root hN hh₂
+  have hhr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hh₂
   obtain ⟨eh, hehs, hehu, hehb⟩ := exists_child_arc hN hBin hLevel hh hh₂
   have hbelow_h : ∀ {z : V}, N.graph.Reaches h z → z ≠ h → N.graph.Reaches (N.graph.target eh) z :=
     fun hr hz => reaches_target_of_unique_out hehu hr hz
@@ -838,7 +810,7 @@ theorem exists_cycle_of_not_isTreelike (hN : N.IsPhylogenetic) (hBin : N.IsBinar
     obtain ⟨k, hs, ht, -⟩ := exists_arc_two_below hN hBin hq hdist
     have h1 := eq_of_sameBlob_of_forall_isBridge hall hs
     have h2 := eq_of_sameBlob_of_forall_isBridge hall ht
-    exact target_ne_source hN k (h2.trans h1.symm)
+    exact (hN.source_ne_target k).symm (h2.trans h1.symm)
 
 /-- **What a `4₁`-cycle is, in terms of blocks.** On a binary level-1 network, a set of four taxa has no cut-edge
 split on its induced network if and only if its taxa are in distinct blocks at a blob with a reticulation, with
@@ -1183,8 +1155,8 @@ theorem splitOffAt (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevel
       rw [hza]
       intro hp
       have hroot : ¬ N.graph.Reaches (N.graph.target eh) N.root := fun hr =>
-        PhyloNetwork.Level1.target_ne_root hN eh (eq_root_of_reaches_root hN hr)
-      have := hparent (Set.mem_insert_of_mem f hk₂) (reticulation_ne_root hN hh₂).symm hroot hp
+        hN.target_ne_root eh (eq_root_of_reaches_root hN hr)
+      have := hparent (Set.mem_insert_of_mem f hk₂) (RootedNetwork.ne_root_of_two_le_indegree hN hh₂).symm hroot hp
       exact not_avoidingReach_of_blob hN hLevel hh hh₂ S.blob hrz (C.not_reaches_of_target₁ hN)
         this.avoidingReach_of_insert
     · rw [sidePos_of_ne hza] at hrz
@@ -1339,7 +1311,7 @@ theorem cherryMass_mix (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsL
     (fun y hy hya hr => F.only y hy hya (hehs ▸ (reaches_of_arc N eh).trans hr)) r
   rw [hehs] at hlift
   have hmix := cherryMass_one_reticulation (θ := θ) (ρ := ρ) hN hθ hρ (q := q) (P := Function.update N.leaf a h) F.mem
-    (reticulation_ne_root hN hh₂) (Function.update_self _ _ _)
+    (RootedNetwork.ne_root_of_two_le_indegree hN hh₂) (Function.update_self _ _ _)
     (fun z hz hza => by rw [Function.update_of_ne hza]; exact F.only z hz hza) C.target₁ C.target₂ C.ne C.arcs r
   simp only [Function.update_idem] at hmix
   rw [hlift, hmix]
@@ -1363,7 +1335,7 @@ theorem exists_deletion_keeping (hN : N.IsPhylogenetic) {k k' : E} (ht : N.graph
   obtain ⟨c₀⟩ := nonempty_parentChoice hN
   let c : N.ParentChoice := fun w => if hw : w.val = N.graph.target k then ⟨k, hw.symm⟩ else c₀ w
   refine ⟨N.deletedArcs c, isDeletion_deletedArcs hN c, fun f g hf hg hfg => eq_of_notMem_deletedArcs hN hf hg hfg, ?_⟩
-  refine mem_deletedArcs_of_ne (v := ⟨N.graph.target k, PhyloNetwork.Level1.target_ne_root hN k⟩) ht ?_
+  refine mem_deletedArcs_of_ne (v := ⟨N.graph.target k, hN.target_ne_root k⟩) ht ?_
   simpa [c] using hne
 
 /-- **A `4₁`-cycle, by the two sides of its cycle.** On a binary level-1 network, a set of four taxa with no cut-edge
@@ -1408,7 +1380,7 @@ theorem exists_two_displayed (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel
   · obtain ⟨D, hD, hun, hk⟩ := exists_deletion_keeping hN ht₁₂ C.ne
     exact ⟨D, hD, hun, f', hsp₂ hk⟩
   · rintro s hs ⟨D, hD, hun, e, hse⟩
-    obtain ⟨g, hg, hgt⟩ := hD.parent h (reticulation_ne_root hN hh₂)
+    obtain ⟨g, hg, hgt⟩ := hD.parent h (RootedNetwork.ne_root_of_two_le_indegree hN hh₂)
     rcases C.arcs g hgt with hg₁ | hg₂
     · have hk₂ : k₂ ∈ D := by
         by_contra hc

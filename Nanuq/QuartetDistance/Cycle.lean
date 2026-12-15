@@ -177,7 +177,7 @@ theorem cut_right {e : E} (he : N.graph.Reaches (N.graph.target e) (N.graph.sour
   have hteh : N.graph.target e ≠ h := fun hc' => C.swap.not_reaches_of_target₁ hN (hc' ▸ he)
   have hteT : N.graph.target e ≠ T := by
     intro hc'
-    exact not_reaches_source hN e (hc' ▸ C.top_reaches _ hsb)
+    exact hN.not_reaches_target_source e (hc' ▸ C.top_reaches _ hsb)
   rcases hc with ⟨⟨h₁, h₁'⟩, h₂⟩ | ⟨⟨h₁, h₁'⟩, h₂⟩
   · -- `f` leaves the set: it enters what is below the reticulation
     have hrt : N.graph.Reaches (N.graph.target e) (N.graph.target f) := h₁.tail ⟨f, rfl, rfl⟩
@@ -215,7 +215,7 @@ theorem exists_cut_off {e : E} (hK : e ∈ trekArcs N q) (hnc : e ∉ contracted
       obtain ⟨h₁, h₂⟩ := mem_blobArcs_iff.1 heb
       exact mem_blobArcs_iff.2 ⟨sameBlob_trans hsame h₁, sameBlob_trans hsame h₂⟩
     rcases F.cycle.towards_or hN hLevel F.two_le heb' with ht | ht
-    · refine ⟨{u | N.graph.Reaches (N.graph.target e) u}, Or.inr ⟨.refl, not_reaches_source hN e⟩, fun f _ hf hf₂ hc => ?_⟩
+    · refine ⟨{u | N.graph.Reaches (N.graph.target e) u}, Or.inr ⟨.refl, hN.not_reaches_target_source e⟩, fun f _ hf hf₂ hc => ?_⟩
       exact cut_left hN hLevel F ht hf hf₂ hc heb'
     · have hr : N.graph.Reaches (N.graph.target e) (N.graph.source k₂) := by
         rcases ht with rfl | hr
@@ -224,7 +224,7 @@ theorem exists_cut_off {e : E} (hK : e ∈ trekArcs N q) (hnc : e ∉ contracted
       refine ⟨{u | N.graph.Reaches (N.graph.target e) u ∧ ¬ N.graph.Reaches h u}, Or.inr ⟨⟨.refl, ?_⟩, fun hs => ?_⟩, fun f _ hf hf₂ hc => ?_⟩
       · intro hc'
         exact F.cycle.swap.not_reaches_of_target₁ hN (hc'.trans hr)
-      · exact not_reaches_source hN e hs.1
+      · exact hN.not_reaches_target_source e hs.1
       · exact cut_right hN hLevel F hr heb' hf hf₂ hc
   · refine (exists_cut_of_not_isQuartetCycle hN hBin hLevel hh' heb hK fun hQ => hnc ⟨h', hQ, ?_, heb⟩).imp fun S hS => ⟨hS.1, fun f hf hne' _ => hS.2 f hf hne'⟩
     exact cycleSize_le_three_of_not_sameBlob hN hBin hLevel F hsame hQ

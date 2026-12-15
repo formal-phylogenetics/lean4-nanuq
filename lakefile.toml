@@ -13,25 +13,25 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # The hub of this paper: what the papers on network estimation share.
 [[require]]
 name = "PhyloNetwork"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-network"
-rev = "b50faaff58b25bb82738ceda317768bdbd857111"
+rev = "6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa"
 
 # Allman, Baños, Mitchell, Rhodes 2023, whose results this paper's proofs use.
 [[require]]
 name = "Allman2023"
 git = "https://github.com/formal-phylogenetics/lean4-allman2023"
-rev = "34caa200805cb42660d54074b653ec47b336d1f6"
+rev = "36eb19d6576ecbd5347b1fee777b819d734c4a1d"
 
 # TINNiK (Allman, Baños, Mitchell, Rhodes 2024), whose results this paper's proofs use.
 [[require]]
 name = "Tinnik"
 git = "https://github.com/formal-phylogenetics/lean4-tinnik"
-rev = "a50dc271f9e9e9bcee550c36335b5a95a43df7f7"
+rev = "76b35823ba82cd9a48cd6b76701e706b2ddd220d"
 
 # CSLib, at its release for the train's Lean and Mathlib: its time monad TimeM, in which the running
 # times of Neighbor-Net's ordering and of the Circular Network Algorithm are counted.

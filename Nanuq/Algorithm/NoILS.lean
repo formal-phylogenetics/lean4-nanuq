@@ -237,14 +237,14 @@ private theorem not_reachesOff_insert (hN : N.IsPhylogenetic) (c : N.ParentChoic
   induction hw with
   | refl =>
     intro hr
-    obtain ⟨f, hf, hft, -⟩ := hr.exists_last (target_ne_root_of_isPhylogenetic hN _).symm
+    obtain ⟨f, hf, hft, -⟩ := hr.exists_last (hN.target_ne_root _).symm
     have hfD : f ∉ N.deletedArcs c := fun h => hf (Set.mem_insert_of_mem _ h)
     have hfe : f ≠ (c v).val := fun h => hf (h ▸ Set.mem_insert _ _)
     exact hfe (eq_of_notMem_deletedArcs hN hfD (notMem_deletedArcs_choice c v) hft)
   | @tail b w _ hstep ih =>
     intro hr
     obtain ⟨g, hg, hgs, hgt⟩ := hstep
-    obtain ⟨f, hf, hft, hfr⟩ := hr.exists_last (hgt ▸ target_ne_root_of_isPhylogenetic hN g).symm
+    obtain ⟨f, hf, hft, hfr⟩ := hr.exists_last (hgt ▸ hN.target_ne_root g).symm
     have hfD : f ∉ N.deletedArcs c := fun h => hf (Set.mem_insert_of_mem _ h)
     have hfg : f = g := eq_of_notMem_deletedArcs hN hfD hg (hft.trans hgt.symm)
     rw [hfg, hgs] at hfr

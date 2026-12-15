@@ -2,7 +2,7 @@ module
 
 public import Nanuq.SplitsGraphs.DartGraph
 public import Nanuq.SplitsGraphs.Theorem34.Classes
-public import Nanuq.Basic.Combinatorics.SimpleGraph.DeleteEdges
+public import Phylogenetics.ForMathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
 # Theorem 34: the sides of the edges of `N_c^u`
@@ -171,16 +171,8 @@ theorem eq_of_reachable_far {c v c' v' z : U} (hcv : H.Adj c v) (hb : H.IsBridge
 
 /-- **Every other vertex is beyond some edge at `u`**: the first edge of a path from `u`. -/
 theorem exists_adj_reachable (hH : H.Connected) {u w : U} (hw : w ≠ u) :
-    ∃ v, H.Adj u v ∧ (H.deleteEdges {s(u, v)}).Reachable v w := by
-  obtain ⟨p⟩ := hH.preconnected u w
-  have hp := p.bypass_isPath
-  cases h : p.bypass with
-  | nil => exact absurd rfl hw
-  | @cons _ v _ huv q =>
-    rw [h] at hp
-    have hnot : s(u, v) ∉ q.edges := fun hm =>
-      ((SimpleGraph.Walk.cons_isPath_iff huv q).1 hp).2 (q.fst_mem_support_of_mem_edges hm)
-    exact ⟨v, huv, ⟨q.toDeleteEdges _ fun e he hm => hnot (Set.mem_singleton_iff.1 hm ▸ he)⟩⟩
+    ∃ v, H.Adj u v ∧ (H.deleteEdges {s(u, v)}).Reachable v w :=
+  hH.exists_adj_reachable_deleteEdges hw.symm
 
 /-- **An edge at a vertex with one neighbour is a bridge.** -/
 theorem isBridge_of_ncard_eq_one {u v : U} (huv : H.Adj u v) (h1 : (H.neighborSet u).ncard = 1) :

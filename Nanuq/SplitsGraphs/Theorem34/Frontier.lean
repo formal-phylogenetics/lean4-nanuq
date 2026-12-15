@@ -304,7 +304,7 @@ theorem exists_inducesCycleEdge_congr {h : V} (hh : h ∈ bigCycles N) {c c' : N
   obtain ⟨-, hC, h4⟩ := mem_filter.1 hh
   obtain ⟨m, _, b, P, t, hm, hO⟩ := exists_cycleOrder hN hBin hLevel hC
   have htl : N.graph.target (t (-1)) = h := hO.target_last hN hBin hLevel hC.1
-  have hne : h ≠ N.root := htl ▸ target_ne_root hN (t (-1))
+  have hne : h ≠ N.root := htl ▸ hN.target_ne_root (t (-1))
   have hdel : t (-1) ∈ N.deletedArcs c ↔ t (-1) ∈ N.deletedArcs c' :=
     GS.mem_deletedArcs_congr (v := ⟨h, hne⟩) (hcc _ rfl) htl
   have hiff := exists_inducesCycleEdge_iff hN hBin hLevel hC (hm ▸ h4) hO

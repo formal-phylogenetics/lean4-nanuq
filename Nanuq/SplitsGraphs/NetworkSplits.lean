@@ -172,7 +172,7 @@ private theorem mem_splitsOf_of_cluster {c : N.ParentChoice} {s : Split X} {v : 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
 /-- An arc is left out by a parent choice exactly when it is not the parent chosen at its target. -/
 private theorem mem_deletedArcs_iff (hN : N.IsPhylogenetic) {c : N.ParentChoice} {f : E} :
-    f ∈ N.deletedArcs c ↔ (c ⟨N.graph.target f, target_ne_root_of_isPhylogenetic hN f⟩).val ≠ f :=
+    f ∈ N.deletedArcs c ↔ (c ⟨N.graph.target f, hN.target_ne_root f⟩).val ≠ f :=
   ⟨fun h => h _, fun h _ => h⟩
 
 omit [Fintype V] [Fintype E] [Fintype X] [DecidableEq X] in
@@ -209,12 +209,6 @@ private theorem reachesOff_arc {c : N.ParentChoice} {f : E} (hf : f ∉ N.delete
   Relation.ReflTransGen.single ⟨f, hf, rfl, rfl⟩
 
 omit [Fintype V] [Fintype E] [DecidableEq X] in
-/-- The cluster of the root is all the taxa. -/
-private theorem displayedCluster_root (hN : N.IsPhylogenetic) (c : N.ParentChoice) :
-    N.displayedCluster c N.root = univ :=
-  eq_univ_of_forall fun _ => mem_displayedCluster.2 ((isDeletion_deletedArcs hN c).root_reachesOff hN _)
-
-omit [Fintype V] [Fintype E] [DecidableEq X] in
 /-- The cluster of a stable ancestor of all the taxa is all the taxa: the path of a parent choice from the root to a
 taxon passes through it. -/
 private theorem displayedCluster_of_isStableAncestor (hN : N.IsPhylogenetic) (c : N.ParentChoice) {l : V}
@@ -246,7 +240,7 @@ private theorem mem_displayedCluster_of_isBridge (hN : N.IsPhylogenetic) (c : N.
     y ∈ N.displayedCluster c (N.graph.target g) := by
   refine mem_displayedCluster_of_dominates hN c fun hav => ?_
   have hroot : ¬ N.graph.Reaches (N.graph.target g) N.root :=
-    fun hr => target_ne_root hN g (eq_root_of_reaches_root hN hr)
+    fun hr => hN.target_ne_root g (eq_root_of_reaches_root hN hr)
   obtain ⟨f, hfg, hs, ht, -⟩ := exists_entering_arc hav hroot hy
   exact hs ((isBridge_iff_reaches hN g).1 hg f hfg ht)
 
@@ -264,7 +258,7 @@ private theorem disjoint_of_siblings (hN : N.IsPhylogenetic) {c : N.ParentChoice
     obtain ⟨f, hf, hft, hfr⟩ := h.exists_last hte
     obtain rfl := eq_of_notMem_deletedArcs hN hf hg' hft
     rw [← hs] at hfr
-    exact not_reaches_source hN g hfr.reaches
+    exact hN.not_reaches_target_source g hfr.reaches
   refine disjoint_left.2 fun y hy hy' => ?_
   rcases ReachesOff.comparable hN (mem_displayedCluster.1 hy) (mem_displayedCluster.1 hy') with h | h
   · exact key hg hg' hne hs h
@@ -297,7 +291,7 @@ private theorem isCutEdgeOf_of_mem_treeOfBlobs (hN : N.IsPhylogenetic) (c : N.Pa
   obtain ⟨T, hT, hTe, hTs, hTA⟩ : ∃ T : Set V, (∀ f, N.graph.Crosses f T ↔ f = e) ∧ N.graph.target e ∈ T ∧
       N.graph.source e ∉ T ∧ ((∀ x, N.leaf x ∈ T ↔ x ∈ A) ∨ ∀ x, N.leaf x ∈ T ↔ x ∉ A) := by
     rcases (hS e).2 rfl with ⟨hs, ht⟩ | ⟨ht, hs⟩
-    · exact ⟨Sᶜ, fun f => (crosses_compl_iff f S).trans (hS f), ht, not_not.2 hs,
+    · exact ⟨Sᶜ, fun f => (N.graph.crosses_compl f S).trans (hS f), ht, not_not.2 hs,
         Or.inr fun x => not_congr (hSA' x)⟩
     · exact ⟨S, hS, ht, hs, Or.inl hSA'⟩
   have hall : e ∈ N.ancestralArcs Set.univ := by
@@ -370,7 +364,7 @@ private theorem displayedCluster_source_ne (hN : N.IsPhylogenetic) (hBin : N.IsB
     intro hu
     rw [hu, compl_univ] at hB2
     exact not_nonempty_empty hB2
-  have hur : N.graph.source g ≠ N.root := fun hr => hne_univ (hr ▸ displayedCluster_root hN c)
+  have hur : N.graph.source g ≠ N.root := fun hr => hne_univ (hr ▸ RootedNetwork.displayedCluster_root hN c)
   have hout : N.graph.outdegree (N.graph.source g) ≠ 0 := by
     rw [DirectedMultigraph.outdegree]
     exact (Set.ncard_pos (Set.toFinite _)).2 ⟨g, rfl⟩ |>.ne'
@@ -403,10 +397,10 @@ private theorem displayedCluster_source_ne (hN : N.IsPhylogenetic) (hBin : N.IsB
         (Or.inl hg's') ?_ ?_ hg'g.symm
       · intro hfg
         rw [hfg] at hft
-        exact target_ne_source hN g hft
+        exact (hN.source_ne_target g).symm hft
       · intro hfg
         rw [hfg] at hft
-        exact target_ne_source hN g' (hft.trans hg's'.symm)
+        exact (hN.source_ne_target g').symm (hft.trans hg's'.symm)
     refine hnc ⟨f, hfD, fun l hl => ?_, hfb, by rw [hft, heq]; exact hgs⟩
     have hlg := hgm l hl
     by_cases hlu : l = N.graph.source g
@@ -1007,7 +1001,7 @@ theorem lemma27_imp (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.IsLe
   · have hd' : t (-1) ∈ N.deletedArcs c' := by
       by_contra hd'
       exact hdiff ⟨fun h => absurd h hd, fun h => absurd h hd'⟩
-    set v : {v : V // v ≠ N.root} := ⟨N.graph.target (t (-1)), target_ne_root_of_isPhylogenetic hN _⟩
+    set v : {v : V // v ≠ N.root} := ⟨N.graph.target (t (-1)), hN.target_ne_root _⟩
     refine ⟨(c' v).val, (c' v).property.trans htl, mem_deletedArcs_of_ne (c' v).property ?_,
       notMem_deletedArcs_choice c' v⟩
     rw [eq_choice_of_notMem_deletedArcs hN hd]

@@ -1,6 +1,7 @@
 module
 
 public import Nanuq.SplitSystems.GroveStructure.Order
+public import Phylogenetics.ForMathlib.Data.Finset.Card
 
 /-!
 # The splits of the trees of the grove
@@ -67,13 +68,6 @@ theorem mem_splitsOf_displayedSides_iff_exists (c : N.ParentChoice) (s : Split X
     intro hu
     rw [hu] at hcne
     simp at hcne
-
-omit [Fintype V] [DecidableEq X] in
-/-- The cluster of the root is the set of all taxa. -/
-theorem displayedCluster_root (hN : N.IsPhylogenetic) (c : N.ParentChoice) : N.displayedCluster c N.root = univ := by
-  ext x
-  simp only [mem_univ, iff_true]
-  exact mem_displayedCluster.2 ((isDeletion_deletedArcs hN c).root_reachesOff hN _)
 
 /-- Two trees of the grove with the same splits are equal. -/
 theorem displayedSides_eq_of_splitsOf (c c' : N.ParentChoice)
@@ -318,7 +312,7 @@ theorem mem_splitsOf_displayedSides_iff (hN : N.IsPhylogenetic) (hBin : N.IsBina
     obtain ⟨x, y, hx, hy⟩ := exists_mem_notMem_of_mem_split hv
     have hvr : v ≠ N.root := by
       rintro rfl
-      rw [displayedCluster_root hN c] at hy
+      rw [RootedNetwork.displayedCluster_root hN c] at hy
       exact hy (mem_univ _)
     set e := (c ⟨v, hvr⟩).val with hedef
     have het : N.graph.target e = v := (c ⟨v, hvr⟩).property
@@ -351,12 +345,12 @@ theorem mem_splitsOf_displayedSides_iff (hN : N.IsPhylogenetic) (hBin : N.IsBina
       by_contra hc
       exact hth (reticulation_unique hN hLevel het' (by omega) .refl hh₂)
     have htree : N.IsTreeArc e :=
-      le_antisymm hin (hN.nonroot_indegree _ (PhyloNetwork.Level1.target_ne_root hN e))
+      le_antisymm hin (hN.nonroot_indegree _ (hN.target_ne_root e))
     have hminus := isMinusArc_of_mem_of_notMem hN c hin hx hy
     have hQC : Quartet.IsQuartetCycle N univ h := by
       rw [Quartet.isQuartetCycle_iff hN hBin hLevel hh₂]
       refine ⟨?_, ?_⟩
-      · obtain ⟨a, ha⟩ := exists_leaf_below hN h
+      · obtain ⟨a, ha⟩ := RootedNetwork.exists_reaches_leaf hN h
         exact ⟨a, mem_univ _, ha⟩
       · by_contra hno
         push Not at hno
@@ -441,7 +435,7 @@ theorem _root_.Nanuq.CycleOrder.isTreeArc_t {h : V} {m : ℕ} [NeZero m] {b : Fi
   have hin : N.graph.indegree (N.graph.target (t i)) ≤ 1 := by
     by_contra hc
     exact hth (reticulation_unique hN hLevel hbt (by omega) .refl hh₂)
-  exact le_antisymm hin (hN.nonroot_indegree _ (PhyloNetwork.Level1.target_ne_root hN _))
+  exact le_antisymm hin (hN.nonroot_indegree _ (hN.target_ne_root _))
 
 /-- **The cycle edges induced on a cycle of size `m ≥ 4`**: the splits (eq:s1), `1 ≤ i ≤ m - 3`, when `c` deletes
 `t (m - 1)`, and the splits (eq:s2), `2 ≤ j ≤ m - 2`, otherwise. The arc between `b i` and `b (i + 1)` has the split
@@ -593,7 +587,7 @@ theorem displayedSides_eq_of_forall (hN : N.IsPhylogenetic) (hBin : N.IsBinary) 
     rw [mem_splitsOf_displayedSides_iff hN hBin hLevel] at hs ⊢
     rcases hs with hs | ⟨h, hbig, e, heb, hce⟩
     · exact Or.inl hs
-    · have hr : h ≠ N.root := reticulation_ne_root hN hbig.1.1
+    · have hr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hbig.1.1
       exact Or.inr ⟨h, hbig, e, heb, CycleEdge.of_eq hN hBin hLevel hbig.1 hr (hcc ⟨h, hr⟩ hbig) heb hce⟩
   exact displayedSides_eq_of_splitsOf c c' fun s =>
     ⟨key hcc s, key (fun v hv => (hcc v hv).symm) s⟩
@@ -702,23 +696,6 @@ end Choices
 
 section Count
 
-/-- Two maps that identify the same elements of `S` have images of the same size. -/
-theorem card_image_eq_of_iff {α β γ : Type*} [DecidableEq β] [DecidableEq γ] {S : Finset α} {f : α → β}
-    {g : α → γ} (hfg : ∀ a ∈ S, ∀ a' ∈ S, f a = f a' ↔ g a = g a') : (S.image f).card = (S.image g).card := by
-  refine Finset.card_bij (fun y hy => g (Classical.choose (mem_image.1 hy))) (fun y hy => ?_) ?_ ?_
-  · exact mem_image.2 ⟨_, (Classical.choose_spec (mem_image.1 hy)).1, rfl⟩
-  · intro y₁ hy₁ y₂ hy₂ heq
-    have h₁ := Classical.choose_spec (mem_image.1 hy₁)
-    have h₂ := Classical.choose_spec (mem_image.1 hy₂)
-    rw [← h₁.2, ← h₂.2]
-    exact (hfg _ h₁.1 _ h₂.1).2 heq
-  · intro z hz
-    obtain ⟨a, ha, rfl⟩ := mem_image.1 hz
-    have hy : f a ∈ S.image f := mem_image.2 ⟨a, ha, rfl⟩
-    refine ⟨f a, hy, ?_⟩
-    have h₁ := Classical.choose_spec (mem_image.1 hy)
-    exact (hfg _ h₁.1 _ ha).1 h₁.2
-
 variable [Fintype V] [Fintype E] [Fintype X] [DecidableEq X]
 
 /-- The reticulations of the cycles of `N⁻` of size at least `4`. -/
@@ -727,7 +704,7 @@ abbrev BigVertex (N : RootedNetwork V E X) : Type _ := {h : V // IsBig N h}
 omit [Fintype V] [Fintype E] [DecidableEq X] in
 /-- The reticulation of a cycle is not the root. -/
 theorem ne_root_of_isBig (hN : N.IsPhylogenetic) {h : V} (hh : IsBig N h) : h ≠ N.root :=
-  reticulation_ne_root hN hh.1.1
+  RootedNetwork.ne_root_of_two_le_indegree hN hh.1.1
 
 /-- The arcs that a parent choice keeps at the reticulations of the cycles of size at least `4`. -/
 def bigChoice (hN : N.IsPhylogenetic) (c : N.ParentChoice) : BigVertex N → E :=
@@ -771,7 +748,7 @@ theorem displayedSides_eq_iff_bigChoice (hN : N.IsPhylogenetic) (hBin : N.IsBina
 theorem card_image_displayedSides (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N)
     (S : Finset N.ParentChoice) : (S.image N.displayedSides).card = (S.image (bigChoice hN)).card := by
   classical
-  exact card_image_eq_of_iff fun c _ c' _ => displayedSides_eq_iff_bigChoice hN hBin hLevel c c'
+  exact Finset.card_image_eq_of_iff fun c _ c' _ => displayedSides_eq_iff_bigChoice hN hBin hLevel c c'
 
 /-- **The size of the grove**, `2^k` for the `k` cycles of size at least `4`: the parent choices give the same tree
 exactly when they keep the same arcs at these cycles (`displayedSides_eq_iff`), and each of them has two arcs into its

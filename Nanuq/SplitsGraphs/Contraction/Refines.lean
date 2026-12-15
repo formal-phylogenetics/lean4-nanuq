@@ -1,6 +1,7 @@
 module
 
 public import Nanuq.SplitsGraphs.PlaneSplitsGraph
+public import Phylogenetics.ForMathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
@@ -131,25 +132,6 @@ section Iso
 
 variable {K : Type*} {G' : SimpleGraph W₁} (φ : G ≃g G')
 
-/-- Reachability without a set of edges moves along an isomorphism. -/
-theorem reachable_deleteEdges_iso (A : Set (Sym2 W)) {u v : W} :
-    (G'.deleteEdges {e | Sym2.map φ.symm e ∈ A}).Reachable (φ u) (φ v) ↔ (G.deleteEdges A).Reachable u v := by
-  constructor
-  · intro h
-    let f : G'.deleteEdges {e | Sym2.map φ.symm e ∈ A} →g G.deleteEdges A :=
-      ⟨φ.symm, fun {a b} hab => by
-        rw [deleteEdges_adj] at hab ⊢
-        exact ⟨φ.symm.map_adj_iff.2 hab.1, hab.2⟩⟩
-    have := h.map f
-    simpa [f] using this
-  · intro h
-    let f : G.deleteEdges A →g G'.deleteEdges {e | Sym2.map φ.symm e ∈ A} :=
-      ⟨φ, fun {a b} hab => by
-        rw [deleteEdges_adj] at hab ⊢
-        refine ⟨φ.map_adj_iff.2 hab.1, ?_⟩
-        simpa using hab.2⟩
-    exact h.map f
-
 /-- A split network moves along an isomorphism. -/
 theorem isSplitNetwork_iso [Finite W] [Finite W₁] {τ : Sym2 W → External.HusonRuppScornavacca2010.Split X}
     {S : Set (External.HusonRuppScornavacca2010.Split X)} (h : IsSplitNetwork G τ lab S) :
@@ -174,7 +156,7 @@ theorem isSplitNetwork_iso [Finite W] [Finite W₁] {τ : Sym2 W → External.Hu
     obtain ⟨A, hA, hsep⟩ := h.separates s hs
     refine ⟨A, hA, fun x y => ?_⟩
     rw [← hsep]
-    exact reachable_deleteEdges_iso φ {e | τ e = s}
+    exact SimpleGraph.reachable_deleteEdges_iso φ {e | τ e = s}
 
 /-- Two edges in one blob move along an isomorphism. -/
 theorem inSameBlob_iso {e f : Sym2 W₁} (h : InSameBlob G' e f) :

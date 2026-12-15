@@ -421,7 +421,7 @@ theorem exists_sTrek_of_first {x y : X} {p r : List E} {g : E}
       ∀ f ∈ q, N.graph.source f ≠ lsaNode hN hX ∧ N.graph.Reaches (lsaNode hN hX) (N.graph.source f) := by
     intro d q e hq hes f hf
     have hre := (hq.reaches_of_mem hf).1
-    refine ⟨fun he => not_reaches_source hP e (by rw [hes, ← he]; exact hre), ?_⟩
+    refine ⟨fun he => hP.not_reaches_target_source e (by rw [hes, ← he]; exact hre), ?_⟩
     exact (Relation.ReflTransGen.single ⟨e, hes, rfl⟩).trans hre
   obtain ⟨l₁, hw₁, hm₁, hv₁⟩ := exists_sWalk_of_isDirPath hN hX hp (fun f hf => (hoff hp hs₀ f hf).1)
     (fun f hf => (hoff hp hs₀ f hf).2) a' ((semidirected hN hX).leaf x) haval rfl
@@ -638,7 +638,7 @@ theorem semidirected_target_ne_source (k : SemidirectedArc hN.isPhylogenetic hN.
   · rw [semidirected_source_val_of_eq hN hX k h] at hval
     exact target_ne_of_source_eq_lsa hN hX k hval
   · rw [semidirected_source_val_of_ne hN hX k h] at hval
-    exact target_ne_source hN.isPhylogenetic k.1.1 hval
+    exact (hN.isPhylogenetic.source_ne_target k.1.1).symm hval
 
 /-- **Step 2 of Definition 5 suppresses the same vertices on `N⁻` and on `N`**: a vertex of `N⁻` has the same degree in both graphs of kept edges.
 At the child of the arc that `N⁻` replaces, that arc is exchanged for the edge merging it with the other arc at `LSA(X)`, and the two are kept

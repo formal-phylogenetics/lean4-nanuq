@@ -701,7 +701,7 @@ theorem exists_delSet_subset {D : Set (SemidirectedArc hN hBin hX)}
         exact ⟨g, hg, fun f hfv _ => absurd ⟨f, hfv⟩ hex⟩
   choose g hg hgD using hloc
   refine ⟨fun v => ⟨g v, hg v⟩, fun f hf => ?_⟩
-  have hne := hf (target_ne_root_of_isPhylogenetic hN f.1.1)
+  have hne := hf (hN.target_ne_root f.1.1)
   exact hgD _ f rfl (Ne.symm hne)
 
 end Minus
@@ -757,7 +757,7 @@ theorem ncard_blobArcs {h : V} (hh₂ : 2 ≤ N.graph.indegree h) :
       rw [heq, card_pair hfg]
     · refine disjoint_left.2 fun e he he' => ?_
       simp only [mem_filter] at he he'
-      exact target_ne_source hN e (he'.2.trans he.2.symm)
+      exact (hN.source_ne_target e).symm (he'.2.trans he.2.symm)
   have h1 := card_eq_sum_card_fiberwise hs
   have h2 := card_eq_sum_card_fiberwise ht
   have hsum : A.card + A.card = 2 * B.card :=
@@ -865,7 +865,7 @@ theorem exists_isAttachment_of_ne_lsa {h u : V} (hC : IsMinusCycle N h) (hu : N.
       exact C.degLeTwo hN hLevel hh₂ u e f g (hall e hinc) hf hg hinc hfu hgu hcon.1 hcon.2 hfg
     have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
     rw [Set.ncard_union_eq (Set.disjoint_left.2 fun e (he : N.graph.target e = u) (he' : N.graph.source e = u) =>
-        target_ne_source hN e (he.trans he'.symm))
+        (hN.source_ne_target e).symm (he.trans he'.symm))
       (Set.toFinite _) (Set.toFinite _), Set.ncard_pair hfg] at hle
     unfold DirectedMultigraph.indegree DirectedMultigraph.outdegree at h3
     omega
@@ -888,7 +888,7 @@ theorem exists_isAttachment_of_ne_lsa {h u : V} (hC : IsMinusCycle N h) (hu : N.
     have hnz : ∀ w, N.graph.Reaches w (N.leaf z) → ¬ N.graph.blobSetoid h w := fun w hwz hbw =>
       hz ((reaches_of_sameBlob hN hkbr (sameBlob_trans (sameBlob_symm hub) hbw)).trans hwz)
     have hns : ∀ w, N.graph.Reaches w (N.graph.source k) → ¬ N.graph.blobSetoid h w := fun w hws hbw =>
-      not_reaches_source hN k ((reaches_of_sameBlob hN hkbr (sameBlob_trans (sameBlob_symm hub) hbw)).trans hws)
+      hN.not_reaches_target_source k ((reaches_of_sameBlob hN hkbr (sameBlob_trans (sameBlob_symm hub) hbw)).trans hws)
     exact ⟨z, Quartet.isAttachment_of_bridge hN (hx z) (w := N.graph.source k) hkbr hu (Or.inr ⟨ht, rfl⟩)
       (blockWalk_trans (blockWalk_symm (blockWalk_of_reaches (hN.root_reaches _) fun w _ hwz => hnz w hwz))
         (blockWalk_of_reaches (hN.root_reaches _) fun w _ hws => hns w hws))⟩
@@ -901,7 +901,7 @@ theorem keptDegree_ne_two_iff {h u : V} (hC : IsMinusCycle N h) (hu : N.graph.bl
   · rintro hne rfl
     apply hne
     have hle := Quartet.keptDegree_lsa_le hN (lsa_spec hN Set.univ Set.univ_nonempty) univ
-    have h2 := outdegree_le_two hN hBin (lsa hN Set.univ Set.univ_nonempty)
+    have h2 := RootedNetwork.outdegree_le_two_of_isBinary hN hBin (lsa hN Set.univ Set.univ_nonempty)
     obtain ⟨f, g, hfg, hf, hg, hfu, hgu⟩ := Quartet.exists_two_blobArcs hN hBin hLevel hC.1 hu
     have hge : 2 ≤ Quartet.keptDegree N univ (lsa hN Set.univ Set.univ_nonempty) := by
       rw [Quartet.keptDegree_eq_ncard hN]

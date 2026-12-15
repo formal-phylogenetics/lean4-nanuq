@@ -65,7 +65,7 @@ theorem source_ne_target_tilde (hN : N.IsPhylogenetic) (e : TildeE N univ) :
   by_cases hs : IsSmall N (N.graph.source e.1)
   · obtain ⟨h, hQ, h3, hb⟩ := hs
     exact e.2.2 ⟨h, hQ, h3, mem_blobArcs_iff.2 ⟨hb, blob_of_toV_eq hb he.symm⟩⟩
-  · exact target_ne_source hN e.1 (eq_of_toV_eq hs he.symm)
+  · exact (hN.source_ne_target e.1).symm (eq_of_toV_eq hs he.symm)
 
 /-- A vertex of a cycle of at least four vertices of degree three is in no contracted cycle. -/
 theorem not_isSmall_of_big {h : V} (h4 : 3 < cycleSize N univ h) {v : V} (hv : N.graph.blobSetoid h v) :

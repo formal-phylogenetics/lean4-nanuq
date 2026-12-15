@@ -349,7 +349,7 @@ theorem lemma21 {N : RootedNetwork V E X} (hN : N.IsPhylogenetic) (hBin : N.IsBi
     -- a parent choice keeps exactly one of `k₁`, `k₂`
     have hkeep : ∀ c : N.ParentChoice, k₁ ∉ N.deletedArcs c ∨ k₂ ∉ N.deletedArcs c := by
       intro c
-      have hhr : h ≠ N.root := reticulation_ne_root hN F.two_le
+      have hhr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN F.two_le
       rcases C.arcs (c ⟨h, hhr⟩).val (c ⟨h, hhr⟩).property with hc | hc
       · exact Or.inl (hc ▸ notMem_deletedArcs_choice c _)
       · exact Or.inr (hc ▸ notMem_deletedArcs_choice c _)

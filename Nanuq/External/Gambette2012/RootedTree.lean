@@ -343,7 +343,7 @@ theorem reachable_deleteEdges_iff {v w : V} :
 /-- Without the edge from `v` to its parent, what is outside the subtree below `v` is reached from the parent. -/
 theorem reachable_parent_of_not_anc {v w : V} (h : ¬ τ.Anc v w) :
     (τ.graph.deleteEdges {s(v, τ.parent v)}).Reachable (τ.parent v) w :=
-  (Phylogenetics.SplitsEquivalence.reachable_deleteEdges_or τ.connected v (τ.parent v) w).resolve_left
+  (SimpleGraph.Connected.reachable_or_reachable_deleteEdges τ.connected v (τ.parent v) w).resolve_left
     fun h' => h (τ.reachable_deleteEdges_iff.1 h')
 
 /-! ### Children and common ancestors -/

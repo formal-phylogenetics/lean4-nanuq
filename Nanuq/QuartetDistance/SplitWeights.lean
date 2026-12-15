@@ -418,7 +418,7 @@ theorem rhoTilde_of_hasFourCycleTopology {W : Type*} {T : Allman2023.LabelledGra
     (hq' : ({a, d, b, c} : Finset X).card = 4) {x y : X} (hx : x ∈ ({a, b, c, d} : Finset X))
     (hy : y ∈ ({a, b, c, d} : Finset X)) (hxy : x ≠ y) :
     Quartet.rhoTilde T x y = (quartetRho (quartetTree a b c d hq) x y + quartetRho (quartetTree a d b c hq') x y) / 2 := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hq
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hq
   -- a graph with the 4-cycle topology has no quartet topology
   have hnQ : ¬ ∃ z w, T.HasQuartetTopology x y z w := fun ⟨_, _, hT⟩ => h.not_hasQuartetTopology hT
   -- the 4-cycle read from each taxon, in both directions

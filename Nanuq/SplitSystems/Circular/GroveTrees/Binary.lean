@@ -37,7 +37,7 @@ theorem reachable_iff_not {W : Type*} {G : SimpleGraph W} (hG : G.IsTree) {u v :
   constructor
   · exact fun hv hu => not_reachable_deleteEdges hG.2 huv (hu.trans hv.symm)
   · intro hu
-    exact (reachable_deleteEdges_or hG.1 u v w).resolve_left hu
+    exact (hG.1.reachable_or_reachable_deleteEdges u v w).resolve_left hu
 
 /-- The side of an edge at one end is the complement of the side at the other. -/
 theorem reachable_iff_not' {W : Type*} {G : SimpleGraph W} (hG : G.IsTree) {u v : W} (huv : G.Adj u v) (w : W) :
@@ -110,7 +110,7 @@ theorem isSplitOfTree_iff_mem_splitSides (hT : T.IsPhylogeneticTree) (A : Finset
     | _ a b =>
       have hab : T.graph.Adj a b := he
       rw [edgeSide_eq_sideOf] at hAe
-      rcases reachable_deleteEdges_or hT.tree.1 a b (T.leaf x) with h | h
+      rcases hT.tree.1.reachable_or_reachable_deleteEdges a b (T.leaf x) with h | h
       · rw [← sideOf_eq_of_reachable h] at hAe
         exact ⟨a, b, hab, fun y => by rw [← Finset.mem_coe, hAe]; rfl⟩
       · rw [← sideOf_eq_of_reachable h] at hAe
@@ -199,7 +199,7 @@ theorem isSplitOfTree_of_forall_compatible (hT : T.IsPhylogeneticTree) {A : Fins
       exact (reachable_iff_not hG hm _).1 hy (h (by simpa using hyA))
   -- every taxon not at `w` is in a branch at `w`
   have hcover : ∀ y, T.leaf y ≠ w → ∃ m, T.graph.Adj w m ∧ R w m m (T.leaf y) := fun y hy =>
-    exists_adj_reachable_deleteEdges hG.1 (Ne.symm hy)
+    hG.1.exists_adj_reachable_deleteEdges (Ne.symm hy)
   rcases hT.phylogenetic.degree w with h3 | h1
   · -- three branches
     have hnl : ∀ y, T.leaf y ≠ w := fun y hy => by

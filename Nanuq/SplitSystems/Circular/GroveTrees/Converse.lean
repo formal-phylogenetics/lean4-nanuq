@@ -259,7 +259,7 @@ theorem lower_or_upper (h4 : ∀ h, IsMinusCycle N h → minusCycleSize N h ≤ 
   by_contra hno
   push Not at hno
   have hh₂ := hbig.1.1
-  have hr : h ≠ N.root := reticulation_ne_root hN hh₂
+  have hr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hh₂
   have hlast := hO.target_last hN hBin hLevel hh₂
   set L := GS.lowerSide N h b 1 with hLdef
   have hmemL : ∀ {x : X} {l : Fin 4}, IsAttachment N h x (b l) → (x ∈ L ↔ l.val ≤ 1) := fun hx => by
@@ -315,7 +315,7 @@ theorem lower_or_upper (h4 : ∀ h, IsMinusCycle N h → minusCycleSize N h ≤ 
         rcases (GS.mem_split_iff hBs).1 hUj with h'' | h''
         · exact absurd (h'' ▸ hBT) hno.2.1
         · exact absurd (by rw [h'', compl_compl]; exact hBT) hno.2.2
-    · have hr' : h' ≠ N.root := reticulation_ne_root hN hbig'.1.1
+    · have hr' : h' ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hbig'.1.1
       let c'' : N.ParentChoice := fun v => if hv : v.val = h then ⟨k, hkh.trans hv.symm⟩ else c' v
       have hc'' : (c'' ⟨h, hr⟩).val = k := by simp [c'']
       have hagree : c' ⟨h', hr'⟩ = c'' ⟨h', hr'⟩ := by simp [c'', hh']

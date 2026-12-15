@@ -111,7 +111,7 @@ theorem delSet_eq_insert {h : V} (hr : h ≠ N.root) {c c' : N.ParentChoice}
       · rw [h]
         exact hkt'.symm
       · exact fun h' => h h'.symm
-  · have hv := PhyloNetwork.Level1.target_ne_root hN f.1.1
+  · have hv := hN.target_ne_root f.1.1
     rw [← GS.mem_deletedArcs_congr (v := ⟨_, hv⟩) (hcc' ⟨_, hv⟩ hf) rfl]
     have hk' : f.1.1 ≠ k.1.1 := fun h' => hf (h' ▸ hc ▸ (c ⟨h, hr⟩).property)
     have ht' : f.1.1 ≠ t.1.1 := fun h' => hf (h' ▸ hc' ▸ (c' ⟨h, hr⟩).property)
@@ -130,7 +130,7 @@ theorem isTreeArc_of_target_ne (hN : N.IsPhylogenetic) (hLevel : N.IsLevelOne) {
   have hin : N.graph.indegree (N.graph.target f) ≤ 1 := by
     by_contra hc
     exact hfh (reticulation_unique hN hLevel hbt (by omega) .refl hh₂)
-  exact le_antisymm hin (hN.nonroot_indegree _ (PhyloNetwork.Level1.target_ne_root hN _))
+  exact le_antisymm hin (hN.nonroot_indegree _ (hN.target_ne_root _))
 
 omit [DecidableEq X] in
 /-- A vertex of a cycle of `N⁻` at which a taxon attaches is not `LSA(X)`. -/
@@ -158,7 +158,7 @@ theorem exists_deletion (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : N.
   set S := N.semidirected hN hBin hX
   set L := GS.lowerSide N h b 2 with hLdef
   set U := GS.upperSide N h b 2 with hUdef
-  have hr : h ≠ N.root := reticulation_ne_root hN hh₂
+  have hr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hh₂
   have hrt := GB.isTreeArc_rootTreeArc hN hBin hX
   have hnr : ∀ {f : E}, N.graph.target f = h → f ≠ (rootTreeArc hN hBin hX).1 := by
     rintro f hf rfl

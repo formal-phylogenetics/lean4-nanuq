@@ -605,7 +605,7 @@ omit [Fintype X] [DecidableEq X] hX in
 theorem exists_choice_last (hLevel : N.IsLevelOne) {h : V} (hh₂ : 2 ≤ N.graph.indegree h) {m : ℕ} [NeZero m]
     {b : Fin m → V} {P : Fin m → List (E × V)} {t : Fin m → E} (hO : CycleOrder N h m b P t) :
     (∃ c : N.ParentChoice, t (-1) ∈ N.deletedArcs c) ∧ ∃ c : N.ParentChoice, t (-1) ∉ N.deletedArcs c := by
-  have hr : h ≠ N.root := reticulation_ne_root hN hh₂
+  have hr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hh₂
   have hlast := hO.target_last hN hBin hLevel hh₂
   have hv : N.graph.target (t (-1)) = (⟨h, hr⟩ : {v : V // v ≠ N.root}).val := hlast
   obtain ⟨T, k₁, k₂, pL, pR, C⟩ := exists_blobCycle hN hBin hLevel (v := h) .refl hh₂

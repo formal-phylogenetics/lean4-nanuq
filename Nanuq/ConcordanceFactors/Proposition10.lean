@@ -473,7 +473,7 @@ private theorem P10.eq_of_target_eq_of_isBridge (hN : N.IsPhylogenetic) {e : E} 
   have hr : N.graph.Reaches (N.graph.target e) (N.graph.source f) :=
     (isBridge_iff_reaches hN e).1 he f hfe (by rw [hf]; exact .refl)
   rw [← hf] at hr
-  exact not_reaches_source hN f hr
+  exact hN.not_reaches_target_source f hr
 
 /-- **Two lineages below an arc that dominates them, the only arc into its target, coalesce on it with probability at
 least `1 - e^{-t}`**: the mass of the histories below the arc with their cherry at its top. Two lineages arriving at the
@@ -781,7 +781,7 @@ theorem three_two_treelike_of_length (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
   -- masses, `a` and `b` being exchangeable there, so `s₀` is at most `1/4` below each
   set P₁ := movePair N.leaf a b h with hP₁
   obtain ⟨T, k₁, k₂, pL, pR, C⟩ := exists_blobCycle hN hBin hLevel (v := h) .refl hh₂
-  have hhr : h ≠ N.root := reticulation_ne_root hN hh₂
+  have hhr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hh₂
   have hblock' : ∀ x ∈ s₀.taxa, ∀ y ∈ s₀.taxa, x ≠ y → x ∉ ({a, b} : Finset X) → y ∉ ({a, b} : Finset X) →
       ¬ BlockWalk N h (N.leaf x) (N.leaf y) := fun x hx y hy hxy hxA hyA =>
     hblock x (hs₀q ▸ hx) y (hs₀q ▸ hy) hxy (hnotb x hx hxA) (hnotb y hy hyA)

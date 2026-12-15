@@ -199,7 +199,7 @@ theorem reaches_of_not_isAttachment (hN : N.IsPhylogenetic) (hBin : N.IsBinary) 
     exact hwu (C.top_reaches u hu)
   have hwh : w ≠ h := by
     rintro rfl
-    obtain ⟨x, hx⟩ := exists_leaf_below hN w
+    obtain ⟨x, hx⟩ := RootedNetwork.exists_reaches_leaf hN w
     exact hna ⟨x, Quartet.isAttachment_of_below hN hBin hLevel hh₂ hx⟩
   have hwr : w ≠ N.root := by
     rintro rfl
@@ -227,13 +227,13 @@ theorem reaches_of_not_isAttachment (hN : N.IsPhylogenetic) (hBin : N.IsBinary) 
     have : g₂ ∈ {e | N.graph.source e = w} := by rw [hset]; simp
     exact this
   have hne : ∀ {g : E}, N.graph.source g = w → f₀ ≠ g := fun hg he =>
-    target_ne_source hN f₀ (hft.trans (he ▸ hg).symm)
+    (hN.source_ne_target f₀).symm (hft.trans (he ▸ hg).symm)
   have hexit : ∀ {g : E}, N.graph.source g = w → g ∉ N.graph.blobArcs h → False := by
     intro g hg hgb
     have hgB : N.graph.underlying.IsBridge g := by
       by_contra hnb
       exact hgb ⟨hnb, hg ▸ hw⟩
-    obtain ⟨x, hx⟩ := exists_leaf_below hN (N.graph.target g)
+    obtain ⟨x, hx⟩ := RootedNetwork.exists_reaches_leaf hN (N.graph.target g)
     refine hna ⟨x, Quartet.isAttachment_of_bridge hN (leaf_not_sameBlob hN .refl hh₂ x) hgB hw
       (Or.inl ⟨hg, rfl⟩) (blockWalk_symm ?_)⟩
     exact blockWalk_of_reaches hx fun v hv _ => not_sameBlob_of_reaches_exit hN hgB (hg ▸ hw) hv
@@ -518,8 +518,8 @@ theorem _root_.Nanuq.CycleOrder.segment (hO : CycleOrder N h m b P t) (hN : N.Is
       have heq := eq_of_not_isAttachment hN hBin hLevel hh₂ hzb hsb hna (hO.not_isAttachment_of_mem hsP)
       rw [← heq] at hj
       rcases hj with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-      · exact target_ne_source hN s.1 (h₂.trans h₁.symm)
-      · exact target_ne_source hN s.1 (h₂.trans h₁.symm)
+      · exact (hN.source_ne_target s.1).symm (h₂.trans h₁.symm)
+      · exact (hN.source_ne_target s.1).symm (h₂.trans h₁.symm)
 
 /-- The last arc `t (-1)` enters `h`. -/
 theorem _root_.Nanuq.CycleOrder.target_last (hO : CycleOrder N h m b P t) (hN : N.IsPhylogenetic) (hBin : N.IsBinary)

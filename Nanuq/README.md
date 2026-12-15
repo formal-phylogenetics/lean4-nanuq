@@ -35,7 +35,7 @@ Each module's docstring lists its other declarations.
 
 | Result | Lean | Module |
 | --- | --- | --- |
-| Proposition 9, parts 1 and 3 | [`Nanuq.proposition9`](ConcordanceFactors/Proposition9.lean#L1500) | [`Proposition9`](ConcordanceFactors/Proposition9.lean) |
+| Proposition 9, parts 1 and 3 | [`Nanuq.proposition9`](ConcordanceFactors/Proposition9.lean#L1472) | [`Proposition9`](ConcordanceFactors/Proposition9.lean) |
 | Proposition 9, part 2 | [`Nanuq.proposition9_part2`](ConcordanceFactors/Proposition9Part2.lean#L725) | [`Proposition9Part2`](ConcordanceFactors/Proposition9Part2.lean) |
 | The concordance factors of a 3₂-cycle, the first entry | [`Nanuq.ThreeTwo.nmscCF_N₃_abcd`](ConcordanceFactors/ThreeTwoCycle.lean#L693) | [`ThreeTwoCycle`](ConcordanceFactors/ThreeTwoCycle.lean) |
 | The concordance factors of a 3₂-cycle, the second entry | [`Nanuq.ThreeTwo.nmscCF_N₃_acbd`](ConcordanceFactors/ThreeTwoCycle.lean#L707) | [`ThreeTwoCycle`](ConcordanceFactors/ThreeTwoCycle.lean) |
@@ -116,19 +116,19 @@ Each module's docstring lists its other declarations.
 | Result | Lean | Module |
 | --- | --- | --- |
 | A circular distance determines its circular weighted split system | [`Nanuq.C35.eq_of_splitDist_eq`](SplitsGraphs/Corollary35.lean#L140) | [`Corollary35`](SplitsGraphs/Corollary35.lean) |
-| An edge of a tree of the grove is a cycle edge or a cut edge | [`Nanuq.isCutEdgeOf_or_single`](SplitsGraphs/NetworkSplits.lean#L718) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| A cut split is on every tree of the grove | [`Nanuq.mem_of_isCutSplit`](SplitsGraphs/NetworkSplits.lean#L730) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| A cycle split is not on every tree of the grove | [`Nanuq.exists_not_mem_of_isCycleSplit`](SplitsGraphs/NetworkSplits.lean#L742) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| The edges of 2- and 3-cycles induce only cut edges | [`Nanuq.not_inducesCycleEdge_of_small`](SplitsGraphs/NetworkSplits.lean#L792) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| A k-cycle, k ≥ 4, induces k - 3 cycle edges on any tree of the grove | [`Nanuq.card_inducesCycleEdge`](SplitsGraphs/NetworkSplits.lean#L813) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| Cut splits are the splits of the cut edges of N⁻ | [`Nanuq.isCutSplit_iff`](SplitsGraphs/NetworkSplits.lean#L892) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| Cycle splits and cut splits partition 𝒮(N⁻) | [`Nanuq.isCycleSplit_iff_not_isCutSplit`](SplitsGraphs/NetworkSplits.lean#L902) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| An edge of a tree of the grove is a cycle edge or a cut edge | [`Nanuq.isCutEdgeOf_or_single`](SplitsGraphs/NetworkSplits.lean#L712) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| A cut split is on every tree of the grove | [`Nanuq.mem_of_isCutSplit`](SplitsGraphs/NetworkSplits.lean#L724) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| A cycle split is not on every tree of the grove | [`Nanuq.exists_not_mem_of_isCycleSplit`](SplitsGraphs/NetworkSplits.lean#L736) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| The edges of 2- and 3-cycles induce only cut edges | [`Nanuq.not_inducesCycleEdge_of_small`](SplitsGraphs/NetworkSplits.lean#L786) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| A k-cycle, k ≥ 4, induces k - 3 cycle edges on any tree of the grove | [`Nanuq.card_inducesCycleEdge`](SplitsGraphs/NetworkSplits.lean#L807) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| Cut splits are the splits of the cut edges of N⁻ | [`Nanuq.isCutSplit_iff`](SplitsGraphs/NetworkSplits.lean#L886) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| Cycle splits and cut splits partition 𝒮(N⁻) | [`Nanuq.isCycleSplit_iff_not_isCutSplit`](SplitsGraphs/NetworkSplits.lean#L896) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
 | Lemma 25, its proof | [`Nanuq.groveOf_contractedMinus`](SplitsGraphs/Lemma25.lean#L621) | [`Lemma25`](SplitsGraphs/Lemma25.lean) |
 | Lemma 25 | [`Nanuq.lemma25`](SplitsGraphs/Lemma25.lean#L640) | [`Lemma25`](SplitsGraphs/Lemma25.lean) |
-| Lemma 26 | [`Nanuq.lemma26`](SplitsGraphs/NetworkSplits.lean#L929) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| Lemma 27, only if | [`Nanuq.lemma27_imp`](SplitsGraphs/NetworkSplits.lean#L959) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| Lemma 27, corrected | [`Nanuq.lemma27`](SplitsGraphs/NetworkSplits.lean#L1168) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
-| A cycle split is incompatible with a cycle split of another tree | [`Nanuq.exists_incompatible_of_isCycleSplit`](SplitsGraphs/NetworkSplits.lean#L1208) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| Lemma 26 | [`Nanuq.lemma26`](SplitsGraphs/NetworkSplits.lean#L923) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| Lemma 27, only if | [`Nanuq.lemma27_imp`](SplitsGraphs/NetworkSplits.lean#L953) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| Lemma 27, corrected | [`Nanuq.lemma27`](SplitsGraphs/NetworkSplits.lean#L1162) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
+| A cycle split is incompatible with a cycle split of another tree | [`Nanuq.exists_incompatible_of_isCycleSplit`](SplitsGraphs/NetworkSplits.lean#L1202) | [`NetworkSplits`](SplitsGraphs/NetworkSplits.lean) |
 | Outer-labelled planar splits graphs | [`Nanuq.IsOuterLabelledPlanarSplitsGraph`](SplitsGraphs/PlaneSplitsGraph.lean#L108) | [`PlaneSplitsGraph`](SplitsGraphs/PlaneSplitsGraph.lean) |
 | The blobs of a graph | [`Nanuq.InSameBlob`](SplitsGraphs/PlaneSplitsGraph.lean#L128) | [`PlaneSplitsGraph`](SplitsGraphs/PlaneSplitsGraph.lean) |
 | Properties (1)-(3) of Lemma 28 | [`Nanuq.HasFrontierProperties`](SplitsGraphs/PlaneSplitsGraph.lean#L148) | [`PlaneSplitsGraph`](SplitsGraphs/PlaneSplitsGraph.lean) |
@@ -139,12 +139,12 @@ Each module's docstring lists its other declarations.
 | The minimality of Dress and Huson | [`Nanuq.cna_min_edges`](SplitsGraphs/Proposition30.lean#L1150) | [`Proposition30`](SplitsGraphs/Proposition30.lean) |
 | The tree of blobs of a graph | [`Nanuq.graphTreeOfBlobs`](SplitsGraphs/PlaneSplitsGraph.lean#L136) | [`PlaneSplitsGraph`](SplitsGraphs/PlaneSplitsGraph.lean) |
 | Corollary 31 | [`Nanuq.corollary31`](SplitsGraphs/Corollary31.lean#L195) | [`Corollary31`](SplitsGraphs/Corollary31.lean) |
-| Lemma 32, the splits | [`Nanuq.lemma32_splits`](SplitsGraphs/CycleSplits.lean#L585) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
-| Lemma 32, the blocks | [`Nanuq.lemma32_blocks`](SplitsGraphs/CycleSplits.lean#L614) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
-| Lemma 32, the weights, corrected | [`Nanuq.lemma32_card`](SplitsGraphs/CycleSplits.lean#L669) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
-| Lemma 32, compatibility | [`Nanuq.lemma32_compatible`](SplitsGraphs/CycleSplits.lean#L767) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
-| Lemma 32, the circular ordering | [`Nanuq.lemma32_order`](SplitsGraphs/CycleSplits.lean#L910) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
-| Lemma 32, the counts | [`Nanuq.lemma32_count`](SplitsGraphs/CycleSplits.lean#L1011) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
+| Lemma 32, the splits | [`Nanuq.lemma32_splits`](SplitsGraphs/CycleSplits.lean#L579) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
+| Lemma 32, the blocks | [`Nanuq.lemma32_blocks`](SplitsGraphs/CycleSplits.lean#L608) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
+| Lemma 32, the weights, corrected | [`Nanuq.lemma32_card`](SplitsGraphs/CycleSplits.lean#L663) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
+| Lemma 32, compatibility | [`Nanuq.lemma32_compatible`](SplitsGraphs/CycleSplits.lean#L761) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
+| Lemma 32, the circular ordering | [`Nanuq.lemma32_order`](SplitsGraphs/CycleSplits.lean#L904) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
+| Lemma 32, the counts | [`Nanuq.lemma32_count`](SplitsGraphs/CycleSplits.lean#L1005) | [`CycleSplits`](SplitsGraphs/CycleSplits.lean) |
 | Lemma 33 | [`Nanuq.lemma33`](SplitsGraphs/Lemma33.lean#L1173) | [`Lemma33`](SplitsGraphs/Lemma33.lean) |
 | Lemma 33 as an m-dart | [`Nanuq.lemma33_isDartFrontier`](SplitsGraphs/Lemma33.lean#L1312) | [`Lemma33`](SplitsGraphs/Lemma33.lean) |
 | The frontier of an m-dart | [`Nanuq.IsDartFrontier`](SplitsGraphs/Lemma33.lean#L150) | [`Lemma33`](SplitsGraphs/Lemma33.lean) |

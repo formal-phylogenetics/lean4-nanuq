@@ -234,7 +234,7 @@ theorem walks_cycle_of_mem_deletedArcs (hN : N.IsPhylogenetic) (hBin : N.IsBinar
     subst hgk
     have hk' : k' ∉ N.deletedArcs c := by
       intro hk'
-      have hr := (c ⟨h, reticulation_ne_root hN hh₂⟩).property
+      have hr := (c ⟨h, RootedNetwork.ne_root_of_two_le_indegree hN hh₂⟩).property
       rcases C'.arcs _ hr with h' | h'
       · exact notMem_deletedArcs_choice c _ (h' ▸ hgD)
       · exact notMem_deletedArcs_choice c _ (h' ▸ hk')
@@ -466,7 +466,7 @@ theorem exists_mem_delSetC (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel :
   obtain ⟨g, hgt, hge⟩ := Set.exists_ne_of_one_lt_ncard (show 1 < N.graph.indegree (N.graph.target e.1) by omega) e.1
   have hgt' : N.graph.target g = N.graph.target e.1 := hgt
   have hgD : g ∈ N.deletedArcs c := by
-    refine mem_deletedArcs_of_ne (v := ⟨N.graph.target e.1, target_ne_root_of_isPhylogenetic hN e.1⟩) hgt' ?_
+    refine mem_deletedArcs_of_ne (v := ⟨N.graph.target e.1, hN.target_ne_root e.1⟩) hgt' ?_
     rw [eq_choice_of_notMem_deletedArcs hN heD]
     exact hge
   -- `g` is below `LSA(X)`
@@ -608,7 +608,7 @@ theorem exists_delSetC_subset (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hX : 
         exact ⟨g, hg, fun f hfv _ => absurd ⟨f, hfv⟩ hex⟩
   choose g hg hgD using hloc
   refine ⟨fun v => ⟨g v, hg v⟩, fun f hf => ?_⟩
-  have hne := hf (target_ne_root_of_isPhylogenetic hN f.1)
+  have hne := hf (hN.target_ne_root f.1)
   exact hgD _ f rfl (Ne.symm hne)
 
 end Contracted

@@ -224,7 +224,7 @@ theorem half_le_cherryMass_two_reticulation (hN : N.IsPhylogenetic) (hθ : N.IsM
     refine (hmemD₀ _).2 ⟨fun heq => ?_, hr.tail ⟨f, rfl, rfl⟩⟩
     exact hne' (eq_of_reaches_of_reaches hN.acyclic (heq ▸ PhyloNetwork.Level1.reaches_of_arc N f) hr)
   have hch : ∀ f, N.graph.source f = h → N.graph.target f ∈ D₀ := fun f hf => by
-    refine (hmemD₀ _).2 ⟨fun heq => source_ne_target hN f (hf.trans heq.symm), ?_⟩
+    refine (hmemD₀ _).2 ⟨fun heq => hN.source_ne_target f (hf.trans heq.symm), ?_⟩
     rw [← hf]
     exact PhyloNetwork.Level1.reaches_of_arc N f
   have hhD₀ : h ∉ D₀ := fun hm => ((hmemD₀ _).1 hm).1 rfl
@@ -274,7 +274,7 @@ theorem half_le_cherryMass_two_reticulation (hN : N.IsPhylogenetic) (hθ : N.IsM
   -- what is lifted, from a forest on one parent
   have hsrcD : ∀ {k : E}, N.graph.target k = h → N.graph.source k ∉ insert h D₀ := fun hkt => by
     rw [← hDeq, mem_atOrBelow]
-    exact fun hc' => PhyloNetwork.Level1.not_reaches_source hN _ (hkt ▸ hc')
+    exact fun hc' => hN.not_reaches_target_source _ (hkt ▸ hc')
   have hliftAt : ∀ {k : E} (G : Finset (Finset X)) (T : E → Finset (Finset X)), N.graph.target k = h → T k = G →
       (∀ f, N.graph.target f = h → f ≠ k → T f = ∅) → ∀ w,
       liftSet N (insert h D₀) (placeInj q P) (ow (arcsInto N h) top T) w =
@@ -681,7 +681,7 @@ theorem one_sixth_le_nmscCF (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel 
   obtain ⟨eh, hehs, hehu, hehb⟩ := exists_child_arc hN hBin hLevel (v := h) .refl hh₂
   have haq : a ∈ s.taxa := s.subset_taxa hA (by simp)
   have hbq : b ∈ s.taxa := s.subset_taxa hA (by simp)
-  have hhr : h ≠ N.root := reticulation_ne_root hN hh₂
+  have hhr : h ≠ N.root := RootedNetwork.ne_root_of_two_le_indegree hN hh₂
   have hleaf : ∀ z, N.leaf z ≠ h := by
     rintro z rfl
     rw [hN.leaf_indegree] at hh₂

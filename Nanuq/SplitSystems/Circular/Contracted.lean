@@ -141,7 +141,7 @@ theorem nodeDegree_tildeGraph_le (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hL
       · exact hsmall h' hQ h3 (by rw [← show N.graph.target f = v from ht]; exact h₂)
     have hno : ∀ f : TildeE N univ, ¬ (N.graph.source f.1 ∈ ({v} : Set V) ∧ N.graph.target f.1 ∈ ({v} : Set V)) := by
       rintro f ⟨hs, ht⟩
-      exact target_ne_source hN f.1 ((Set.mem_singleton_iff.1 ht).trans (Set.mem_singleton_iff.1 hs).symm)
+      exact (hN.source_ne_target f.1).symm ((Set.mem_singleton_iff.1 ht).trans (Set.mem_singleton_iff.1 hs).symm)
     obtain ⟨hnd, hend⟩ := hcls {v} rfl hS hno
     rw [hnd]
     calc A.ncard = ((fun f : TildeE N univ => f.1) '' A).ncard :=

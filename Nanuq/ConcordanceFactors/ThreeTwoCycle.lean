@@ -97,7 +97,7 @@ theorem stepOf_eq_cherryMass (hN : N.IsPhylogenetic) (hθ : N.IsNormalized θ) (
     {F G : Finset (Finset X)} (hF : IsGoodForest F) (hG : IsGoodForest G)
     (hdisj : Disjoint (lineages F) (lineages G)) (r : QuartetTree X) :
     stepOf N θ ρ u F (fun t => rootMass r (t e ∪ G)) = cherryMass N θ ρ (twoInj N u F G) r := by
-  have hur : u ≠ N.root := fun h => target_ne_root hN e (ht.trans h)
+  have hur : u ≠ N.root := fun h => hN.target_ne_root e (ht.trans h)
   have hinj := validInj_twoInj (N := N) hur hF hG hdisj
   set D : Finset V := (univ.erase N.root).erase u with hD
   have hmemD : ∀ x, x ∈ D ↔ x ≠ u ∧ x ≠ N.root := fun x => by simp [hD]
@@ -106,12 +106,12 @@ theorem stepOf_eq_cherryMass (hN : N.IsPhylogenetic) (hθ : N.IsNormalized θ) (
   have hdown : DownClosed N D := by
     intro f hf
     rw [hmemD] at hf ⊢
-    refine ⟨fun h => ?_, target_ne_root hN f⟩
+    refine ⟨fun h => ?_, hN.target_ne_root f⟩
     have := hu f h
     rw [this, hs] at hf
     exact hf.2 rfl
   have hch : ∀ f, N.graph.source f = u → N.graph.target f ∈ D := fun f hf =>
-    (hmemD _).2 ⟨hup f hf, target_ne_root hN f⟩
+    (hmemD _).2 ⟨hup f hf, hN.target_ne_root f⟩
   rw [cherryMass_eq_sum_rootMass]
   have hmean := meanOn_of_forall_ne (N := N) (θ := θ) (ρ := ρ) hN (twoInj N u F G) (D := insert u D)
     (fun x => by
@@ -164,7 +164,7 @@ theorem stepOf_eq_cherryMass (hN : N.IsPhylogenetic) (hθ : N.IsNormalized θ) (
           exact hAf
         · have hnot : f ∉ arcsInto N u := fun h => hfe (hu f (mem_arcsInto.1 h))
           rw [ow_of_notMem hnot] at hAf
-          have hft : N.graph.target f ∈ D := (hmemD _).2 ⟨fun h => hnot (mem_arcsInto.2 h), target_ne_root hN f⟩
+          have hft : N.graph.target f ∈ D := (hmemD _).2 ⟨fun h => hnot (mem_arcsInto.2 h), hN.target_ne_root f⟩
           rw [htop f hft] at hAf
           simp at hAf
       · intro hA
@@ -184,7 +184,7 @@ theorem stepOf_three (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ : 0 ≤ 
     (hs : N.graph.source e = N.root) (ht : N.graph.target e = u) (hu : ∀ f, N.graph.target f = u → f = e)
     {Y : Finset X} (hY : #Y = 4) {x : X} (hx : x ∈ Y) {r : QuartetTree X} (hr : r ∈ treesOn Y) :
     stepOf N θ ρ u ((Y.erase x).image fun z => ({z} : Finset X)) (fun t => rootMass r (t e ∪ {{x}})) = 1 / 3 := by
-  have hur : u ≠ N.root := fun h => target_ne_root hN e (ht.trans h)
+  have hur : u ≠ N.root := fun h => hN.target_ne_root e (ht.trans h)
   have hdisj : Disjoint (lineages ((Y.erase x).image fun z => ({z} : Finset X))) (lineages {{x}}) := by
     rw [lineages_image_singleton]
     have : lineages ({{x}} : Finset (Finset X)) = {x} := by simp [lineages]
@@ -232,7 +232,7 @@ theorem stepOf_cherry (hN : N.IsPhylogenetic) (hθ : N.IsMetric θ) (hρ : 0 ≤
     (hdisj : Disjoint (lineages F) (lineages G)) {C : Finset X} (hC : C ∈ F) (hC2 : #C = 2)
     {r : QuartetTree X} (hCr : C ⊆ r.taxa) :
     stepOf N θ ρ u F (fun t => rootMass r (t e ∪ G)) = if C ∈ r.val then 1 else 0 := by
-  have hur : u ≠ N.root := fun h => target_ne_root hN e (ht.trans h)
+  have hur : u ≠ N.root := fun h => hN.target_ne_root e (ht.trans h)
   rw [stepOf_eq_cherryMass hN hθ.isNormalized hρ.1 hs ht hu hF hG hdisj]
   exact cherryMass_of_mem hN hθ hρ (validInj_twoInj hur hF hG hdisj) (v := u) (by rwa [twoInj_left]) hC2 hCr
 
@@ -438,7 +438,7 @@ theorem κv_both_u (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : Q
       (((univ : Finset (Fin 4)).erase 3).image fun z => ({z} : Finset (Fin 4))) := by decide
   rw [e]
   exact stepOf_three isPhylogenetic_N₃ hθ hρ (e := E₃.ru) rfl rfl (fun f => target₃_u) (Y := univ) rfl (mem_univ 3)
-    (by rw [mem_treesOn, taxa_eq_univ])
+    (by rw [mem_treesOn, QuartetTree.taxa_eq_univ (Fintype.card_fin 4)])
 
 /-- Both lineages `a`, `b` at `v`, uncoalesced. -/
 theorem κv_both_v (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : QuartetTree (Fin 4))
@@ -454,7 +454,7 @@ theorem κv_both_v (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : Q
       (((univ : Finset (Fin 4)).erase 2).image fun z => ({z} : Finset (Fin 4))) := by decide
   rw [e]
   exact stepOf_three isPhylogenetic_N₃ hθ hρ (e := E₃.rv) rfl rfl (fun f => target₃_v) (Y := univ) rfl (mem_univ 2)
-    (by rw [mem_treesOn, taxa_eq_univ])
+    (by rw [mem_treesOn, QuartetTree.taxa_eq_univ (Fintype.card_fin 4)])
 
 /-- The chain at `u` when it has only the lineage of `c`, from the top of `rv`. -/
 private theorem κu_after_v (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ) (r : QuartetTree (Fin 4))
@@ -471,7 +471,7 @@ theorem κv_cherry_u (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r :
     (by rw [roots_singleton_singleton]; simp), κu_eq, ow_v_c, ow_v_uh, ow_v_rv, hc, h₁]
   exact stepOf_cherry isPhylogenetic_N₃ hθ hρ (e := E₃.ru) rfl rfl (fun f => target₃_u)
     (by unfold IsGoodForest IsForest IsBinaryForest; decide) isGoodForest_d (by decide) (by decide) (by decide)
-    (by rw [taxa_eq_univ]; exact subset_univ _)
+    (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]; exact subset_univ _)
 
 /-- `a`, `b` coalesced, at `v`. -/
 theorem κv_cherry_v (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : QuartetTree (Fin 4))
@@ -481,12 +481,12 @@ theorem κv_cherry_v (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r :
   simp only [κu_after_v hθ hρ.1 r top hc h₁]
   exact stepOf_cherry isPhylogenetic_N₃ hθ hρ (e := E₃.rv) rfl rfl (fun f => target₃_v)
     (by unfold IsGoodForest IsForest IsBinaryForest; decide) isGoodForest_c (by decide) (by decide) (by decide)
-    (by rw [taxa_eq_univ]; exact subset_univ _)
+    (by rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]; exact subset_univ _)
 
 theorem mem_val_compl (r : QuartetTree (Fin 4)) {B C : Finset (Fin 4)} (h : univ \ B = C) (hB : B ∈ r.val) :
     C ∈ r.val := by
   have := r.sdiff_mem hB
-  rwa [taxa_eq_univ, h] at this
+  rwa [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), h] at this
 
 /-- The product of the exponentials of the two arcs at the root: the length of the edge `u v` of the unrooted network.
 -/
@@ -507,12 +507,12 @@ private theorem split_value (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 
       xu * xv * (1 / 3) + (1 - xu * xv) * if C ∈ r.val then 1 else 0 := by
   have hN := isPhylogenetic_N₃
   have htaxa : ∀ D : Finset (Fin 4), D ⊆ r.taxa := fun D => by
-    rw [taxa_eq_univ]
+    rw [QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]
     exact subset_univ _
   have hiff : C' ∈ r.val ↔ C ∈ r.val := by
     refine ⟨mem_val_compl r ?_, mem_val_compl r hCC⟩
     rw [← hCC, sdiff_sdiff_right_self, univ_inter]
-  rw [hS, rootMass_singletons hN hθ hρ (q := univ) rfl (by rw [mem_treesOn, taxa_eq_univ]),
+  rw [hS, rootMass_singletons hN hθ hρ (q := univ) rfl (by rw [mem_treesOn, QuartetTree.taxa_eq_univ (Fintype.card_fin 4)]),
     rootMass_of_mem hN hθ hρ hg₁ (C := C) (mem_union_left _ (mem_insert_self _ _)) hC2 (htaxa _),
     rootMass_of_mem hN hθ hρ hg₂ (C := C') (mem_union_right _ (mem_insert_self _ _)) hC'2 (htaxa _),
     rootMass_of_mem hN hθ hρ hg₃ (C := C) (mem_union_left _ (mem_insert_self _ _)) hC2 (htaxa _)]
@@ -664,7 +664,7 @@ theorem nmscCF_N₃ (hθ : N₃.IsMetric θ) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (r : 
               if ({0, 1} : Finset (Fin 4)) ∈ r.val then 1 else 0))) +
       (1 - Real.exp (-θ.length .hw)) * if ({0, 1} : Finset (Fin 4)) ∈ r.val then 1 else 0 := by
   have hN := isPhylogenetic_N₃
-  rw [nmscCF_eq_cherryMass hN hθ hρ r, taxa_eq_univ, cherryMass_eq_sum_rootMass]
+  rw [nmscCF_eq_cherryMass hN hθ hρ r, QuartetTree.taxa_eq_univ (Fintype.card_fin 4), cherryMass_eq_sum_rootMass]
   have hmean := meanOn_of_forall_ne (N := N₃) (θ := θ) (ρ := ρ) hN inj₃
     (D := insert V₃.u (insert V₃.v (insert V₃.h (insert V₃.w {V₃.a, V₃.b, V₃.c, V₃.d})))) (fun y => by
       cases y <;> decide) (φ₃ r)
@@ -823,7 +823,7 @@ theorem hasCutSplit_N₃ : N₃.HasCutSplit (({0, 1} : Finset (Fin 4)) : Set (Fi
 theorem inducedCutSplit_N₃ : InducedCutSplit N₃ abcd := by
   refine ⟨{0, 1}, by simp [abcd], ?_⟩
   have := (hasCutSplit_iff_hasCutSplitOn_univ isPhylogenetic_N₃ _).1 hasCutSplit_N₃
-  rwa [taxa_eq_univ, coe_univ]
+  rwa [QuartetTree.taxa_eq_univ (Fintype.card_fin 4), coe_univ]
 
 /-- An arc into the reticulation is on the cycle. -/
 theorem not_isBridge_uh : ¬ N₃.graph.underlying.IsBridge .uh := by
@@ -1011,11 +1011,11 @@ theorem quartet_cases (r : QuartetTree (Fin 4)) : r = abcd ∨ r = acbd ∨ r = 
     revert this
     decide
   have hsub : ({abcd, acbd, adbc} : Finset (QuartetTree (Fin 4))) ⊆ treesOn univ := fun s _ =>
-    mem_treesOn.2 (taxa_eq_univ s)
+    mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) s)
   have hcard : #({abcd, acbd, adbc} : Finset (QuartetTree (Fin 4))) = 3 := by
     rw [card_insert_of_notMem (by simp [hne₁, hne₂]), card_pair hne₃]
   have heq := eq_of_subset_of_card_le hsub (by rw [hcard, card_treesOn (by decide)])
-  have hr : r ∈ treesOn (univ : Finset (Fin 4)) := mem_treesOn.2 (taxa_eq_univ r)
+  have hr : r ∈ treesOn (univ : Finset (Fin 4)) := mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) r)
   rw [← heq] at hr
   simpa using hr
 
@@ -1064,7 +1064,7 @@ theorem not_noCentroidCF_metric₃ : ¬ Tinnik.NoCentroidCF (nmscCF N₃ metric�
 theorem isTreelike_N₃ {q : Finset (Fin 4)} (hq : #q = 4) : IsTreelike N₃ q := by
   have hu : q = univ := eq_univ_of_card q (by simpa using hq)
   subst hu
-  exact ⟨abcd, mem_treesOn.2 (taxa_eq_univ _), inducedCutSplit_N₃⟩
+  exact ⟨abcd, mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _), inducedCutSplit_N₃⟩
 
 /-- On the network the class of the four taxa is the tree `ab|cd`; by the concordance factors (`cfClass_metric₃`), it is
 the star tree. The law of the counts depends only on the concordance factors, and the network with its taxa relabelled
@@ -1072,12 +1072,12 @@ has the same ones and another class, so no function of the counts returns the cl
 formalized. -/
 theorem networkClass_N₃ : networkClass N₃ univ = .tree abcd := by
   have hex : ∃ s ∈ treesOn (univ : Finset (Fin 4)), InducedCutSplit N₃ s :=
-    ⟨abcd, mem_treesOn.2 (taxa_eq_univ _), inducedCutSplit_N₃⟩
+    ⟨abcd, mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _), inducedCutSplit_N₃⟩
   unfold networkClass
   rw [dite_eq_left hex]
   congr 1
   exact External.Allman2023.inducedCutSplit_unique isPhylogenetic_N₃ hex.choose_spec.2 inducedCutSplit_N₃
-    ((taxa_eq_univ _).trans (taxa_eq_univ _).symm)
+    ((QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).trans (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _).symm)
 
 theorem cfClass_metric₃ : cfClass (nmscCF N₃ metric₃ 0) univ = .star :=
   cfClass_eq_star fun r _ => centroid_N₃ r
@@ -1135,7 +1135,7 @@ theorem theorem36_N₃ {θ : MetricData E₃} (hθ : N₃.IsMetric θ) (hx : Rea
           nanuqDistance (classify mlT mlC (α m) β (quartetCount unroot ω)) = networkDistance N₃)
           Filter.atTop (nhds 1) := by
   have hstrict := isT1Strict_N₃ hθ hx
-  have hmem : abcd ∈ treesOn (univ : Finset (Fin 4)) := mem_treesOn.2 (taxa_eq_univ _)
+  have hmem : abcd ∈ treesOn (univ : Finset (Fin 4)) := mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _)
   refine theorem36 isPhylogenetic_N₃ isBinary_N₃ isLevelOne_N₃ hθ (fun q hq _ => ?_) (fun q hq hall => ?_)
   · have hu : q = univ := eq_univ_of_card q (by simpa using hq)
     subst hu
@@ -1144,7 +1144,7 @@ theorem theorem36_N₃ {θ : MetricData E₃} (hθ : N₃.IsMetric θ) (hx : Rea
     subst hu
     obtain ⟨r₁, r₂, -, ha⟩ := QuartetTests.QuartetTree.exists_alternatives abcd
     have hr : r₁ ∈ abcd.alternatives := by rw [ha]; simp
-    exact (hstrict.1 r₁ hr).ne ((hall r₁ (mem_treesOn.2 (taxa_eq_univ _))).trans (hall abcd hmem).symm)
+    exact (hstrict.1 r₁ hr).ne ((hall r₁ (mem_treesOn.2 (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) _))).trans (hall abcd hmem).symm)
 
 /-! ### "May or may not be tree-like" -/
 
@@ -1207,7 +1207,7 @@ theorem exists_not_isT3Null_N₃ : ∃ θ : MetricData E₃, N₃.IsMetric θ �
     revert this
     decide
   have halt : ∀ {u v : QuartetTree (Fin 4)}, u ≠ v → v ∈ u.alternatives := fun {u v} huv =>
-    QuartetTree.mem_alternatives.2 ⟨(taxa_eq_univ v).trans (taxa_eq_univ u).symm, huv.symm⟩
+    QuartetTree.mem_alternatives.2 ⟨(QuartetTree.taxa_eq_univ (Fintype.card_fin 4) v).trans (QuartetTree.taxa_eq_univ (Fintype.card_fin 4) u).symm, huv.symm⟩
   refine ⟨metricOff, hθ, ?_⟩
   rintro ⟨s, -, hle, heq⟩
   rcases quartet_cases s with rfl | rfl | rfl

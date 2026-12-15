@@ -78,7 +78,7 @@ end Splits
 theorem notMem_deletedArcs_of_indegree (hN : N.IsPhylogenetic) (c : N.ParentChoice) {f : E}
     (hf : N.graph.indegree (N.graph.target f) ≤ 1) : f ∉ N.deletedArcs c := by
   intro hd
-  have hv := PhyloNetwork.Level1.target_ne_root hN f
+  have hv := hN.target_ne_root f
   exact hd hv (eq_of_indegree_le_one hN hf (c ⟨_, hv⟩).property)
 
 /-- A bridge is the only arc entering its target. -/
@@ -212,12 +212,12 @@ theorem mem_splitsOf_treeOfBlobs_iff (hN : N.IsPhylogenetic) (c : N.ParentChoice
         N.graph.source e ∉ S' → ∀ x : X, N.leaf x ∈ S' ↔ N.graph.Reaches (N.graph.target e) (N.leaf x) := by
       intro S' hS' ht hs x
       exact ⟨fun hx => reaches_of_mem_cut hS' (root_notMem_of_cut hN hS' hs) hx (hN.root_reaches _),
-        fun hx => mem_of_reaches_of_cut hS' hs ht hx⟩
+        fun hx => DirectedMultigraph.mem_of_reaches_of_cut hS' hs hx ht⟩
     have hcl := displayedCluster_target_of_isBridge hN c (f := e) he
     have hmem : N.displayedCluster c (N.graph.target e) ∈ s.val := by
       rcases (hS e).2 rfl with ⟨hs, ht⟩ | ⟨ht, hs⟩
       · -- the source is in `S`: the taxa below `e` are those of `Aᶜ`
-        have hS' : ∀ f, N.graph.Crosses f Sᶜ ↔ f = e := fun f => (crosses_compl_iff f S).trans (hS f)
+        have hS' : ∀ f, N.graph.Crosses f Sᶜ ↔ f = e := fun f => (N.graph.crosses_compl f S).trans (hS f)
         have hh := hside hS' ht (not_not.2 hs)
         have : N.displayedCluster c (N.graph.target e) = Aᶜ := by
           rw [hcl]
@@ -490,7 +490,7 @@ theorem eq_of_notMem_blobArcs (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLeve
     rw [hI, Set.ncard_union_eq _ (Set.toFinite _) (Set.toFinite _)]
     · rfl
     · refine Set.disjoint_left.2 fun e he he' => ?_
-      exact target_ne_source hN e (he.trans he'.symm)
+      exact (hN.source_ne_target e).symm (he.trans he'.symm)
   have hle : N.graph.indegree w + N.graph.outdegree w ≤ 3 := by
     have hwl : N.graph.outdegree w ≠ 0 := fun h0 => by
       obtain ⟨x, rfl⟩ := (hN.leaves w).1 h0
@@ -532,7 +532,7 @@ theorem sameBlock_of_isAttachment (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (h
     (hinc (hck.imp (fun h => ⟨h.1, trivial⟩) (fun h => ⟨h.1, trivial⟩)))
     (hinc (hck'.imp (fun h => ⟨h.1, trivial⟩) (fun h => ⟨h.1, trivial⟩))) (hkb hk) (hkb hk')
   subst hkk
-  have hst := fun h' : N.graph.source k = N.graph.target k => target_ne_source hN k h'.symm
+  have hst := fun h' : N.graph.source k = N.graph.target k => (hN.source_ne_target k).symm h'.symm
   show BlockWalk N h (N.leaf x) (N.leaf y)
   rcases hck with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rcases hck' with ⟨h₃, h₄⟩ | ⟨h₃, h₄⟩
   · exact blockWalk_trans h₂ (blockWalk_symm h₄)

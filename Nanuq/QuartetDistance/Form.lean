@@ -1112,7 +1112,7 @@ theorem not_groveDisplays_of_cycle (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (
   have hA := hN.acyclic
   have F := D.frame
   have C := F.cycle
-  obtain ⟨h₀₂, h₀₁, h₀₃, h₂₁, h₂₃, h₁₃⟩ := ne_of_card_four hc
+  obtain ⟨h₀₂, h₀₁, h₀₃, h₂₁, h₂₃, h₁₃⟩ := Finset.ne_of_card_four hc
   have hy0 : y 0 = a := D.y_zero
   have hbne : ∀ {i j : Fin 4}, i ≠ j → b i ≠ b j := fun hij he => hij (D.gaps.inj he)
   have ht : (quartetTree (y 0) (y 2) (y 1) (y 3) hc).taxa = q := by
@@ -1157,7 +1157,7 @@ theorem not_groveDisplays_of_cycle (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (
       have k₃ := key (y 3)
       refine ⟨by grind, by grind, by grind, by grind⟩
   rintro ⟨D', hD', hun, e, hse⟩
-  obtain ⟨g, hg, hgt⟩ := hD'.parent h (reticulation_ne_root hN F.two_le)
+  obtain ⟨g, hg, hgt⟩ := hD'.parent h (RootedNetwork.ne_root_of_two_le_indegree hN F.two_le)
   have ht₁₂ : N.graph.target k₁ = N.graph.target k₂ := C.target₁.trans C.target₂.symm
   have hne' : ∀ i : Fin 4, i ≠ 0 → y i ≠ a := fun i hi he => hi (D.y_inj (he.trans hy0.symm))
   have hq' : ∀ i, y i ∈ q := D.y_mem
