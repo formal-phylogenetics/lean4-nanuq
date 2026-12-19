@@ -37,18 +37,13 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-! ### Splits -/
 
-/-- A split `A|B = B|A` of the taxa: the unordered pair of its two sides, which are nonempty and complementary. -/
-def IsSplit (s : Finset (Finset X)) : Prop :=
-  ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ s = {A, Aᶜ}
+/-- A split `A|B = B|A` of the taxa: the unordered pair of its two sides, which are nonempty and complementary. It
+is the root library's `Phylogenetics.IsSplit`. -/
+abbrev IsSplit (s : Finset (Finset X)) : Prop :=
+  Phylogenetics.IsSplit s
 
-/-- A split is a split in the sense of the root library, `Phylogenetics.IsSplit`. -/
-theorem isSplit_iff {s : Finset (Finset X)} : IsSplit s ↔ Phylogenetics.IsSplit s :=
-  Iff.rfl
-
-/-- The splits of `X`, the set `(X)` of the paper (line 901). -/
-abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
-
-instance : Fintype (Split X) := Fintype.ofFinite _
+/-- The splits of `X`, the set `(X)` of the paper (line 901): the root library's `Phylogenetics.Split`. -/
+abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := Phylogenetics.Split X
 
 /-- The split `s` separates `x` and `y`: "splits `A|B`, with `x ∈ A` and `y ∈ B`" (line 927). -/
 def Split.Separates (s : Split X) (x y : X) : Prop := ∃ A ∈ s.val, x ∈ A ∧ y ∉ A

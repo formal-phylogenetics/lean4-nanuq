@@ -29,7 +29,7 @@ Each module's docstring lists its other declarations.
 | --- | --- | --- |
 | Definition 4 | [`Nanuq.Quartet.IsMinusArc`](Networks/QuartetNetwork.lean#L60) | [`QuartetNetwork`](Networks/QuartetNetwork.lean) |
 | Definition 5, the arcs of the treks (trekArcs) | [`Nanuq.Quartet.trekArcs`](Networks/QuartetNetwork.lean#L86) | [`QuartetNetwork`](Networks/QuartetNetwork.lean) |
-| Definition 5, on N⁻ of Allman et al. 2023 (sTrekEdges) | [`Nanuq.Quartet.sTrekEdges`](Networks/Semidirected.lean#L65) | [`Semidirected`](Networks/Semidirected.lean) |
+| Definition 5, on N⁻ of Allman et al. 2023 (sTrekEdges) | [`Nanuq.Quartet.sTrekEdges`](Networks/Semidirected.lean#L62) | [`Semidirected`](Networks/Semidirected.lean) |
 
 ### [`ConcordanceFactors/`](ConcordanceFactors): concordance factors and the `3₂`-cycles (lines 574-885)
 
@@ -56,19 +56,19 @@ Each module's docstring lists its other declarations.
 
 | Result | Lean | Module |
 | --- | --- | --- |
-| Definition 11, for a given ordering | [`Nanuq.IsCircularOrdering`](SplitSystems/Splits.lean#L76) | [`Splits`](SplitSystems/Splits.lean) |
-| Definition 11 | [`Nanuq.IsCircular`](SplitSystems/Splits.lean#L81) | [`Splits`](SplitSystems/Splits.lean) |
-| A cyclic permutation of a circular ordering | [`Nanuq.isCircularOrdering_rotate`](SplitSystems/Splits.lean#L204) | [`Splits`](SplitSystems/Splits.lean) |
-| The inversion of a circular ordering | [`Nanuq.isCircularOrdering_reverse`](SplitSystems/Splits.lean#L232) | [`Splits`](SplitSystems/Splits.lean) |
-| The splits of a tree are circular | [`Nanuq.isCircular_splitsOf`](SplitSystems/Splits.lean#L261) | [`Splits`](SplitSystems/Splits.lean) |
-| Weighted split systems | [`Nanuq.IsWeightedSplitSystem`](SplitSystems/Splits.lean#L87) | [`Splits`](SplitSystems/Splits.lean) |
-| The distance of a weighted split system | [`Nanuq.splitDist`](SplitSystems/Splits.lean#L91) | [`Splits`](SplitSystems/Splits.lean) |
-| The support of a weighted split system | [`Nanuq.splitSupport`](SplitSystems/Splits.lean#L96) | [`Splits`](SplitSystems/Splits.lean) |
-| d_ω is nonnegative | [`Nanuq.splitDist_nonneg`](SplitSystems/Splits.lean#L310) | [`Splits`](SplitSystems/Splits.lean) |
-| d_ω(x, x) = 0 | [`Nanuq.splitDist_self`](SplitSystems/Splits.lean#L314) | [`Splits`](SplitSystems/Splits.lean) |
-| d_ω is symmetric | [`Nanuq.splitDist_comm`](SplitSystems/Splits.lean#L319) | [`Splits`](SplitSystems/Splits.lean) |
-| Definition 12, weighted split systems | [`Nanuq.IsCircularWeighted`](SplitSystems/Splits.lean#L100) | [`Splits`](SplitSystems/Splits.lean) |
-| Definition 12, distances | [`Nanuq.IsCircularDistance`](SplitSystems/Splits.lean#L104) | [`Splits`](SplitSystems/Splits.lean) |
+| Definition 11, for a given ordering | [`Nanuq.IsCircularOrdering`](SplitSystems/Splits.lean#L71) | [`Splits`](SplitSystems/Splits.lean) |
+| Definition 11 | [`Nanuq.IsCircular`](SplitSystems/Splits.lean#L76) | [`Splits`](SplitSystems/Splits.lean) |
+| A cyclic permutation of a circular ordering | [`Nanuq.isCircularOrdering_rotate`](SplitSystems/Splits.lean#L199) | [`Splits`](SplitSystems/Splits.lean) |
+| The inversion of a circular ordering | [`Nanuq.isCircularOrdering_reverse`](SplitSystems/Splits.lean#L227) | [`Splits`](SplitSystems/Splits.lean) |
+| The splits of a tree are circular | [`Nanuq.isCircular_splitsOf`](SplitSystems/Splits.lean#L256) | [`Splits`](SplitSystems/Splits.lean) |
+| Weighted split systems | [`Nanuq.IsWeightedSplitSystem`](SplitSystems/Splits.lean#L82) | [`Splits`](SplitSystems/Splits.lean) |
+| The distance of a weighted split system | [`Nanuq.splitDist`](SplitSystems/Splits.lean#L86) | [`Splits`](SplitSystems/Splits.lean) |
+| The support of a weighted split system | [`Nanuq.splitSupport`](SplitSystems/Splits.lean#L91) | [`Splits`](SplitSystems/Splits.lean) |
+| d_ω is nonnegative | [`Nanuq.splitDist_nonneg`](SplitSystems/Splits.lean#L305) | [`Splits`](SplitSystems/Splits.lean) |
+| d_ω(x, x) = 0 | [`Nanuq.splitDist_self`](SplitSystems/Splits.lean#L309) | [`Splits`](SplitSystems/Splits.lean) |
+| d_ω is symmetric | [`Nanuq.splitDist_comm`](SplitSystems/Splits.lean#L314) | [`Splits`](SplitSystems/Splits.lean) |
+| Definition 12, weighted split systems | [`Nanuq.IsCircularWeighted`](SplitSystems/Splits.lean#L95) | [`Splits`](SplitSystems/Splits.lean) |
+| Definition 12, distances | [`Nanuq.IsCircularDistance`](SplitSystems/Splits.lean#L99) | [`Splits`](SplitSystems/Splits.lean) |
 | Definition 13, as printed | [`Nanuq.IsDisplayedTree`](SplitSystems/Grove.lean#L59) | [`Grove`](SplitSystems/Grove.lean) |
 | Definition 13 | [`Nanuq.grove`](SplitSystems/Grove.lean#L83) | [`Grove`](SplitSystems/Grove.lean) |
 | The grove is a proper part of the trees of N^u | [`Nanuq.grove_ssubset_containedTrees`](SplitSystems/Circular/GroveTrees.lean#L60) | [`GroveTrees`](SplitSystems/Circular/GroveTrees.lean) |
@@ -76,7 +76,7 @@ Each module's docstring lists its other declarations.
 | The size of the grove | [`Nanuq.card_grove`](SplitSystems/Grove.lean#L117) | [`Grove`](SplitSystems/Grove.lean) |
 | Definition 14, the splits | [`Nanuq.minusSplits`](SplitSystems/Grove.lean#L130) | [`Grove`](SplitSystems/Grove.lean) |
 | Definition 14, the weighted split systems | [`Nanuq.IsMinusWeighting`](SplitSystems/Grove.lean#L134) | [`Grove`](SplitSystems/Grove.lean) |
-| Theorem 15 (Gambette et al. 2012, Theorem 2) | [`External.Gambette2012.theorem2`](External/Gambette2012/Theorem2.lean#L537) | [`Theorem2`](External/Gambette2012/Theorem2.lean) |
+| Theorem 15 (Gambette et al. 2012, Theorem 2) | [`External.Gambette2012.theorem2`](External/Gambette2012/Theorem2.lean#L538) | [`Theorem2`](External/Gambette2012/Theorem2.lean) |
 | 𝒮(N⁻) ⊆ 𝒮(N^u) | [`Nanuq.minusSplits_subset_minusUnderlying`](SplitSystems/Circular.lean#L256) | [`Circular`](SplitSystems/Circular.lean) |
 | Corollary 16 | [`Nanuq.corollary16`](SplitSystems/Circular.lean#L294) | [`Circular`](SplitSystems/Circular.lean) |
 | The undirected edges of a cycle | [`Nanuq.card_cycle_undirected`](SplitSystems/GroveBridge.lean#L1060) | [`GroveBridge`](SplitSystems/GroveBridge.lean) |

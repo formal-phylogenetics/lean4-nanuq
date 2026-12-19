@@ -23,8 +23,8 @@ namespace Nanuq
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- The splits of `X` (line 901) are the splits of Gambette et al.: both are the unordered pairs `{A, Aᶜ}` of two
-nonempty complementary sets of taxa. -/
+/-- The splits of `X` (line 901) are the splits of Gambette et al.: both are the root library's `Phylogenetics.Split`,
+the unordered pairs `{A, Aᶜ}` of two nonempty complementary sets of taxa. -/
 def splitToGambette : Split X ≃ External.Gambette2012.Split X where
   toFun s := ⟨s.1, s.2⟩
   invFun s := ⟨s.1, s.2⟩

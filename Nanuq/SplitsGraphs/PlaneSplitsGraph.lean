@@ -59,7 +59,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {W : Type*}
 /-! ### The splits of Huson, Rupp and Scornavacca -/
 
 /-- The splits of `X` (lines 899-900) are the splits of Huson, Rupp and Scornavacca (Definition 5.2.1): both are the
-unordered pairs `{A, Aᶜ}` of two nonempty complementary sets of taxa. -/
+root library's `Phylogenetics.Split`, the unordered pairs `{A, Aᶜ}` of two nonempty complementary sets of taxa. -/
 def splitToHRS : Split X ≃ External.HusonRuppScornavacca2010.Split X where
   toFun s := ⟨s.1, s.2⟩
   invFun s := ⟨s.1, s.2⟩

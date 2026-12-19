@@ -39,42 +39,32 @@ section Compat
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- Two compatible sides: one of the four intersections of their sides is empty. -/
-def Compat (A B : Finset X) : Prop := A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ
-
-/-- Compatible sides are compatible in the sense of the root library, `Phylogenetics.Compatible`. -/
-theorem compat_iff_compatible {A B : Finset X} : Compat A B ↔ Phylogenetics.Compatible A B :=
-  Iff.rfl
-
-/-- Compatibility does not depend on the side chosen of the first split. -/
-theorem compat_compl_left {A B : Finset X} (h : Compat A B) : Compat Aᶜ B :=
-  Phylogenetics.Compatible.compl_left h
-
-/-- Compatibility is symmetric. -/
-theorem compat_symm {A B : Finset X} (h : Compat A B) : Compat B A :=
-  Phylogenetics.Compatible.symm h
+/-- Two compatible sides: one of the four intersections of their sides is empty. It is the root library's
+`Phylogenetics.Compatible`. -/
+@[deprecated (since := "2026-12-14")]
+alias Compat := Phylogenetics.Compatible
 
 /-- Compatibility of sides equal to `L` or `Lᶜ`, and to `U` or `Uᶜ`, is that of `L` and `U`. -/
-theorem compat_of_eq_or {A B L U : Finset X} (hA : A = L ∨ A = Lᶜ) (hB : B = U ∨ B = Uᶜ) (h : Compat A B) :
-    Compat L U := by
-  have key : ∀ {A L B : Finset X}, A = L ∨ A = Lᶜ → Compat A B → Compat L B := by
+theorem compat_of_eq_or {A B L U : Finset X} (hA : A = L ∨ A = Lᶜ) (hB : B = U ∨ B = Uᶜ) (h : Compatible A B) :
+    Compatible L U := by
+  have key : ∀ {A L B : Finset X}, A = L ∨ A = Lᶜ → Compatible A B → Compatible L B := by
     rintro A L B (rfl | rfl) h
     · exact h
-    · simpa using compat_compl_left h
-  exact compat_symm (key hB (compat_symm (key hA h)))
+    · simpa using Compatible.compl_left h
+  exact Compatible.symm (key hB (Compatible.symm (key hA h)))
 
 /-- Compatibility does not depend on the sides chosen. -/
 theorem compat_of_mem {s t : Split X} {A A' B B' : Finset X} (hA : A ∈ s.val) (hA' : A' ∈ s.val) (hB : B ∈ t.val)
-    (hB' : B' ∈ t.val) (h : Compat A B) : Compat A' B' := by
-  have key : ∀ {A A' B : Finset X}, A' = A ∨ A' = Aᶜ → Compat A B → Compat A' B := by
+    (hB' : B' ∈ t.val) (h : Compatible A B) : Compatible A' B' := by
+  have key : ∀ {A A' B : Finset X}, A' = A ∨ A' = Aᶜ → Compatible A B → Compatible A' B := by
     rintro A A' B (rfl | rfl) h
     · exact h
-    · exact compat_compl_left h
-  exact compat_symm (key ((GS.mem_split_iff hB).1 hB') (compat_symm (key ((GS.mem_split_iff hA).1 hA') h)))
+    · exact Compatible.compl_left h
+  exact Compatible.symm (key ((GS.mem_split_iff hB).1 hB') (Compatible.symm (key ((GS.mem_split_iff hA).1 hA') h)))
 
 /-- Two sides crossing at four taxa are not compatible. -/
 theorem not_compat_of_four {A B : Finset X} {a b c d : X} (ha : a ∈ A ∧ a ∈ B) (hb : b ∈ A ∧ b ∉ B)
-    (hc : c ∉ A ∧ c ∈ B) (hd : d ∉ A ∧ d ∉ B) : ¬ Compat A B := by
+    (hc : c ∉ A ∧ c ∈ B) (hd : d ∉ A ∧ d ∉ B) : ¬ Compatible A B := by
   rintro (h | h | h | h)
   · exact hb.2 (h hb.1)
   · exact hc.1 (h hc.2)
@@ -87,7 +77,7 @@ theorem not_compat_of_four {A B : Finset X} {a b c d : X} (ha : a ∈ A ∧ a �
 /-- Two sides of a split family are compatible, whichever sides are chosen. -/
 theorem compat_of_isUnrootedTree {T₀ : Finset (Finset X)} (hT₀ : IsUnrootedTree T₀) {s t : Split X}
     (hs : s ∈ splitsOf T₀) (ht : t ∈ splitsOf T₀) {A B : Finset X} (hA : A ∈ s.val) (hB : B ∈ t.val) :
-    Compat A B := by
+    Compatible A B := by
   obtain ⟨A₀, hA₀, hA₀T⟩ := GS.mem_splitsOf_iff.1 hs
   obtain ⟨B₀, hB₀, hB₀T⟩ := GS.mem_splitsOf_iff.1 ht
   exact compat_of_mem hA₀ hA hB₀ hB (hT₀.compatible hA₀T hB₀T)
@@ -128,7 +118,7 @@ omit [Fintype E] in
 /-- Two sides of splits of a tree of the grove are compatible. -/
 theorem compat_of_grove {c : N.ParentChoice} (hN : N.IsPhylogenetic) [Nonempty X] {s t : Split X}
     (hs : s ∈ splitsOf (N.displayedSides c)) (ht : t ∈ splitsOf (N.displayedSides c)) {A B : Finset X}
-    (hA : A ∈ s.val) (hB : B ∈ t.val) : Compat A B :=
+    (hA : A ∈ s.val) (hB : B ∈ t.val) : Compatible A B :=
   compat_of_isUnrootedTree (isUnrootedTree_displayedSides hN c) hs ht hA hB
 
 end Tree
@@ -204,7 +194,7 @@ omit [Fintype V] [Fintype E] hN hBin hLevel hX in
 and `X_3`, and miss `X_2`. -/
 theorem not_compat_lower_upper (hN : N.IsPhylogenetic) {h : V} (hh₂ : 2 ≤ N.graph.indegree h) {b : Fin 4 → V}
     {P : Fin 4 → List (E × V)} {t : Fin 4 → E} (hO : CycleOrder N h 4 b P t) :
-    ¬ Compat (GS.lowerSide N h b 1) (GS.upperSide N h b 2) := by
+    ¬ Compatible (GS.lowerSide N h b 1) (GS.upperSide N h b 2) := by
   have hL : ∀ {x : X} {l : Fin 4}, IsAttachment N h x (b l) → (x ∈ GS.lowerSide N h b 1 ↔ l.val ≤ 1) :=
     fun hx => by
       rw [GS.mem_lowerSide]

@@ -6,6 +6,7 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Nanuq.External.Gambette2012.LevelOneOrder
 public import Nanuq.External.Gambette2012.CycleNetwork
 public import Mathlib.Combinatorics.SimpleGraph.Star
+public import Phylogenetics.Tree.Defs
 
 /-!
 # Gambette, Berry, Paul 2012: circular split systems and unrooted level-1 networks
@@ -71,12 +72,12 @@ section Splits
 variable [Fintype X] [DecidableEq X]
 
 /-- A split `A|Ā` of `X`, the unordered pair of its sides: "a split `S = A|Ā` is a bipartition of `X` into two nonempty
-and complementary sets" (Section 2). -/
-def IsSplit (s : Finset (Finset X)) : Prop :=
-  ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ s = {A, Aᶜ}
+and complementary sets" (Section 2). It is the root library's `Phylogenetics.IsSplit`. -/
+abbrev IsSplit (s : Finset (Finset X)) : Prop :=
+  Phylogenetics.IsSplit s
 
-/-- The splits of `X`. -/
-abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
+/-- The splits of `X`: the root library's `Phylogenetics.Split`. -/
+abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := Phylogenetics.Split X
 
 /-- The interval `{σ p, …, σ q}` of an order `σ` of `X`, counted from `0`: the `σ i` with `p ≤ i ≤ q`. -/
 def orderInterval (σ : Fin (Fintype.card X) ≃ X) (p q : ℕ) : Finset X :=

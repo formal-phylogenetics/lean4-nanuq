@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Real.Basic
+public import Phylogenetics.Tree.Defs
 
 /-!
 # Bandelt, Dress 1992: splits, split metrics, weak compatibility, circular collections
@@ -45,14 +46,12 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-! ### Splits and split metrics -/
 
 /-- A split `A, B` of `X`: an unordered pair of nonempty sets partitioning `X`, given by the set `{A, Aᶜ}` of its two
-sides. -/
-def IsSplit (s : Finset (Finset X)) : Prop :=
-  ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ s = {A, Aᶜ}
+sides. It is the root library's `Phylogenetics.IsSplit`. -/
+abbrev IsSplit (s : Finset (Finset X)) : Prop :=
+  Phylogenetics.IsSplit s
 
-/-- The splits of `X`. -/
-abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
-
-instance : Fintype (Split X) := Fintype.ofFinite _
+/-- The splits of `X`: the root library's `Phylogenetics.Split`. -/
+abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := Phylogenetics.Split X
 
 /-- The split `S = {A, B}` extends the pair `A', B'` of sets: "`A' ⊆ A` and `B' ⊆ B`" (Section 2), for one of the two
 ways of naming the sides of `S`. -/

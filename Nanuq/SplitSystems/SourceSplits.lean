@@ -23,8 +23,8 @@ namespace Nanuq
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- The splits of the paper, `Split`, are those of Bandelt, Dress 1992 and Bryant, Moulton, Spillner 2007: the same
-unordered pairs `{A, Aᶜ}` of nonempty complementary sets. -/
+/-- The splits of the paper, `Split`, are those of Bandelt, Dress 1992 and Bryant, Moulton, Spillner 2007: the root
+library's `Phylogenetics.Split`, the unordered pairs `{A, Aᶜ}` of nonempty complementary sets. -/
 def splitToSource : Split X ≃ External.BandeltDress1992.Split X where
   toFun s := ⟨s.val, s.property⟩
   invFun s := ⟨s.val, s.property⟩

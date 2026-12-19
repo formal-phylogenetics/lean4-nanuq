@@ -3,6 +3,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Phylogenetics.Tree.Defs
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
@@ -54,12 +55,12 @@ variable {W X : Type*} [Fintype X] [DecidableEq X]
 /-! ### Splits -/
 
 /-- **Definition 5.2.1**, a split `A | B` of the taxa `X`, the unordered pair of its sides: a bipartition of `X` into
-two non-empty subsets. -/
-def IsSplit (s : Finset (Finset X)) : Prop :=
-  ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ s = {A, Aᶜ}
+two non-empty subsets. It is the root library's `Phylogenetics.IsSplit`. -/
+abbrev IsSplit (s : Finset (Finset X)) : Prop :=
+  Phylogenetics.IsSplit s
 
-/-- The splits of `X`. -/
-abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
+/-- The splits of `X`: the root library's `Phylogenetics.Split`. -/
+abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := Phylogenetics.Split X
 
 /-- The sides of a split are nonempty: a side has a taxon, and misses one. -/
 theorem Split.exists_mem_notMem_of_mem {r : Split X} {A : Finset X} (hA : A ∈ r.val) :

@@ -36,18 +36,15 @@ section Defs
 
 variable {V' E' : Type*} (S : Phylogenetics.SemidirectedNetwork V' E' X)
 
-/-- One step of a semidirected path on the edge `e`: along it, or against it if it is undirected. -/
-def SStep (e : E') (u w : V') : Prop :=
-  (S.graph.source e = u ∧ S.graph.target e = w) ∨ (¬ S.IsDirected e ∧ S.graph.target e = u ∧ S.graph.source e = w)
+/-- One step of a semidirected path on the edge `e`: along it, or against it if it is undirected. It is the
+root library's `SemidirectedNetwork.SDStep`. -/
+@[deprecated (since := "2026-12-14")]
+alias SStep := SemidirectedNetwork.SDStep
 
-/-- A step of a semidirected path is the root library's `SemidirectedNetwork.SDStep`. -/
-theorem sStep_iff_sdStep {e : E'} {u w : V'} : SStep S e u w ↔ S.SDStep e u w :=
-  Iff.rfl
-
-/-- A semidirected walk, as its steps. -/
+/-- A semidirected walk, as its steps (the root library's `SemidirectedNetwork.SDStep`). -/
 def IsSWalk : V' → List (E' × V') → V' → Prop
   | u, [], w => u = w
-  | u, t :: l, w => SStep S t.1 u t.2 ∧ IsSWalk t.2 l w
+  | u, t :: l, w => S.SDStep t.1 u t.2 ∧ IsSWalk t.2 l w
 
 /-- A semidirected path: a semidirected walk with distinct vertices. -/
 structure IsSPath (u : V') (l : List (E' × V')) (w : V') : Prop where
