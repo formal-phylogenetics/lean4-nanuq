@@ -141,7 +141,7 @@ taxa of the whole network (Section 6), Proposition 10 is proved on `N⁺` from t
 | The Jordan curve theorem for polygons, the faces of a plane graph, Euler's formula | the frontier (lines 1332-1335), Proposition 30 (3) (lines 1425-1431), Lemma 33 ("whose frontier is a cycle", line 1519) | built in [`Nanuq/Basic/Planar/`](../../Nanuq/Basic/Planar) after Diestel, *Graph Theory*, Chapter 4: [`Polygon.IsSimple.regions_compl`](../../Nanuq/Basic/Planar/Jordan.lean#L295), [`SimpleGraph.PlaneDrawing.euler`](../../Nanuq/Basic/Planar/PlaneGraph.lean#L963), [`SimpleGraph.PlaneDrawing.exists_isCycle_boundary_eq`](../../Nanuq/Basic/Planar/Blocks.lean#L32) |
 | Planar embeddings as rotation systems | the embedding that the Circular Network Algorithm keeps | [`CombinatorialMap`](../../Nanuq/Basic/Planar/CombinatorialMap.lean#L614), [`SimpleGraph.RotationSystem`](../../Nanuq/Basic/Planar/RotationSystem.lean#L50), and the realization of a planar rotation system by a drawing, [`SimpleGraph.RotationSystem.exists_planeDrawing`](../../Nanuq/Basic/Planar/Realization.lean#L44) |
 | The splits of a binary tree are maximal for compatibility | Lemma 26 (lines 1268-1271) | proved in [`Nanuq/SplitsGraphs/NetworkSplits.lean`](../../Nanuq/SplitsGraphs/NetworkSplits.lean) |
-| The splits of a tree are circular | line 920 | [`Nanuq.isCircular_splitsOf`](../../Nanuq/SplitSystems/Splits.lean#L257) |
+| The splits of a tree are circular | line 920 | [`Nanuq.isCircular_splitsOf`](../../Nanuq/SplitSystems/Splits.lean#L261) |
 | The law of large numbers, the continuous mapping theorem | Theorem 36 (lines 2001-2002, 2033) | the independent samples of lean4-phylo-network |
 | On a rooted 3-taxon tree a gene tree matches the species tree with probability `1 - (2/3)e^{-t}` | lines 819-820 | [`Nanuq.msc_rooted_match_lt_half`](../../Nanuq/ConcordanceFactors/Proposition10.lean#L325) |
 | A uniform `x = e^{-t}` makes `t` exponential with mean 1 | lines 797-799 | [`Nanuq.map_neg_log_uniform`](../../Nanuq/ConcordanceFactors/Proposition10.lean#L62) |
@@ -194,7 +194,7 @@ gene tree matches a rooted 3-taxon tree with probability below `1/2` exactly whe
 has two taxa or more and misses `x_n`, so on three taxa or more the only split with one taxon on one side that has the
 printed form is `{x_1, …, x_{n-1}} | {x_n}`. A tree displays the split of each taxon, so `𝒮(T)` is circular for no
 tree `T` on three taxa or more, though line 920 says that it is circular for every tree. Read `p ≤ q`, as
-[`Nanuq.IsCircularOrdering`](../../Nanuq/SplitSystems/Splits.lean#L72) does. Dress, Huson 2004 have the same misprint (Section 7).
+[`Nanuq.IsCircularOrdering`](../../Nanuq/SplitSystems/Splits.lean#L76) does. Dress, Huson 2004 have the same misprint (Section 7).
 
 **E3. Lines 939-940, imprecise.** "a circular distance function `d` uniquely determines the weighted split system `ω`
 such that `d = d_ω`". Among all weighted split systems this fails: on four taxa, the weight `1` on each of the three
@@ -389,10 +389,11 @@ constructions of `N_c⁻` and of the graph of Theorem 34 need it; with fewer tax
   networks (Definition 5) through the arcs in simple treks ([`Nanuq.Quartet.trekArcs`](../../Nanuq/Networks/QuartetNetwork.lean#L86)), with `LSA(X)` kept as a vertex of
   degree two, which Definition 5 suppresses. [`Nanuq/Networks/Semidirected.lean`](../../Nanuq/Networks/Semidirected.lean)
   reads Definition 5 on the semidirected network of Allman et al. 2023, which carries the suppression out, and proves
-  that the two readings keep the same edges with the same degrees. `Q̃` and `ρ_xy` (Definition 20) are defined as
+  that the two readings keep the same edges with the same degrees. Its semidirected steps are the root library's
+  ([`Nanuq.Quartet.sStep_iff_sdStep`](../../Nanuq/Networks/Semidirected.lean#L44)). `Q̃` and `ρ_xy` (Definition 20) are defined as
   printed ([`Nanuq.Quartet.qTilde`](../../Nanuq/QuartetDistance/Contract.lean#L423), [`Nanuq.Quartet.rhoTilde`](../../Nanuq/QuartetDistance/Class.lean#L38)), and the distance of Definition 22 is the library's
   ([`Nanuq.Quartet.networkDistance_eq_sourceDistance`](../../Nanuq/QuartetDistance/Class.lean#L460)).
-- **Splits.** A split is the pair `{A, Aᶜ}` of its sides ([`Nanuq.Split`](../../Nanuq/SplitSystems/Splits.lean#L45)); the sources' splits are the same pairs, and
+- **Splits.** A split is the pair `{A, Aᶜ}` of its sides ([`Nanuq.Split`](../../Nanuq/SplitSystems/Splits.lean#L49)), as in the root library ([`Nanuq.isSplit_iff`](../../Nanuq/SplitSystems/Splits.lean#L45)); the sources' splits are the same pairs, and
   [`Nanuq.splitToGambette`](../../Nanuq/SplitSystems/Circular/Gambette.lean#L28), [`Nanuq.splitToHRS`](../../Nanuq/SplitsGraphs/PlaneSplitsGraph.lean#L63) and [`Nanuq.splitToSource`](../../Nanuq/SplitSystems/SourceSplits.lean#L28) identify them with the paper's. The sources'
   circular split systems are those of Definition 11 ([`Nanuq.isCircularG_iff`](../../Nanuq/SplitSystems/Circular/Gambette.lean#L40), [`Nanuq.isCircularFor_iff`](../../Nanuq/SplitsGraphs/Lemma28.lean#L37)).
 - **The grove by parent choices.** [`Nanuq.grove`](../../Nanuq/SplitSystems/Grove.lean#L83) is the set of trees of the parent choices of `N⁺`, one entering arc

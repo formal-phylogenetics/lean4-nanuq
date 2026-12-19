@@ -123,7 +123,7 @@ theorem eq_of_labels (hq : #q = 4) {a b c d : {x // x ∈ q}} (h : ({a.1, b.1, c
   · exact c.2
   · exact d.2
 
-omit [Fintype E] in
+omit [Fintype V] [Fintype E] in
 /-- The class of a set of four taxa, on a cut-edge split. -/
 theorem networkClass_eq_tree_of_inducedCutSplit [Nonempty X] (hN : N.IsPhylogenetic) {s : QuartetTree X} (hs : InducedCutSplit N s)
     (hsq : s.taxa = q) : networkClass N q = .tree s := by
@@ -374,7 +374,7 @@ theorem rho_networkClass_eq (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel 
       have hT : (qTilde hN hq2).HasQuartetTopology ⟨x, hx⟩ ⟨y, hy⟩ z w := ⟨u, w', hnd, hall, hE⟩
       have hs₂ := (qTilde_hasQuartetTopology_iff hN hBin hLevel hq ht hc).1 hT
       have hqe := eq_of_labels (a := ⟨x, hx⟩) (b := ⟨y, hy⟩) hq hc
-      have heq := eq_of_inducedCutSplit hN hcut hs₂ (by rw [hst, quartetTree_taxa]; exact hqe)
+      have heq := PhyloNetwork.inducedCutSplit_unique hN hcut hs₂ (by rw [hst, quartetTree_taxa]; exact hqe)
       refine hsep.2.2 {x, y} ?_ (by simp)
       rw [heq]
       simp
@@ -605,7 +605,7 @@ theorem proposition9_source (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel 
     have h3 : HasThreeTwoCycle N q := (hasThreeTwoCycle_iff hN hBin hLevel hq).2 h32
     obtain ⟨s, hsm, hscut, -, h6, heq, hsup⟩ := proposition9_part2 hN hBin hLevel hθ hρ hq h3
     have hse : s = quartetTree a.1 b.1 c.1 d.1 h :=
-      eq_of_inducedCutSplit hN hscut hs ((mem_treesOn.1 hsm).trans hst.symm)
+      PhyloNetwork.inducedCutSplit_unique hN hscut hs ((mem_treesOn.1 hsm).trans hst.symm)
     subst hse
     refine ⟨h6, heq _ halt₁ _ halt₂, fun hnull => ?_⟩
     rcases hsup hnull with hlt | hun

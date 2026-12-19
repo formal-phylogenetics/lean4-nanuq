@@ -807,7 +807,7 @@ theorem qTilde_hasQuartetTopology_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary
       have hs' := inducedCutSplit_of_mem_splits hN hBin hLevel hq ht hc' hq' (External.Allman2023.pair_mem_splits_of_hasQuartetTopology h₂ (by
         intro x
         rcases huniv x with h' | h' | h' | h' <;> simp [h']))
-      refine External.Allman2023.quartetTree_ne_acbd h (eq_of_inducedCutSplit hN hs hs' ?_)
+      refine External.Allman2023.quartetTree_ne_acbd h (PhyloNetwork.inducedCutSplit_unique hN hs hs' ?_)
       rw [quartetTree_taxa, quartetTree_taxa]
       exact hqe.symm.trans hq'
     · exfalso
@@ -820,7 +820,7 @@ theorem qTilde_hasQuartetTopology_iff (hN : N.IsPhylogenetic) (hBin : N.IsBinary
       have hs' := inducedCutSplit_of_mem_splits hN hBin hLevel hq ht hc' hq' (External.Allman2023.pair_mem_splits_of_hasQuartetTopology h₃ (by
         intro x
         rcases huniv x with h' | h' | h' | h' <;> simp [h']))
-      refine External.Allman2023.quartetTree_ne_adbc h (eq_of_inducedCutSplit hN hs hs' ?_)
+      refine External.Allman2023.quartetTree_ne_adbc h (PhyloNetwork.inducedCutSplit_unique hN hs hs' ?_)
       rw [quartetTree_taxa, quartetTree_taxa]
       exact hqe.symm.trans hq'
 

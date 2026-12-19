@@ -1492,15 +1492,7 @@ cycle on `N_c⁻` and `N⁻`, the unrooted induced network with its 2- and 3-cyc
   side, so it gives a quartet tree and not a 4-cycle, as contracting a 3-cycle does.
 * `networkClass_ne_star_of_binary`: the star tree does not occur on a binary level-1 network. -/
 
-omit [Fintype E] in
-/-- With a parent choice, whose tree displays the cut-edge splits, the split of a set of four taxa is unique. -/
-theorem eq_of_inducedCutSplit [Nonempty X] (hN : N.IsPhylogenetic) {s s' : QuartetTree X} (hs : InducedCutSplit N s)
-    (hs' : InducedCutSplit N s') (ht : s.taxa = s'.taxa) : s = s' := by
-  obtain ⟨c⟩ := nonempty_parentChoice hN
-  exact (isUnrootedTree_displayedSides hN c).displays_unique (displays_displayedSides_of_inducedCutSplit hN c hs)
-    (displays_displayedSides_of_inducedCutSplit hN c hs') ht
-
-omit [Fintype E] in
+omit [Fintype V] [Fintype E] in
 /-- On a cut-edge split of the induced network, `networkClass` is its quartet tree. -/
 theorem networkClass_eq_tree [Nonempty X] (hN : N.IsPhylogenetic) {s : QuartetTree X} (hs : InducedCutSplit N s) :
     networkClass N s.taxa = .tree s := by
@@ -1508,7 +1500,7 @@ theorem networkClass_eq_tree [Nonempty X] (hN : N.IsPhylogenetic) {s : QuartetTr
   unfold networkClass
   rw [dite_eq_left hex]
   congr 1
-  exact eq_of_inducedCutSplit hN hex.choose_spec.2 hs (mem_treesOn.1 hex.choose_spec.1)
+  exact PhyloNetwork.inducedCutSplit_unique hN hex.choose_spec.2 hs (mem_treesOn.1 hex.choose_spec.1)
 
 /-- With no cut-edge split, only one quartet tree is not displayed by the grove. -/
 theorem eq_of_not_groveDisplays (hN : N.IsPhylogenetic) (hBin : N.IsBinary) (hLevel : IsLevelOne N)

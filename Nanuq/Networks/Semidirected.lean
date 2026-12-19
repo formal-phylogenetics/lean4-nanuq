@@ -40,6 +40,10 @@ variable {V' E' : Type*} (S : Phylogenetics.SemidirectedNetwork V' E' X)
 def SStep (e : E') (u w : V') : Prop :=
   (S.graph.source e = u ∧ S.graph.target e = w) ∨ (¬ S.IsDirected e ∧ S.graph.target e = u ∧ S.graph.source e = w)
 
+/-- A step of a semidirected path is the root library's `SemidirectedNetwork.SDStep`. -/
+theorem sStep_iff_sdStep {e : E'} {u w : V'} : SStep S e u w ↔ S.SDStep e u w :=
+  Iff.rfl
+
 /-- A semidirected walk, as its steps. -/
 def IsSWalk : V' → List (E' × V') → V' → Prop
   | u, [], w => u = w
@@ -92,34 +96,29 @@ variable {N : RootedNetwork V E X} (hN : IsBinaryNetwork N) (hX : Nontrivial X)
 include hN hX
 
 omit hN hX in
-theorem semidirected_leaf_val (hN : IsBinaryNetwork N) (hX : Nontrivial X) (x : X) : ((semidirected hN hX).leaf x).1.1 = N.leaf x := rfl
+theorem semidirected_leaf_val (hN : IsBinaryNetwork N) (hX : Nontrivial X) (x : X) : ((semidirected hN hX).leaf x).1.1 = N.leaf x :=
+  RootedNetwork.semidirected_leaf_val hN.isPhylogenetic hN.isBinary hX x
 
 omit hN hX in
 theorem semidirected_target_val (hN : IsBinaryNetwork N) (hX : Nontrivial X) (k : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) :
-    ((semidirected hN hX).graph.target k).1.1 = N.graph.target k.1.1 := rfl
+    ((semidirected hN hX).graph.target k).1.1 = N.graph.target k.1.1 :=
+  RootedNetwork.semidirected_target_val hN.isPhylogenetic hN.isBinary hX k
 
 /-- The source of an edge of `N⁻` not at `LSA(X)`. -/
 theorem semidirected_source_val_of_ne (k : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) (h : N.graph.source k.1.1 ≠ lsaNode hN hX) :
-    ((semidirected hN hX).graph.source k).1.1 = N.graph.source k.1.1 := by
-  have h' : ¬ (lsaPlus hN hX).graph.source k.1 = (lsaPlus hN hX).root := fun he => h (congrArg Subtype.val he)
-  have key : (semidirected hN hX).graph.source k = ⟨(lsaPlus hN hX).graph.source k.1, h'⟩ := dite_eq_right h'
-  rw [key]
-  rfl
+    ((semidirected hN hX).graph.source k).1.1 = N.graph.source k.1.1 :=
+  RootedNetwork.semidirected_source_val_of_ne hN.isPhylogenetic hN.isBinary hX k h
 
 /-- The source of the edge of `N⁻` that merges the two arcs at `LSA(X)` is the child of the other. -/
 theorem semidirected_source_val_of_eq (k : SemidirectedArc hN.isPhylogenetic hN.isBinary hX) (h : N.graph.source k.1.1 = lsaNode hN hX) :
-    ((semidirected hN hX).graph.source k).1.1 = N.graph.target (rootTreeArc hN.isPhylogenetic hN.isBinary hX).1 := by
-  have h' : (lsaPlus hN hX).graph.source k.1 = (lsaPlus hN hX).root := Subtype.ext h
-  have key : (semidirected hN hX).graph.source k =
-      ⟨(lsaPlus hN hX).graph.target (rootTreeArc hN.isPhylogenetic hN.isBinary hX), (lsaPlus_isPhylogenetic hN.isPhylogenetic hX).target_ne_root _⟩ := dite_eq_left h'
-  rw [key]
-  rfl
+    ((semidirected hN hX).graph.source k).1.1 = N.graph.target (rootTreeArc hN.isPhylogenetic hN.isBinary hX).1 :=
+  RootedNetwork.semidirected_source_val_of_eq hN.isPhylogenetic hN.isBinary hX k h
 
 /-- A vertex of `N⁻` is not `LSA(X)`. -/
 theorem semiV_ne_lsa (v : SemidirectedVertex hN.isPhylogenetic hX) : v.1.1 ≠ lsaNode hN hX := fun he => v.2 (Subtype.ext he)
 
 theorem source_rootTreeArc : N.graph.source (rootTreeArc hN.isPhylogenetic hN.isBinary hX).1 = lsaNode hN hX :=
-  congrArg Subtype.val (rootTreeArc_spec hN.isPhylogenetic hN.isBinary hX).1
+  RootedNetwork.source_rootTreeArc hN.isPhylogenetic hN.isBinary hX
 
 /-- The arcs of `𝒩⊕` are those with a source below `LSA(X)`. -/
 theorem mem_belowArcs_of_reaches {f : E} (hf : N.graph.Reaches (lsaNode hN hX) (N.graph.source f)) :

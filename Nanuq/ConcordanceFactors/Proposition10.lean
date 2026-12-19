@@ -775,7 +775,7 @@ theorem three_two_treelike_of_length (hN : N.IsPhylogenetic) (hBin : N.IsBinary)
     · intro hx'
       exact reaches_target_of_unique_out hehu ((hmemB x).1 hx').2 (hleaf x)
   obtain ⟨s, hsm, hscut, -, -, halt, -⟩ := proposition9_part2 hN hBin hLevel hθ hρ hq ⟨h, hh₂, hcard, hblock⟩
-  have hss : s = s₀ := eq_of_inducedCutSplit hN hscut hcut₀ ((mem_treesOn.1 hsm).trans hs₀q.symm)
+  have hss : s = s₀ := PhyloNetwork.inducedCutSplit_unique hN hscut hcut₀ ((mem_treesOn.1 hsm).trans hs₀q.symm)
   rw [hss] at halt
   -- uncoalesced at `h`: the mass of `s₀` is at least `1/6` (Proposition 9, part 2), and its alternatives have equal
   -- masses, `a` and `b` being exchangeable there, so `s₀` is at most `1/4` below each

@@ -42,28 +42,17 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-- Two compatible sides: one of the four intersections of their sides is empty. -/
 def Compat (A B : Finset X) : Prop := A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ
 
+/-- Compatible sides are compatible in the sense of the root library, `Phylogenetics.Compatible`. -/
+theorem compat_iff_compatible {A B : Finset X} : Compat A B ↔ Phylogenetics.Compatible A B :=
+  Iff.rfl
+
 /-- Compatibility does not depend on the side chosen of the first split. -/
-theorem compat_compl_left {A B : Finset X} (h : Compat A B) : Compat Aᶜ B := by
-  rcases h with h | h | h | h
-  · refine Or.inr (Or.inr (Or.inr (eq_univ_of_forall fun x => ?_)))
-    by_cases hx : x ∈ A
-    · exact mem_union_right _ (h hx)
-    · exact mem_union_left _ (mem_compl.2 hx)
-  · exact Or.inr (Or.inr (Or.inl (disjoint_left.2 fun x hx hx' => mem_compl.1 hx (h hx'))))
-  · exact Or.inr (Or.inl fun x hx => mem_compl.2 fun hx' => disjoint_left.1 h hx' hx)
-  · refine Or.inl fun x hx => ?_
-    have : x ∈ A ∪ B := h ▸ mem_univ x
-    rcases mem_union.1 this with h' | h'
-    · exact absurd h' (mem_compl.1 hx)
-    · exact h'
+theorem compat_compl_left {A B : Finset X} (h : Compat A B) : Compat Aᶜ B :=
+  Phylogenetics.Compatible.compl_left h
 
 /-- Compatibility is symmetric. -/
-theorem compat_symm {A B : Finset X} (h : Compat A B) : Compat B A := by
-  rcases h with h | h | h | h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inl h
-  · exact Or.inr (Or.inr (Or.inl h.symm))
-  · exact Or.inr (Or.inr (Or.inr (by rw [union_comm]; exact h)))
+theorem compat_symm {A B : Finset X} (h : Compat A B) : Compat B A :=
+  Phylogenetics.Compatible.symm h
 
 /-- Compatibility of sides equal to `L` or `Lᶜ`, and to `U` or `Uᶜ`, is that of `L` and `U`. -/
 theorem compat_of_eq_or {A B L U : Finset X} (hA : A = L ∨ A = Lᶜ) (hB : B = U ∨ B = Uᶜ) (h : Compat A B) :

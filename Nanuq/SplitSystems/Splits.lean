@@ -41,6 +41,10 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 def IsSplit (s : Finset (Finset X)) : Prop :=
   ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ s = {A, Aᶜ}
 
+/-- A split is a split in the sense of the root library, `Phylogenetics.IsSplit`. -/
+theorem isSplit_iff {s : Finset (Finset X)} : IsSplit s ↔ Phylogenetics.IsSplit s :=
+  Iff.rfl
+
 /-- The splits of `X`, the set `(X)` of the paper (line 901). -/
 abbrev Split (X : Type*) [Fintype X] [DecidableEq X] := {s : Finset (Finset X) // IsSplit s}
 
